@@ -1,0 +1,1130 @@
+---
+title: "Introduction to Data"
+subtitle: "Randomized clinical trials, data matrices, robust summaries, relative risk, and confounding in biomedical studies."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 1
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(out.width = "90%")
+library(tidyverse)
+library(openintro)
+library(scales)
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 1: Introduction to Data](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_intro_to_data_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You will learn how randomized experiments and observational studies collect biomedical data, how robust summaries and relative risk describe numerical and categorical variables, and how stratification and logarithmic transformations uncover confounding and genomic patterns.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `introduction-to-data`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Introduction to Data"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named introduction-to-data. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Introduction to Data\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+Making observations and recording *data* form the backbone of empirical biomedical research. As a discipline, statistics focuses on three foundational questions: how data can best be collected, how they should be analyzed, and what can be inferred from them.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads **[tidyverse](https://www.tidyverse.org/)**, **[openintro](https://openintrostat.github.io/openintro/)**, and **[scales](https://scales.r-lib.org/)**, with `#| message: false` so startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads tidyverse, openintro, and scales, with #| message: false so startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(openintro)
+library(scales)
+```
+
+###
+
+**openintro** supplies the clinical, ecological, and genomic datasets examined throughout this chapter, beginning with `LEAP` from the "Learning Early about Peanut Allergy" randomized trial.
+
+### Exercise 3
+
+In the R Terminal, run `?LEAP`. CP/CR.
+
+```{r}
+#| label: introduction-3
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?LEAP. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+Description:
+
+     This study examined whether early exposure to peanuts increased
+     tolerance and protection from developing a peanut allergy in
+     children who are allergic to eggs or who have severe eczema.
+     Participants between 4 and 11 months old were randomized to either
+     avoid versus consume peanut based products during the first three
+     years of life.
+
+Format:
+
+     A data frame with 640 rows and 7 columns: participant.ID, stratum,
+     treatment.group, age.months, sex, primary.ethnicity, and
+     overall.V60.outcome.
+```
+
+###
+
+Notice how the help page documents all 640 randomized infants across both baseline skin prick test strata (`SPT-Negative` and `SPT-positive`), whereas the chapter's opening case study focuses on the 530 `SPT-Negative` children evaluated at age 5 with an oral food challenge (`overall.V60.outcome`).
+
+## Randomized trials, relative risk, and numerical summaries
+
+The "Learning Early about Peanut Allergy" (`LEAP`) clinical trial tested whether early dietary peanut exposure prevents peanut allergy in high-risk infants, while ecological measurements in `frog` and health exam records in `nhanes.samp.adult.500` illustrate how numerical summaries, robust statistics, and correlation describe biological variation.
+
+### Exercise 1
+
+Add a chunk to `analysis.qmd` that prints `LEAP`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-1
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that prints LEAP. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-1-answer
+#| echo: true
+LEAP
+```
+
+###
+
+`LEAP` is structured as a *data matrix* in which each of the 640 rows corresponds to an infant observational unit and each of the 7 columns represents a *variable*. Columns such as `treatment.group` and `overall.V60.outcome` are *nominal categorical* variables whose possible values are called *levels*, whereas `age.months` is a *continuous numerical* variable.
+
+### Exercise 2
+
+Replace the code in that chunk so that it counts the number of infants in every combination of `stratum`, `treatment.group`, and `overall.V60.outcome` in `LEAP`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it counts the number of infants in every combination of stratum, treatment.group, and overall.V60.outcome in LEAP. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-2-answer
+#| echo: true
+LEAP |>
+  count(stratum, treatment.group, overall.V60.outcome)
+```
+
+###
+
+Experimental design rests on *control* (restricting enrollment to infants aged 4 to 11 months with severe eczema or egg allergy), *randomization*, and *replication* across 640 infants. Using *blocking* (`stratum`), the investigators first separated the 542 `SPT-Negative` infants from the 98 `SPT-positive` infants before randomizing within each block, leaving only 12 `SPT-Negative` children with missing (`NA`) outcomes at age 5.
+
+### Exercise 3
+
+Reproduce the two-by-two clinical summary from Section 1.1 of the chapter. Replace the code in that chunk so that it filters `LEAP` to the `"SPT-Negative"` stratum with non-missing `overall.V60.outcome`, and summarizes total evaluated infants `n`, failure count `fail_n` (`"FAIL OFC"`), pass count `pass_n` (`"PASS OFC"`), and failure proportion `fail_prop` for each `treatment.group`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-3
+#| echo: false
+learnr2::question(
+  "Reproduce the two-by-two clinical summary from Section 1.1 of the chapter. Replace the code in that chunk so that it filters LEAP to the \"SPT-Negative\" stratum with non-missing overall.V60.outcome, and summarizes total evaluated infants n, failure count fail_n (\"FAIL OFC\"), pass count pass_n (\"PASS OFC\"), and failure proportion fail_prop for each treatment.group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-3-answer
+#| echo: true
+LEAP |>
+  filter(stratum == "SPT-Negative", !is.na(overall.V60.outcome)) |>
+  summarize(
+    n = n(),
+    fail_n = sum(overall.V60.outcome == "FAIL OFC"),
+    pass_n = sum(overall.V60.outcome == "PASS OFC"),
+    fail_prop = mean(overall.V60.outcome == "FAIL OFC"),
+    .by = treatment.group
+  )
+```
+
+###
+
+Among the 530 evaluated `SPT-Negative` children, 13.7% (`36 / 263`) assigned to `Peanut Avoidance` developed peanut allergy at age 5 compared with only 1.87% (`5 / 267`) assigned to `Peanut Consumption`, an absolute reduction of 11.8 percentage points. Because treatment was randomly assigned, this dramatic difference provides strong evidence of a causal protective effect.
+
+### Exercise 4
+
+Summarize that effect using *relative risk* across both baseline skin-test blocks. Replace the code in that chunk so that it drops missing `overall.V60.outcome` rows in `LEAP`, computes the failure proportion (`"FAIL OFC"`) for each `stratum` and `treatment.group`, pivots `treatment.group` into columns, and adds `relative_risk` as the `Peanut Avoidance` failure proportion divided by the `Peanut Consumption` failure proportion. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-4
+#| echo: false
+learnr2::question(
+  "Summarize that effect using relative risk across both baseline skin-test blocks. Replace the code in that chunk so that it drops missing overall.V60.outcome rows in LEAP, computes the failure proportion (\"FAIL OFC\") for each stratum and treatment.group, pivots treatment.group into columns, and adds relative_risk as the Peanut Avoidance failure proportion divided by the Peanut Consumption failure proportion. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-4-answer
+#| echo: true
+LEAP |>
+  filter(!is.na(overall.V60.outcome)) |>
+  summarize(
+    fail_prop = mean(overall.V60.outcome == "FAIL OFC"),
+    .by = c(stratum, treatment.group)
+  ) |>
+  pivot_wider(names_from = treatment.group, values_from = fail_prop) |>
+  mutate(relative_risk = `Peanut Avoidance` / `Peanut Consumption`)
+```
+
+###
+
+In the `SPT-Negative` block, the *relative risk* is `7.31` (`0.137 / 0.0187`), meaning peanut avoidance carried more than 7 times the allergy risk of early consumption, and even in the `SPT-positive` block avoidance carried `3.32` times the risk (`35.3%` versus `10.6%`). Relative risk is only valid when group proportions estimate population incidence—as in randomized trials or prospective cohorts—not in retrospective studies that recruit fixed numbers of cases and controls.
+
+### Exercise 5
+
+Replace the code in that chunk with a standardized segmented bar plot showing the within-group proportions of `overall.V60.outcome` across `treatment.group` for `LEAP` infants with non-missing outcomes, faceted by `stratum`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a standardized segmented bar plot showing the within-group proportions of overall.V60.outcome across treatment.group for LEAP infants with non-missing outcomes, faceted by stratum. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-5-answer
+#| echo: true
+#| fig-alt: "Faceted standardized segmented bar plot of oral food challenge outcomes (FAIL OFC and PASS OFC) by treatment group across SPT-Negative and SPT-positive strata in LEAP. In both panels, the FAIL OFC share is substantially larger under Peanut Avoidance (about 14% in SPT-Negative and 35% in SPT-positive) than under Peanut Consumption (about 2% and 11%)."
+LEAP |>
+  filter(!is.na(overall.V60.outcome)) |>
+  ggplot(aes(x = treatment.group, fill = overall.V60.outcome)) +
+  geom_bar(position = "fill") +
+  facet_wrap(~ stratum)
+```
+
+###
+
+Converting raw counts to proportions on a 0-to-1 vertical scale makes outcome risk directly comparable across blocks despite `SPT-Negative` (`530` evaluated infants) being more than five times larger than `SPT-positive` (`98` infants).
+
+### Exercise 6
+
+Turn to continuous numerical data in `frog`, which records maternal reproductive investment across 11 Tibetan Plateau breeding ponds. Replace the code in that chunk so that it summarizes total clutches `n`, the count of missing `body.size` values, and the mean, standard deviation, median, and interquartile range of `clutch.volume` across `frog`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-6
+#| echo: false
+learnr2::question(
+  "Turn to continuous numerical data in frog, which records maternal reproductive investment across 11 Tibetan Plateau breeding ponds. Replace the code in that chunk so that it summarizes total clutches n, the count of missing body.size values, and the mean, standard deviation, median, and interquartile range of clutch.volume across frog. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-6-answer
+#| echo: true
+frog |>
+  summarize(
+    n = n(),
+    missing_body_size = sum(is.na(body.size)),
+    mean_vol = mean(clutch.volume),
+    sd_vol = sd(clutch.volume),
+    median_vol = median(clutch.volume),
+    iqr_vol = IQR(clutch.volume)
+  )
+```
+
+###
+
+Across all 431 clutches—302 of which have `NA` for maternal `body.size` because female frogs were measured at only 5 of the 11 sites—mean `clutch.volume` (`882` $\text{mm}^3$) sits noticeably above the median (`832` $\text{mm}^3$). That gap signals right skew, while the middle 50% of clutches span an interquartile range ($Q_3 - Q_1$) of `486` $\text{mm}^3$ compared with a sample standard deviation $s$ of `379` $\text{mm}^3$.
+
+### Exercise 7
+
+Test how extreme observations affect those summaries, replicating Section 1.4.3 of the chapter. Replace the code in that chunk so that it compares `n`, `median`, interquartile range `iqr`, `mean`, and standard deviation `sd` of `clutch.volume` across two scenarios stacked into one table: `"All clutches"` and `"Without 4 largest (> 2000)"` (`clutch.volume` at most `2000`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-7
+#| echo: false
+learnr2::question(
+  "Test how extreme observations affect those summaries, replicating Section 1.4.3 of the chapter. Replace the code in that chunk so that it compares n, median, interquartile range iqr, mean, and standard deviation sd of clutch.volume across two scenarios stacked into one table: \"All clutches\" and \"Without 4 largest (> 2000)\" (clutch.volume at most 2000). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-7-answer
+#| echo: true
+bind_rows(
+  frog |> mutate(scenario = "All clutches"),
+  frog |> filter(clutch.volume <= 2000) |> mutate(scenario = "Without 4 largest (> 2000)")
+) |>
+  summarize(
+    n = n(),
+    median = median(clutch.volume),
+    iqr = IQR(clutch.volume),
+    mean = mean(clutch.volume),
+    sd = sd(clutch.volume),
+    .by = scenario
+  )
+```
+
+###
+
+Removing the 4 largest clutches (`2,133` to `2,610` $\text{mm}^3$) shifts the median by only `9` $\text{mm}^3$ (`832` to `823`) and the IQR by `8` $\text{mm}^3$ (`486` to `478`), whereas the mean drops by `14.5` $\text{mm}^3$ (`882` to `868`) and the standard deviation drops by `30` $\text{mm}^3$ (`379` to `349`). Because extreme values barely move the median and IQR, they are called *robust estimates* of center and spread.
+
+### Exercise 8
+
+Replace the code in that chunk with a histogram of `clutch.volume` in `frog` using a bin width of `200` to inspect its density, modality, and skew. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a histogram of clutch.volume in frog using a bin width of 200 to inspect its density, modality, and skew. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-8-answer
+#| echo: true
+#| fig-alt: "Histogram of frog egg clutch volume in cubic millimeters using bins of width 200 across 431 clutches. Counts peak in a single mode around 600 to 800 cubic millimeters and trail off in a long right tail past 2,000 cubic millimeters."
+frog |>
+  ggplot(aes(x = clutch.volume)) +
+  geom_histogram(binwidth = 200, color = "white", fill = "steelblue")
+```
+
+###
+
+The distribution is *unimodal*, with one prominent peak between `600` and `800` $\text{mm}^3$, and *right skewed* with upper *outliers* extending well past the boxplot whisker reach $Q_3 + 1.5 \times \text{IQR} = 1,096 + 1.5 \times 486 = 1,825\ \text{mm}^3$.
+
+### Exercise 9
+
+Quantify the strength of linear association between pairs of numerical variables using the *correlation coefficient* $r$, comparing maternal `body.size` and `clutch.volume` in `frog` alongside adult `Height`, `Weight`, and `BMI` in `nhanes.samp.adult.500`. Replace the code in that chunk so that it builds a three-row summary table reporting the pair label, number of complete observations `n_complete`, and correlation `r` (using complete pairs) for `body.size` with `clutch.volume` in `frog`, `Height` with `Weight` in `nhanes.samp.adult.500`, and `Height` with `BMI` in `nhanes.samp.adult.500`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-9
+#| echo: false
+learnr2::question(
+  "Quantify the strength of linear association between pairs of numerical variables using the correlation coefficient r, comparing maternal body.size and clutch.volume in frog alongside adult Height, Weight, and BMI in nhanes.samp.adult.500. Replace the code in that chunk so that it builds a three-row summary table reporting the pair label, number of complete observations n_complete, and correlation r (using complete pairs) for body.size with clutch.volume in frog, Height with Weight in nhanes.samp.adult.500, and Height with BMI in nhanes.samp.adult.500. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-9-answer
+#| echo: true
+tibble(
+  pair = c(
+    "frog: body.size vs clutch.volume",
+    "NHANES: Height vs Weight",
+    "NHANES: Height vs BMI"
+  ),
+  n_complete = c(
+    sum(!is.na(frog$body.size) & !is.na(frog$clutch.volume)),
+    sum(!is.na(nhanes.samp.adult.500$Height) & !is.na(nhanes.samp.adult.500$Weight)),
+    sum(!is.na(nhanes.samp.adult.500$Height) & !is.na(nhanes.samp.adult.500$BMI))
+  ),
+  r = c(
+    cor(frog$body.size, frog$clutch.volume, use = "complete.obs"),
+    cor(nhanes.samp.adult.500$Height, nhanes.samp.adult.500$Weight, use = "complete.obs"),
+    cor(nhanes.samp.adult.500$Height, nhanes.samp.adult.500$BMI, use = "complete.obs")
+  )
+)
+```
+
+###
+
+Larger female frogs produce substantially larger egg clutches ($r = 0.681$ across `129` measured clutches), and taller US adults tend to weigh more ($r = 0.410$ across `497` adults). In contrast, `Height` and `BMI` are essentially uncorrelated ($r = -0.082$) because dividing weight by squared height removes height-driven scale differences.
+
+### Exercise 10
+
+Check how maternal investment varies across the 11 breeding elevations in `frog`. Replace the code in that chunk with side-by-side boxplots of `clutch.volume` on the y-axis across `altitude` treated as an ordered categorical variable on the x-axis. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-10
+#| echo: false
+learnr2::question(
+  "Check how maternal investment varies across the 11 breeding elevations in frog. Replace the code in that chunk with side-by-side boxplots of clutch.volume on the y-axis across altitude treated as an ordered categorical variable on the x-axis. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-10-answer
+#| echo: true
+#| fig-alt: "Side-by-side boxplots of frog clutch volume across 11 ordered study-site altitudes from 2,035 meters to 3,493 meters. Median clutch volume rises from below 500 cubic millimeters at 2,035 meters to around 900 to 1,100 cubic millimeters at sites above 3,000 meters."
+frog |>
+  ggplot(aes(x = factor(altitude), y = clutch.volume)) +
+  geom_boxplot()
+```
+
+###
+
+Even though `altitude` is recorded numerically in meters, its 11 values correspond to discrete study sites and act as an *ordinal categorical* explanatory variable: median `clutch.volume` climbs substantially from `2,035` m to sites above `3,000` m, showing greater maternal investment per clutch at higher elevations.
+
+### Exercise 11
+
+Replace the code in that chunk with a polished scatterplot of `clutch.volume` (y-axis) against maternal `body.size` (x-axis) for the 129 clutches in `frog` with recorded `body.size`. Color points by site `altitude` formatted as `"<altitude> m"` in increasing elevation order, add a single overall linear trend line without confidence shading, format the y-axis with commas, and include a clear title, a subtitle reporting the correlation and sample size, human-readable axis and legend labels with units, a source caption, and a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-11
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a polished scatterplot of clutch.volume (y-axis) against maternal body.size (x-axis) for the 129 clutches in frog with recorded body.size. Color points by site altitude formatted as \"<altitude> m\" in increasing elevation order, add a single overall linear trend line without confidence shading, format the y-axis with commas, and include a clear title, a subtitle reporting the correlation and sample size, human-readable axis and legend labels with units, a source caption, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of egg clutch volume in cubic millimeters against maternal body length in centimeters for 129 Tibetan Plateau frog clutches colored across five elevations from 2,035 m to 3,493 m with an upward linear trend line. Clutch volume increases strongly with maternal body length from roughly 200 cubic millimeters near 3.6 cm to over 1,500 cubic millimeters above 5.2 cm, with high-altitude frogs occupying the upper body-size and volume range."
+frog |>
+  filter(!is.na(body.size)) |>
+  mutate(site_elevation = fct_reorder(paste0(altitude, " m"), altitude)) |>
+  ggplot(aes(x = body.size, y = clutch.volume)) +
+  geom_point(aes(color = site_elevation), size = 2.4, alpha = 0.85) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, color = "gray25", linewidth = 0.9) +
+  scale_y_continuous(labels = label_comma()) +
+  scale_color_viridis_d(option = "D", end = 0.9) +
+  theme_minimal() +
+  labs(
+    title = "Larger Female Frogs Invest More Volume per Egg Clutch",
+    subtitle = "Strong positive linear association across 129 measured clutches (r = 0.68)",
+    x = "Maternal Body Length (cm)",
+    y = "Clutch Volume (cubic mm)",
+    color = "Site Altitude",
+    caption = "Source: Chen et al. (2013), Tibetan Plateau frog dataset in openintro"
+  )
+```
+
+###
+
+Plotting `body.size` alongside `altitude` illustrates why the study team recorded maternal length even though it was neither the main explanatory variable nor a response variable: larger females lay larger clutches, so `body.size` must be tracked as a potential *confounding variable* when comparing elevations.
+
+### Exercise 12
+
+Commit your changes to `analysis.qmd` with a descriptive commit message such as:
+
+```default
+Summarize LEAP relative risk and frog maternal investment
+```
+
+Push to GitHub. In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: randomized-trials-relative-risk-and-numerical-summaries-12
+#| echo: false
+learnr2::question(
+  "Commit your changes to analysis.qmd with a descriptive commit message such as: Summarize LEAP relative risk and frog maternal investment Push to GitHub. In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+a4c91e2 Summarize LEAP relative risk and frog maternal investment
+8b10f3d Load tidyverse, openintro, and scales
+3f72d19 Initial commit with analysis.qmd and .gitignore
+```
+
+###
+
+Recording incremental commits after completing a self-contained figure preserves a reproducible audit trail of how your exploratory checks evolved.
+
+## Observational studies, confounding, and log transformations
+
+Observational studies in human genetics (`famuss`), public disability funding (`dds.discr`), and plant RNA sequencing (`arenosa`) cannot rely on random treatment assignment, so careful contingency tables, stratification for confounding variables, and logarithmic transformations are essential for avoiding misleading conclusions.
+
+### Exercise 1
+
+Start a new chunk in `analysis.qmd` that filters `famuss` to participants with non-missing `race` and `actn3.r577x` genotype, and builds a contingency table of *row proportions* showing how the three `actn3.r577x` genotypes (`CC`, `CT`, `TT`) distribute within each `race`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk in analysis.qmd that filters famuss to participants with non-missing race and actn3.r577x genotype, and builds a contingency table of row proportions showing how the three actn3.r577x genotypes (CC, CT, TT) distribute within each race. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-1-answer
+#| echo: true
+famuss |>
+  filter(!is.na(race), !is.na(actn3.r577x)) |>
+  count(race, actn3.r577x) |>
+  mutate(row_prop = n / sum(n), .by = race) |>
+  select(race, actn3.r577x, row_prop) |>
+  pivot_wider(names_from = actn3.r577x, values_from = row_prop)
+```
+
+###
+
+*Row proportions* reveal substantial allele variation across populations: `CC` is the most common genotype among African American participants (`60.7%`) and Asian participants (`37.5%`), whereas `CT` predominates among Caucasian (`46.0%`) and Hispanic (`45.8%`) participants. Computing *column proportions* instead would show that over 72% of `CC` individuals in `famuss` are Caucasian—not because `CC` is highest in Caucasians, but because `78.4%` (`483 / 616`) of genotyped study volunteers were Caucasian.
+
+### Exercise 2
+
+Examine whether `actn3.r577x` (the *explanatory variable*) is associated with non-dominant arm strength gain after training (`ndrm.ch`, the *response variable*) in `famuss`. Replace the code in that chunk so that it drops rows with missing `actn3.r577x` or `ndrm.ch` and summarizes participant count `n`, `median`, interquartile range `iqr`, `mean`, and standard deviation `sd` of `ndrm.ch` for each `actn3.r577x` genotype. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-2
+#| echo: false
+learnr2::question(
+  "Examine whether actn3.r577x (the explanatory variable) is associated with non-dominant arm strength gain after training (ndrm.ch, the response variable) in famuss. Replace the code in that chunk so that it drops rows with missing actn3.r577x or ndrm.ch and summarizes participant count n, median, interquartile range iqr, mean, and standard deviation sd of ndrm.ch for each actn3.r577x genotype. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-2-answer
+#| echo: true
+famuss |>
+  filter(!is.na(actn3.r577x), !is.na(ndrm.ch)) |>
+  summarize(
+    n = n(),
+    median = median(ndrm.ch),
+    iqr = IQR(ndrm.ch),
+    mean = mean(ndrm.ch),
+    sd = sd(ndrm.ch),
+    .by = actn3.r577x
+  ) |>
+  arrange(actn3.r577x)
+```
+
+###
+
+Across the 603 participants with both measurements, median percent strength gain increases steadily from `40.6%` in `CC` (`n = 176`) to `45.5%` in `CT` (`n = 264`) and `50.0%` in `TT` (`n = 163`), with right skew pulling every group mean roughly `8` percentage points above its median. Because FAMuSS is an *observational study* rather than an experiment, this association suggests that the `T` allele relates to training response without proving causality on its own.
+
+### Exercise 3
+
+Now investigate the California Department of Developmental Services (`dds.discr`) case study, where lower overall funding for Hispanic consumers prompted an allegation of ethnic discrimination. Replace the code in that chunk so that for each `ethnicity` in `dds.discr`, it summarizes consumer count `n`, median `expenditures`, and mean `expenditures`, sorted from largest `n` to smallest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-3
+#| echo: false
+learnr2::question(
+  "Now investigate the California Department of Developmental Services (dds.discr) case study, where lower overall funding for Hispanic consumers prompted an allegation of ethnic discrimination. Replace the code in that chunk so that for each ethnicity in dds.discr, it summarizes consumer count n, median expenditures, and mean expenditures, sorted from largest n to smallest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-3-answer
+#| echo: true
+dds.discr |>
+  summarize(
+    n = n(),
+    median_exp = median(expenditures),
+    mean_exp = mean(expenditures),
+    .by = ethnicity
+  ) |>
+  arrange(desc(n))
+```
+
+###
+
+`White not Hispanic` (`401` consumers) and `Hispanic` (`376` consumers) make up `77.7%` of the 1,000-consumer sample, while groups such as `American Indian` (`4`) and `Native Hawaiian` (`3`) are far too small to generalize reliably. At first glance, the aggregate gap looks stark: mean annual support for `White not Hispanic` consumers (`\$24,698`) is more than double that for `Hispanic` consumers (`\$11,066`), and median support is nearly four times as high (`\$15,718` versus `\$3,952`).
+
+### Exercise 4
+
+Check how annual `expenditures` relate to `age.cohort` in `dds.discr`. Replace the code in that chunk so that it orders `age.cohort` from youngest to oldest (`"0 - 5"`, `"6-12"`, `"13-17"`, `"18-21"`, `"22-50"`, `"51 +"`) and summarizes `n`, median `expenditures`, and mean `expenditures` for each `age.cohort`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-4
+#| echo: false
+learnr2::question(
+  "Check how annual expenditures relate to age.cohort in dds.discr. Replace the code in that chunk so that it orders age.cohort from youngest to oldest (\"0 - 5\", \"6-12\", \"13-17\", \"18-21\", \"22-50\", \"51 +\") and summarizes n, median expenditures, and mean expenditures for each age.cohort. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-4-answer
+#| echo: true
+age_levels <- c("0 - 5", "6-12", "13-17", "18-21", "22-50", "51 +")
+
+dds.discr |>
+  mutate(age.cohort = factor(age.cohort, levels = age_levels)) |>
+  summarize(
+    n = n(),
+    median_exp = median(expenditures),
+    mean_exp = mean(expenditures),
+    .by = age.cohort
+  ) |>
+  arrange(age.cohort)
+```
+
+###
+
+Annual support rises nearly 38-fold across life stages, from a mean of `\$1,415` in ages `0 - 5` and `\$2,227` in `6-12` (when children live with parents) to `\$40,209` in `22-50` and `\$53,522` in `51 +` (when adults require independent or full-time residential support).
+
+### Exercise 5
+
+Test whether `age.cohort` is also associated with `ethnicity`. Replace the code in that chunk so that it filters `dds.discr` to `"Hispanic"` and `"White not Hispanic"`, orders `age.cohort` from `"0 - 5"` to `"51 +"`, computes the consumer count and within-ethnicity proportion in each `age.cohort`, and pivots `ethnicity` into side-by-side columns. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-5
+#| echo: false
+learnr2::question(
+  "Test whether age.cohort is also associated with ethnicity. Replace the code in that chunk so that it filters dds.discr to \"Hispanic\" and \"White not Hispanic\", orders age.cohort from \"0 - 5\" to \"51 +\", computes the consumer count and within-ethnicity proportion in each age.cohort, and pivots ethnicity into side-by-side columns. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-5-answer
+#| echo: true
+age_levels <- c("0 - 5", "6-12", "13-17", "18-21", "22-50", "51 +")
+
+dds.discr |>
+  filter(ethnicity %in% c("Hispanic", "White not Hispanic")) |>
+  mutate(age.cohort = factor(age.cohort, levels = age_levels)) |>
+  count(ethnicity, age.cohort) |>
+  mutate(prop = n / sum(n), .by = ethnicity) |>
+  pivot_wider(names_from = ethnicity, values_from = c(n, prop)) |>
+  arrange(age.cohort)
+```
+
+###
+
+The two ethnic groups have sharply different age structures: `84.0%` (`316 / 376`) of Hispanic consumers fall into the four youngest, lower-cost cohorts (`0 - 5` through `18-21`), whereas `49.6%` (`199 / 401`) of White non-Hispanic consumers belong to the two oldest, high-support cohorts (`22-50` and `51 +`, compared with only `16.0%` of Hispanic consumers). Because `age.cohort` is strongly associated with both `ethnicity` and `expenditures`, it acts as a classic *confounding variable*.
+
+### Exercise 6
+
+Stratify by `age.cohort` to compare peers of similar age and uncover *Simpson's paradox*. Replace the code in that chunk so that for `"Hispanic"` and `"White not Hispanic"` consumers in `dds.discr`, it calculates mean `expenditures` within each ordered `age.cohort`, pivots `ethnicity` into columns, and adds `diff_white_minus_hisp` (`White not Hispanic` mean minus `Hispanic` mean). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-6
+#| echo: false
+learnr2::question(
+  "Stratify by age.cohort to compare peers of similar age and uncover Simpson's paradox. Replace the code in that chunk so that for \"Hispanic\" and \"White not Hispanic\" consumers in dds.discr, it calculates mean expenditures within each ordered age.cohort, pivots ethnicity into columns, and adds diff_white_minus_hisp (White not Hispanic mean minus Hispanic mean). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-6-answer
+#| echo: true
+age_levels <- c("0 - 5", "6-12", "13-17", "18-21", "22-50", "51 +")
+
+dds.discr |>
+  filter(ethnicity %in% c("Hispanic", "White not Hispanic")) |>
+  mutate(age.cohort = factor(age.cohort, levels = age_levels)) |>
+  summarize(mean_exp = mean(expenditures), .by = c(age.cohort, ethnicity)) |>
+  pivot_wider(names_from = ethnicity, values_from = mean_exp) |>
+  arrange(age.cohort) |>
+  mutate(diff_white_minus_hisp = `White not Hispanic` - Hispanic)
+```
+
+###
+
+Conditioning on age reverses the unadjusted `+\$13,632` gap—a striking example of *Simpson's paradox*: in 5 of the 6 age cohorts, Hispanic consumers actually receive slightly *higher* average support than White non-Hispanic consumers (from `\$26` more in `0 - 5` up to `\$2,915` more in `51 +`), with White non-Hispanic consumers higher only in `18-21` (`+\$173`).
+
+### Exercise 7
+
+Visualize that age-stratified comparison directly. Replace the code in that chunk with side-by-side boxplots of `expenditures` across the six ordered `age.cohort` groups for `"Hispanic"` and `"White not Hispanic"` consumers in `dds.discr`, colored by `ethnicity`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-7
+#| echo: false
+learnr2::question(
+  "Visualize that age-stratified comparison directly. Replace the code in that chunk with side-by-side boxplots of expenditures across the six ordered age.cohort groups for \"Hispanic\" and \"White not Hispanic\" consumers in dds.discr, colored by ethnicity. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-7-answer
+#| echo: true
+#| fig-alt: "Side-by-side boxplots of annual California DDS expenditures across six ordered age cohorts from 0 - 5 to 51 + comparing Hispanic and White not Hispanic consumers. Expenditures climb sharply with age from around 1,400 dollars in 0 - 5 to above 50,000 dollars in 51 +, while Hispanic and White not Hispanic boxes overlap closely within every age cohort."
+age_levels <- c("0 - 5", "6-12", "13-17", "18-21", "22-50", "51 +")
+
+dds.discr |>
+  filter(ethnicity %in% c("Hispanic", "White not Hispanic")) |>
+  mutate(age.cohort = factor(age.cohort, levels = age_levels)) |>
+  ggplot(aes(x = age.cohort, y = expenditures, fill = ethnicity)) +
+  geom_boxplot()
+```
+
+###
+
+Within every single age cohort, the medians and interquartile ranges of `expenditures` align closely between Hispanic and White non-Hispanic consumers, confirming visually that demographic age composition—not unequal support among peers of the same age—accounts for the overall disparity.
+
+### Exercise 8
+
+Turn to the chapter's RNA-Seq case study in `arenosa`, which measures normalized transcript counts for 1,088 cold-responsive genes in perennial *Arabidopsis arenosa* from Kasparstein, Austria (`ka`) and annual plants from Triberg, Germany (`tbg`), either non-vernalized (`nv`) or cold-vernalized (`v`). Replace the code in that chunk so that for each `gene.name` in `arenosa`, it averages the three biological replicates in each group (`ka_nv`, `ka_v`, `tbg_nv`, and `tbg_v`) and prints the first 6 rows. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-8
+#| echo: false
+learnr2::question(
+  "Turn to the chapter's RNA-Seq case study in arenosa, which measures normalized transcript counts for 1,088 cold-responsive genes in perennial Arabidopsis arenosa from Kasparstein, Austria (ka) and annual plants from Triberg, Germany (tbg), either non-vernalized (nv) or cold-vernalized (v). Replace the code in that chunk so that for each gene.name in arenosa, it averages the three biological replicates in each group (ka_nv, ka_v, tbg_nv, and tbg_v) and prints the first 6 rows. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-8-answer
+#| echo: true
+arenosa |>
+  transmute(
+    gene.name,
+    ka_nv = (ka.nv.1 + ka.nv.2 + ka.nv.3) / 3,
+    ka_v = (ka.v.1 + ka.v.2 + ka.v.3) / 3,
+    tbg_nv = (tbg.nv.1 + tbg.nv.2 + tbg.nv.3) / 3,
+    tbg_v = (tbg.v.1 + tbg.v.2 + tbg.v.3) / 3
+  ) |>
+  slice_head(n = 6)
+```
+
+###
+
+Averaging across the three *biological replicates* per group captures typical transcript abundance while smoothing organism-to-organism variation: in perennial `KA` plants, cold vernalization boosts `TZP` nearly 15-fold (`82.0` to `1,216.0` transcripts) and `VIN3` more than 58-fold (`21.2` to `1,232.6` transcripts), compared with much smaller relative increases in annual `TBG` plants (`2.8`-fold and `8.8`-fold).
+
+### Exercise 9
+
+Apply a base-2 logarithmic *transformation* to the vernalized-to-non-vernalized expression ratios, replicating Section 1.7.3 of the chapter. Replace the code in that chunk so that it computes each gene's four replicate means, keeps genes where all four means are strictly positive, calculates `log2_tbg` (base-2 log of `tbg_v / tbg_nv`) and `log2_ka` (base-2 log of `ka_v / ka_nv`), and summarizes gene count `n`, `median`, interquartile range `iqr`, `mean`, and standard deviation `sd` for both populations. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-9
+#| echo: false
+learnr2::question(
+  "Apply a base-2 logarithmic transformation to the vernalized-to-non-vernalized expression ratios, replicating Section 1.7.3 of the chapter. Replace the code in that chunk so that it computes each gene's four replicate means, keeps genes where all four means are strictly positive, calculates log2_tbg (base-2 log of tbg_v / tbg_nv) and log2_ka (base-2 log of ka_v / ka_nv), and summarizes gene count n, median, interquartile range iqr, mean, and standard deviation sd for both populations. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-9-answer
+#| echo: true
+arenosa |>
+  transmute(
+    gene.name,
+    ka_nv = (ka.nv.1 + ka.nv.2 + ka.nv.3) / 3,
+    ka_v = (ka.v.1 + ka.v.2 + ka.v.3) / 3,
+    tbg_nv = (tbg.nv.1 + tbg.nv.2 + tbg.nv.3) / 3,
+    tbg_v = (tbg.v.1 + tbg.v.2 + tbg.v.3) / 3
+  ) |>
+  filter(ka_nv > 0, ka_v > 0, tbg_nv > 0, tbg_v > 0) |>
+  mutate(
+    log2_tbg = log2(tbg_v / tbg_nv),
+    log2_ka = log2(ka_v / ka_nv)
+  ) |>
+  select(log2_tbg, log2_ka) |>
+  pivot_longer(everything(), names_to = "population", values_to = "log2_ratio") |>
+  summarize(
+    n = n(),
+    median = median(log2_ratio),
+    iqr = IQR(log2_ratio),
+    mean = mean(log2_ratio),
+    sd = sd(log2_ratio),
+    .by = population
+  )
+```
+
+###
+
+Excluding the single gene with zero vernalized transcripts in `KA` leaves `1,087` cold-responsive genes on a symmetric log-fold-change scale where `0` means unchanged expression and `+1` means a doubling. Perennial `KA` exhibits nearly triple the median cold response (`0.915` versus `0.334`) and more than double the IQR (`2.35` versus `0.996`) of annual `TBG`, reflecting stronger transcriptional reprogramming for winter survival and flowering.
+
+### Exercise 10
+
+Use the $1.5 \times \text{IQR}$ boxplot rule to identify extreme cold-induced outlier genes across those 1,087 genes. Replace the code in that chunk so that it flags `ka_upper` (`log2_ka` above $Q_3 + 1.5 \times \text{IQR}$ of `log2_ka`) and `tbg_upper` (`log2_tbg` above $Q_3 + 1.5 \times \text{IQR}$ of `log2_tbg`), filters to genes that are upper outliers in *both* populations, and displays `gene.name`, `ka_nv`, `ka_v`, `log2_ka`, and `log2_tbg` sorted from highest `log2_ka` to lowest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-10
+#| echo: false
+learnr2::question(
+  "Use the 1.5 * IQR boxplot rule to identify extreme cold-induced outlier genes across those 1,087 genes. Replace the code in that chunk so that it flags ka_upper (log2_ka above Q3 + 1.5 * IQR of log2_ka) and tbg_upper (log2_tbg above Q3 + 1.5 * IQR of log2_tbg), filters to genes that are upper outliers in both populations, and displays gene.name, ka_nv, ka_v, log2_ka, and log2_tbg sorted from highest log2_ka to lowest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-10-answer
+#| echo: true
+arenosa |>
+  transmute(
+    gene.name,
+    ka_nv = (ka.nv.1 + ka.nv.2 + ka.nv.3) / 3,
+    ka_v = (ka.v.1 + ka.v.2 + ka.v.3) / 3,
+    tbg_nv = (tbg.nv.1 + tbg.nv.2 + tbg.nv.3) / 3,
+    tbg_v = (tbg.v.1 + tbg.v.2 + tbg.v.3) / 3
+  ) |>
+  filter(ka_nv > 0, ka_v > 0, tbg_nv > 0, tbg_v > 0) |>
+  mutate(
+    log2_tbg = log2(tbg_v / tbg_nv),
+    log2_ka = log2(ka_v / ka_nv),
+    ka_upper = log2_ka > quantile(log2_ka, 0.75) + 1.5 * IQR(log2_ka),
+    tbg_upper = log2_tbg > quantile(log2_tbg, 0.75) + 1.5 * IQR(log2_tbg)
+  ) |>
+  filter(ka_upper, tbg_upper) |>
+  arrange(desc(log2_ka)) |>
+  select(gene.name, ka_nv, ka_v, log2_ka, log2_tbg)
+```
+
+###
+
+Sixteen genes exceed the upper outlier thresholds in *both* `KA` (`5.18`) and `TBG` (`2.32`), led by `AtPDC1` (`log2_ka = 8.69`, a `412`-fold jump from `4.46` to `1,838` transcripts), `AtGolS3` (`7.83`), and `CYP75B1` (`7.79`), pinpointing core cold-stress genes conserved across both life histories.
+
+### Exercise 11
+
+Recreate the gene-by-gene comparison from Figure 1.46 of the chapter as a publication-quality scatterplot of `log2_ka` (y-axis) versus `log2_tbg` (x-axis) across all 1,087 finite genes in `arenosa`. Highlight the 16 shared upper-outlier genes in a distinct color from the remaining genes, add a dashed diagonal `y = x` line representing equal cold response alongside a solid linear trend line without confidence shading, and include a clear title, a subtitle reporting the steeper-than-1 slope, informative axis and legend labels, a source caption, and a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-11
+#| echo: false
+learnr2::question(
+  "Recreate the gene-by-gene comparison from Figure 1.46 of the chapter as a publication-quality scatterplot of log2_ka (y-axis) versus log2_tbg (x-axis) across all 1,087 finite genes in arenosa. Highlight the 16 shared upper-outlier genes in a distinct color from the remaining genes, add a dashed diagonal y = x line representing equal cold response alongside a solid linear trend line without confidence shading, and include a clear title, a subtitle reporting the steeper-than-1 slope, informative axis and legend labels, a source caption, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot comparing base-2 log vernalization expression ratios in perennial KA plants on the y-axis against annual TBG plants on the x-axis across 1,087 Arabidopsis arenosa genes, with 16 shared upper-outlier genes highlighted in orange-red. The solid linear trend line has slope 1.62, rising markedly steeper than the dashed 1-to-1 reference line and showing stronger cold induction in perennial KA plants."
+arenosa |>
+  transmute(
+    gene.name,
+    ka_nv = (ka.nv.1 + ka.nv.2 + ka.nv.3) / 3,
+    ka_v = (ka.v.1 + ka.v.2 + ka.v.3) / 3,
+    tbg_nv = (tbg.nv.1 + tbg.nv.2 + tbg.nv.3) / 3,
+    tbg_v = (tbg.v.1 + tbg.v.2 + tbg.v.3) / 3
+  ) |>
+  filter(ka_nv > 0, ka_v > 0, tbg_nv > 0, tbg_v > 0) |>
+  mutate(
+    log2_tbg = log2(tbg_v / tbg_nv),
+    log2_ka = log2(ka_v / ka_nv),
+    shared_outlier = if_else(
+      log2_ka > quantile(log2_ka, 0.75) + 1.5 * IQR(log2_ka) &
+        log2_tbg > quantile(log2_tbg, 0.75) + 1.5 * IQR(log2_tbg),
+      "Shared upper outlier (16 genes)",
+      "Other cold-responsive gene"
+    )
+  ) |>
+  ggplot(aes(x = log2_tbg, y = log2_ka)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "gray50") +
+  geom_point(aes(color = shared_outlier), alpha = 0.7, size = 1.8) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, color = "#0072B2", linewidth = 0.9) +
+  scale_color_manual(values = c("Other cold-responsive gene" = "gray55", "Shared upper outlier (16 genes)" = "#D55E00")) +
+  theme_minimal() +
+  labs(
+    title = "Perennial A. arenosa Shows Stronger Transcriptional Response to Cold",
+    subtitle = "Fitted trend slope of 1.62 exceeds the dashed 1:1 equal-response line across 1,087 genes",
+    x = "Annual TBG Vernalization Response (log2 V / NV)",
+    y = "Perennial KA Vernalization Response (log2 V / NV)",
+    color = "Gene Category",
+    caption = "Source: Baduel et al. (2016), Arabidopsis arenosa RNA-Seq dataset in openintro"
+  )
+```
+
+###
+
+Because the fitted line rises with slope `1.62` rather than `1.0`, genes activated by cold in annual `TBG` tend to undergo an even larger fold-change in perennial `KA`—including all 16 shared upper outliers sitting high above the dashed 1-to-1 line.
+
+### Exercise 12
+
+Commit your changes to `analysis.qmd` with a descriptive commit message such as:
+
+```default
+Analyze DDS confounding and arenosa cold-response fold changes
+```
+
+Push to GitHub. In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: observational-studies-confounding-and-log-transformations-12
+#| echo: false
+learnr2::question(
+  "Commit your changes to analysis.qmd with a descriptive commit message such as: Analyze DDS confounding and arenosa cold-response fold changes Push to GitHub. In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+c92b41a Analyze DDS confounding and arenosa cold-response fold changes
+a4c91e2 Summarize LEAP relative risk and frog maternal investment
+8b10f3d Load tidyverse, openintro, and scales
+```
+
+###
+
+Committing after each analytical section ensures every figure and summary milestone in your repository can be inspected or restored independently.
+
+## Summary
+
+This tutorial covered [Chapter 1: Introduction to Data](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_intro_to_data_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You have learned how randomized clinical trials with blocking isolate causal treatment effects and relative risk, how data matrices and robust statistics summarize skewed numerical variables, and how stratification and logarithmic transformations reveal Simpson's paradox and high-throughput gene expression patterns.
+
+For the primary clinical trial behind the peanut allergy case study, read Du Toit et al.'s 2015 [LEAP trial report](https://doi.org/10.1056/NEJMoa1414850) in the *New England Journal of Medicine*. For tidyverse tools to transform, stratify, and visualize biomedical data tables in R, see [*R for Data Science* (2nd edition)](https://r4ds.hadley.nz/) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund.
+
+Many sentences in this tutorial come from the chapter, used under the book's [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
+
+### Exercise 1
+
+Render one last time. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://github.com/your-github-username/introduction-to-data/blob/main/analysis.qmd`.
+
+###
+
+Your completed `analysis.qmd` pairs an elevation-aware maternal investment scatterplot in `frog` with a 1,087-gene log-fold-change comparison in `arenosa`.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://your-github-username.github.io/introduction-to-data/`.
+
+###
+
+Randomized experiments like `LEAP` balance unobserved confounders by design, whereas observational datasets like `dds.discr` and `famuss` require explicit exploratory checks for confounding and sample composition before formal inference begins in later chapters.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "introduction-to-data")
+```

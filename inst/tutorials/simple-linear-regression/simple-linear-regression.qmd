@@ -1,0 +1,1186 @@
+---
+title: "Simple Linear Regression"
+subtitle: "Least squares estimation, residual diagnostics, outlier leverage, slope inference, binary predictors, and confidence versus prediction intervals."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 6
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(out.width = "90%")
+library(tidyverse)
+library(openintro)
+library(broom)
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 6: Simple Linear Regression](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_simple_linear_regression_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You will learn how to estimate and diagnose least squares regression lines, evaluate high-leverage outliers, test hypotheses on population slopes and binary predictors, and distinguish confidence intervals for a mean response from prediction intervals for a new individual.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `simple-linear-regression`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Simple Linear Regression"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named simple-linear-regression. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Simple Linear Regression\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+Simple linear regression summarizes the relationship between a numerical *predictor* (explanatory variable $x$, plotted horizontally) and a numerical *response* variable ($y$, plotted vertically) by fitting a straight line only when the scatter exhibits an approximately linear trend.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads **[tidyverse](https://www.tidyverse.org/)**, **[openintro](https://openintrostat.github.io/openintro/)**, and **[broom](https://broom.tidymodels.org/)**, with `#| message: false` so startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads tidyverse, openintro, and broom, with #| message: false so startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(openintro)
+library(broom)
+```
+
+###
+
+**openintro** supplies the biomedical and public-health datasets analyzed across Chapter 6: `prevend.samp` and `prevend` for cognitive aging in the Netherlands, `nhanes.samp.adult.500` and `famuss` for human anthropometry, `frog` for clutch volume allometry, `census.2010` for US physician supply and infant mortality, and `wdi_2022` for global sanitation and infant survival.
+
+## Least Squares Estimation and Model Diagnostics
+
+For a linear regression model $y = \beta_0 + \beta_1 x + \varepsilon$ to provide valid summaries and inference, four conditions must hold: linearity, constant variability of the response around the line, independent observations, and approximately normal residuals. This section estimates least squares lines and diagnoses model assumptions across `prevend.samp`, `nhanes.samp.adult.500`, `frog`, and `census.2010`.
+
+### Exercise 1
+
+The Prevention of Renal and Vascular End-Stage Disease (PREVEND) study in Groningen, the Netherlands, measured cognitive executive function using the Ruff Figural Fluency Test (`RFFT`, scored from `0` worst to `175` best) alongside enrollment `Age` (in years). Add a chunk to `analysis.qmd` that summarizes `prevend.samp` with sample size `n`, minimum and maximum `Age`, sample means and standard deviations of `Age` and `RFFT`, their correlation `r`, the least squares slope $b_1 = (s_y / s_x) r$, and the vertical intercept $b_0 = \bar{y} - b_1 \bar{x}$. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-1
+#| echo: false
+learnr2::question(
+  "The Prevention of Renal and Vascular End-Stage Disease (PREVEND) study in Groningen, the Netherlands, measured cognitive executive function using the Ruff Figural Fluency Test (RFFT, scored from 0 worst to 175 best) alongside enrollment Age (in years). Add a chunk to analysis.qmd that summarizes prevend.samp with sample size n, minimum and maximum Age, sample means and standard deviations of Age and RFFT, their correlation r, the least squares slope b1, and the vertical intercept b0. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-1-answer
+#| echo: true
+prevend.samp |>
+  summarize(
+    n = n(),
+    min_age = min(Age),
+    max_age = max(Age),
+    mean_age = mean(Age),
+    sd_age = sd(Age),
+    mean_rfft = mean(RFFT),
+    sd_rfft = sd(RFFT),
+    r = cor(Age, RFFT),
+    b1 = (sd_rfft / sd_age) * r,
+    b0 = mean_rfft - b1 * mean_age
+  )
+```
+
+###
+
+Across these `500` adults aged `36` to `81` years ($\bar{x} = 54.82$, $s_x = 11.60$), `RFFT` averages `68.40` points ($s_y = 27.40$) and correlates negatively with `Age` ($r = -0.534$), yielding the chapter's least squares line $\widehat{\text{RFFT}} = 137.55 - 1.261 \times \text{Age}$. Because no participants are younger than `36` or older than `81`, the intercept `137.55` at age `0` has no biological meaning and extrapolating outside `36` to `81` years is invalid.
+
+### Exercise 2
+
+Replace the code in that chunk so that it fits a linear regression of `RFFT` on `Age` in `prevend.samp` and displays the tidied coefficient table alongside the model-level fit summary (`r.squared`, `sigma`, and `df.residual`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it fits a linear regression of RFFT on Age in prevend.samp and displays the tidied coefficient table alongside the model-level fit summary (r.squared, sigma, and df.residual). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-2-answer
+#| echo: true
+m_prevend <- lm(RFFT ~ Age, data = prevend.samp)
+
+tidy(m_prevend)
+glance(m_prevend) |>
+  select(r.squared, sigma, df.residual)
+```
+
+###
+
+Software estimation confirms $b_0 = 137.55$ and $b_1 = -1.261$ on `498` residual degrees of freedom, with residual standard deviation $s = 23.2$ points and $R^2 = 0.285$. Because PREVEND is an observational cohort, the slope means average `RFFT` score *tends* to be `1.26` points lower per additional year of age rather than proving that age alone causes the decline.
+
+### Exercise 3
+
+Each observation's residual $e_i = y_i - \hat{y}_i$ measures the vertical gap between its observed response and the least squares line. Replace the code in that chunk so that it augments `prevend.samp` with fitted values and residuals from the `RFFT` on `Age` model, returning a three-row table (`Casenr`, `Age`, `RFFT`, `.fitted`, and `.resid`) for the age-56 participant with `RFFT` equal to `72` from Section 6.2 plus the participants with the largest positive and largest negative residuals. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-3
+#| echo: false
+learnr2::question(
+  "Each observation's residual e_i = y_i - y_hat_i measures the vertical gap between its observed response and the least squares line. Replace the code in that chunk so that it augments prevend.samp with fitted values and residuals from the RFFT on Age model, returning a three-row table (Casenr, Age, RFFT, .fitted, and .resid) for the age-56 participant with RFFT equal to 72 from Section 6.2 plus the participants with the largest positive and largest negative residuals. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-3-answer
+#| echo: true
+aug_prevend <- lm(RFFT ~ Age, data = prevend.samp) |>
+  augment(data = prevend.samp)
+
+bind_rows(
+  aug_prevend |> filter(Age == 56, RFFT == 72),
+  aug_prevend |> slice_max(.resid, n = 1),
+  aug_prevend |> slice_min(.resid, n = 1)
+) |>
+  select(Casenr, Age, RFFT, .fitted, .resid)
+```
+
+###
+
+Participant `2300` (`Age = 56`, `RFFT = 72`) sits `5.09` points above their predicted score of `66.91`, whereas participant `2101` (`Age = 54`, `RFFT = 128`) outperforms the line by `+58.6` points and participant `170` (`Age = 37`, `RFFT = 27`) falls `-63.9` points below their predicted `90.9`. Least squares chooses the unique line that minimizes the sum of squared residuals $\sum e_i^2$ across all `500` participants.
+
+### Exercise 4
+
+Section 6.3.2 shows that $R^2$ equals both the ratio of predicted variance to total response variance and the proportional reduction in unexplained variance $(s_y^2 - s_{\text{residuals}}^2) / s_y^2$. Replace the code in that chunk so that it computes `var_rfft`, `var_fitted`, `var_resid`, `r2_from_var`, and `r2_from_cor` from the augmented `prevend.samp` regression. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-4
+#| echo: false
+learnr2::question(
+  "Section 6.3.2 shows that R^2 equals both the ratio of predicted variance to total response variance and the proportional reduction in unexplained variance. Replace the code in that chunk so that it computes var_rfft, var_fitted, var_resid, r2_from_var, and r2_from_cor from the augmented prevend.samp regression. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-4-answer
+#| echo: true
+lm(RFFT ~ Age, data = prevend.samp) |>
+  augment(data = prevend.samp) |>
+  summarize(
+    var_rfft = var(RFFT),
+    var_fitted = var(.fitted),
+    var_resid = var(.resid),
+    r2_from_var = (var_rfft - var_resid) / var_rfft,
+    r2_from_cor = cor(Age, RFFT)^2
+  )
+```
+
+###
+
+Total variance in `RFFT` (`750.52`) splits cleanly into variance explained by the linear age trend (`213.90`) plus remaining residual variance (`536.62`), giving $R^2 = 213.90 / 750.52 = 0.285$—identical to $(-0.534)^2 = 0.285$, or `28.5%` of cognitive score variation explained by age.
+
+### Exercise 5
+
+Replace the code in that chunk so that it plots `.resid` on the vertical axis against `.fitted` on the horizontal axis for the `prevend.samp` regression, adding a dashed horizontal reference line at `0` to check linearity and constant variability. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it plots .resid on the vertical axis against .fitted on the horizontal axis for the prevend.samp regression, adding a dashed horizontal reference line at 0 to check linearity and constant variability. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-5-answer
+#| echo: true
+#| fig-alt: "Scatterplot of regression residuals on the vertical axis against predicted RFFT scores (from roughly 35 to 92) on the horizontal axis, with a dashed red horizontal line at zero. Residuals scatter symmetrically above and below zero without curvature, though vertical spread narrows slightly at the lowest predicted scores below 50."
+lm(RFFT ~ Age, data = prevend.samp) |>
+  augment() |>
+  ggplot(aes(x = .fitted, y = .resid)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "firebrick") +
+  geom_point(alpha = 0.6, color = "steelblue4") +
+  labs(
+    x = "Predicted RFFT score",
+    y = "Residual (observed minus predicted)"
+  ) +
+  theme_minimal()
+```
+
+###
+
+Residuals center around `0` across the entire predicted range without systematic curvature, confirming linearity, though vertical spread is slightly tighter below predicted scores of `50` (older adults) than at higher predicted scores.
+
+### Exercise 6
+
+Replace the code in that chunk so that it creates a normal quantile-quantile plot of `.resid` from the `prevend.samp` regression with a theoretical normal reference line to evaluate residual normality. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it creates a normal quantile-quantile plot of .resid from the prevend.samp regression with a theoretical normal reference line to evaluate residual normality. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-6-answer
+#| echo: true
+#| fig-alt: "Normal quantile-quantile plot of the 500 RFFT regression residuals showing sample residual quantiles from -64 to +59 against theoretical normal quantiles from -3 to +3. Points track the diagonal red reference line closely across the middle bulk with only mild deviations in the extreme upper and lower tails."
+lm(RFFT ~ Age, data = prevend.samp) |>
+  augment() |>
+  ggplot(aes(sample = .resid)) +
+  stat_qq(alpha = 0.6, color = "steelblue4") +
+  stat_qq_line(color = "firebrick", linewidth = 0.8) +
+  labs(
+    x = "Theoretical normal quantiles",
+    y = "Sample residual quantiles"
+  ) +
+  theme_minimal()
+```
+
+###
+
+The `500` residuals closely follow the straight normal reference line with only slight tail departures near `-64` and `+59`, easily satisfying the normality condition for regression inference at this sample size.
+
+### Exercise 7
+
+Turn to `nhanes.samp.adult.500` to reproduce the chapter's anthropometric regression exercises predicting adult `Weight` (in kilograms) from `Height` (in centimeters). Replace the code in that chunk so that it removes rows missing `Height` or `Weight`, fits a linear regression of `Weight` on `Height`, and summarizes `n`, `b0`, `b1`, `r_squared`, and the predicted weight in both kilograms (`pred_kg`) and pounds (`pred_lb`, using `1` pound equal to `0.454` kilograms) for an adult who is 5 feet 11 inches tall (`71` inches, using `1` centimeter equal to `0.3937` inches). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-7
+#| echo: false
+learnr2::question(
+  "Turn to nhanes.samp.adult.500 to reproduce the chapter's anthropometric regression exercises predicting adult Weight (in kilograms) from Height (in centimeters). Replace the code in that chunk so that it removes rows missing Height or Weight, fits a linear regression of Weight on Height, and summarizes n, b0, b1, r_squared, and the predicted weight in both kilograms (pred_kg) and pounds (pred_lb, using 1 pound equal to 0.454 kilograms) for an adult who is 5 feet 11 inches tall (71 inches, using 1 centimeter equal to 0.3937 inches). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-7-answer
+#| echo: true
+nhanes_clean <- nhanes.samp.adult.500 |>
+  drop_na(Height, Weight)
+
+m_nhanes <- lm(Weight ~ Height, data = nhanes_clean)
+height_cm <- 71 / 0.3937
+pred_weight_kg <- coef(m_nhanes)[["(Intercept)"]] + coef(m_nhanes)[["Height"]] * height_cm
+
+tibble(
+  n = nrow(nhanes_clean),
+  b0 = coef(m_nhanes)[["(Intercept)"]],
+  b1 = coef(m_nhanes)[["Height"]],
+  r_squared = glance(m_nhanes)$r.squared,
+  height_cm = height_cm,
+  pred_kg = pred_weight_kg,
+  pred_lb = pred_weight_kg / 0.454
+)
+```
+
+###
+
+Across `497` US adults with complete measurements, $\widehat{\text{Weight}} = -57.7 + 0.839 \times \text{Height}$ explains `16.8%` of weight variation ($R^2 = 0.168$), and an adult standing `180.34` cm (`5` ft `11` in) has a predicted weight of `93.54` kg (`206.0` lb). Changing units from metric to imperial stretches the axes and rescales $b_0$ and $b_1$, yet leaves the linearity of the relationship and $R^2 = 0.168$ completely unchanged.
+
+### Exercise 8
+
+Section 6.1 uses `frog` (`clutch.volume` in cubic millimeters versus maternal `body.size` in centimeters for Tibetan plateau frogs) to illustrate failure of constant variability. Replace the code in that chunk so that it drops missing pairs of `body.size` and `clutch.volume`, fits a linear regression of `clutch.volume` on `body.size`, groups clutches into `"Under 4.5 cm"` versus `"4.5 cm or larger"`, and summarizes `n`, `mean_fitted`, and residual standard deviation `sd_resid` by group. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-8
+#| echo: false
+learnr2::question(
+  "Section 6.1 uses frog (clutch.volume in cubic millimeters versus maternal body.size in centimeters for Tibetan plateau frogs) to illustrate failure of constant variability. Replace the code in that chunk so that it drops missing pairs of body.size and clutch.volume, fits a linear regression of clutch.volume on body.size, groups clutches into \"Under 4.5 cm\" versus \"4.5 cm or larger\", and summarizes n, mean_fitted, and residual standard deviation sd_resid by group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-8-answer
+#| echo: true
+frog_clean <- frog |>
+  drop_na(body.size, clutch.volume)
+
+lm(clutch.volume ~ body.size, data = frog_clean) |>
+  augment(data = frog_clean) |>
+  mutate(size_group = if_else(body.size < 4.5, "Under 4.5 cm", "4.5 cm or larger")) |>
+  summarize(
+    n = n(),
+    mean_fitted = mean(.fitted),
+    sd_resid = sd(.resid),
+    .by = size_group
+  )
+```
+
+###
+
+Residual spread more than doubles from `133` cubic millimeters among smaller frogs under `4.5` cm (`n = 26`) to `292` cubic millimeters among frogs `4.5` cm or larger (`n = 103`), violating the constant-variability assumption even though the mean trend is upward.
+
+### Exercise 9
+
+Section 6.3.4 distinguishes *high-leverage* points (extreme predictor $x$ values) from *influential* outliers that substantially alter the fitted regression line, using `census.2010` (`inf.mort` deaths per 1,000 live births and `doctors` per 100,000 residents across the 50 US states and the District of Columbia). Replace the code in that chunk so that it fits a linear regression of `inf.mort` on `doctors` across all `51` jurisdictions, augments the data, and displays `state`, `doctors`, `inf.mort`, `.resid`, leverage `.hat`, and Cook's distance `.cooksd` for the five observations with the largest `.cooksd`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-9
+#| echo: false
+learnr2::question(
+  "Section 6.3.4 distinguishes high-leverage points (extreme predictor x values) from influential outliers that substantially alter the fitted regression line, using census.2010 (inf.mort deaths per 1,000 live births and doctors per 100,000 residents across the 50 US states and the District of Columbia). Replace the code in that chunk so that it fits a linear regression of inf.mort on doctors across all 51 jurisdictions, augments the data, and displays state, doctors, inf.mort, .resid, leverage .hat, and Cook's distance .cooksd for the five observations with the largest .cooksd. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-9-answer
+#| echo: true
+lm(inf.mort ~ doctors, data = census.2010) |>
+  augment(data = census.2010) |>
+  arrange(desc(.cooksd)) |>
+  select(state, doctors, inf.mort, .resid, .hat, .cooksd) |>
+  slice_head(n = 5)
+```
+
+###
+
+The District of Columbia has `807.2` physicians per 100,000 residents (nearly double second-place Massachusetts at `469.2`) paired with the nation's highest infant mortality (`11.3` per 1,000 live births), giving it extreme leverage (`.hat = 0.599`) and a Cook's distance of `9.33`—over fifty times larger than any state.
+
+### Exercise 10
+
+Replace the code in that chunk so that it fits the linear regression of `inf.mort` on `doctors` both with and without `"District of Columbia"` and combines the two `doctors` slope rows (`dataset`, `estimate`, `std.error`, `statistic`, `p.value`, and `r_squared`) into a comparison table. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it fits the linear regression of inf.mort on doctors both with and without \"District of Columbia\" and combines the two doctors slope rows (dataset, estimate, std.error, statistic, p.value, and r_squared) into a comparison table. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-10-answer
+#| echo: true
+m_all <- lm(inf.mort ~ doctors, data = census.2010)
+m_states <- lm(
+  inf.mort ~ doctors,
+  data = census.2010 |> filter(state != "District of Columbia")
+)
+
+bind_rows(
+  tidy(m_all) |> mutate(dataset = "All 51 (with DC)", r_squared = glance(m_all)$r.squared),
+  tidy(m_states) |> mutate(dataset = "50 states (no DC)", r_squared = glance(m_states)$r.squared)
+) |>
+  filter(term == "doctors") |>
+  select(dataset, estimate, std.error, statistic, p.value, r_squared)
+```
+
+###
+
+Including the District of Columbia produces a misleading positive, non-significant slope (`+0.00205`, $p = 0.330$, $R^2 = 0.0194$), whereas restricting to the `50` states reveals a statistically significant negative slope (`-0.00679`, $p = 0.0206$, $R^2 = 0.107$). Because Washington, DC is an urban federal district with major regional medical centers rather than a state, excluding it reflects a substantive population-scope decision rather than arbitrary outlier removal.
+
+### Exercise 11
+
+Replace the code in that chunk so that it creates a polished scatterplot of `inf.mort` versus `doctors` in `census.2010` that colors `"District of Columbia"` distinctly from the `"50 US states"` and overlays both least squares lines (`"All 51 jurisdictions (with DC)"` versus `"50 states (excluding DC)"`) with clear title, subtitle, axis labels, legend labels, and source caption. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-11
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it creates a polished scatterplot of inf.mort versus doctors in census.2010 that colors \"District of Columbia\" distinctly from the \"50 US states\" and overlays both least squares lines (\"All 51 jurisdictions (with DC)\" versus \"50 states (excluding DC)\") with clear title, subtitle, axis labels, legend labels, and source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of 2010 infant mortality (deaths per 1,000 live births) versus physicians per 100,000 residents across 50 US states in blue (ranging from 177 to 469 doctors) and the District of Columbia in red at 807 doctors and 11.3 deaths. A dashed regression line including DC slopes upward from 6.7 to 8.0, whereas the solid 50-state regression line slopes downward from 7.4 to 5.4."
+c50 <- census.2010 |>
+  filter(state != "District of Columbia")
+m_all <- lm(inf.mort ~ doctors, data = census.2010)
+m_50 <- lm(inf.mort ~ doctors, data = c50)
+
+grid_all <- tibble(doctors = seq(min(census.2010$doctors), max(census.2010$doctors), length.out = 100))
+grid_50 <- tibble(doctors = seq(min(c50$doctors), max(c50$doctors), length.out = 100))
+
+lines_df <- bind_rows(
+  grid_all |> mutate(inf.mort = predict(m_all, newdata = grid_all), model = "All 51 jurisdictions (with DC)"),
+  grid_50 |> mutate(inf.mort = predict(m_50, newdata = grid_50), model = "50 states (excluding DC)")
+)
+
+census.2010 |>
+  mutate(jurisdiction = if_else(state == "District of Columbia", "District of Columbia", "50 US states")) |>
+  ggplot(aes(x = doctors, y = inf.mort)) +
+  geom_point(aes(color = jurisdiction), size = 2.4, alpha = 0.85) +
+  geom_line(data = lines_df, aes(linetype = model), color = "gray20", linewidth = 0.9) +
+  scale_color_manual(values = c("50 US states" = "steelblue4", "District of Columbia" = "firebrick")) +
+  labs(
+    title = "A Single High-Leverage Outlier Reverses the Physician-Mortality Slope",
+    subtitle = "Including Washington, DC flips the least squares slope from -0.0068 to +0.0021 per physician",
+    x = "Physicians per 100,000 residents",
+    y = "Infant deaths per 1,000 live births",
+    color = "Jurisdiction",
+    linetype = "Least squares fit",
+    caption = "Source: US Census Bureau Statistical Abstract (2010) via openintro::census.2010"
+  ) +
+  theme_minimal()
+```
+
+###
+
+Plotting the data alongside both fitted lines makes the leverage mechanism unmistakable: sitting far to the right at `807.2` doctors and high at `11.3` deaths, Washington, DC pulls the right end of the line upward enough to reverse the downward trend among the `50` states.
+
+### Exercise 12
+
+Commit your changes with a descriptive message such as:
+
+```default
+Add least squares estimation and diagnostic plot for census.2010
+```
+
+Push to GitHub. In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: least-squares-estimation-and-model-diagnostics-12
+#| echo: false
+learnr2::question(
+  "Commit your changes with a descriptive message such as: Add least squares estimation and diagnostic plot for census.2010 Push to GitHub. In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+a3f8d12 Add least squares estimation and diagnostic plot for census.2010
+4c9b021 Initial setup with gitignore and analysis.qmd
+```
+
+###
+
+Saving clean commits at each analytical milestone preserves a reproducible record of both your diagnostic checks and your modeling choices.
+
+## Inference, Binary Predictors, and Interval Estimates
+
+Under the population linear model $Y = \beta_0 + \beta_1 X + \varepsilon$ with $\varepsilon \sim N(0, \sigma)$, the sample slope $b_1$ follows a sampling distribution centered at $\beta_1$, enabling $t$-tests and confidence intervals on $df = n - 2$ degrees of freedom. This section connects slope inference to two-group $t$-tests for binary predictors and contrasts narrow confidence intervals for a mean response $E(Y \mid x^*)$ with wide prediction intervals for a single new observation.
+
+### Exercise 1
+
+Add a new chunk to `analysis.qmd` that filters `"District of Columbia"` out of `census.2010` (`50` states) and computes slope inference for `inf.mort` on `doctors` directly from Section 6.4's formulas: sample size `n`, degrees of freedom $df = n - 2$, slope $b_1$, root mean squared error $s = \sqrt{\sum e_i^2 / (n - 2)}$, slope standard error $SE(b_1) = s / \sqrt{\sum (x_i - \bar{x})^2}$, test statistic $t = b_1 / SE(b_1)$, two-sided `p_value`, critical value $t^*_{0.975, df}$, and 95% confidence interval (`ci_low` and `ci_high`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-1
+#| echo: false
+learnr2::question(
+  "Add a new chunk to analysis.qmd that filters \"District of Columbia\" out of census.2010 (50 states) and computes slope inference for inf.mort on doctors directly from Section 6.4's formulas: sample size n, degrees of freedom df = n - 2, slope b1, root mean squared error s, slope standard error se_b1, test statistic t_stat, two-sided p_value, critical value t_star, and 95% confidence interval (ci_low and ci_high). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-1-answer
+#| echo: true
+c50 <- census.2010 |>
+  filter(state != "District of Columbia")
+
+lm(inf.mort ~ doctors, data = c50) |>
+  augment(data = c50) |>
+  summarize(
+    n = n(),
+    df = n - 2,
+    b1 = sum((doctors - mean(doctors)) * (inf.mort - mean(inf.mort))) /
+      sum((doctors - mean(doctors))^2),
+    s = sqrt(sum(.resid^2) / df),
+    se_b1 = s / sqrt(sum((doctors - mean(doctors))^2)),
+    t_stat = b1 / se_b1,
+    p_value = 2 * pt(abs(t_stat), df = df, lower.tail = FALSE),
+    t_star = qt(0.975, df = df),
+    ci_low = b1 - t_star * se_b1,
+    ci_high = b1 + t_star * se_b1
+  )
+```
+
+###
+
+Across the `50` states ($df = 48$), residual standard error $s = 1.28$ yields $SE(b_1) = 0.00284$ and $t = -2.39$ ($p = 0.0206 < 0.05$), with a 95% confidence interval of `(-0.0125, -0.00109)` infant deaths per 1,000 live births for each additional physician per 100,000 residents.
+
+### Exercise 2
+
+Replace the code in that chunk so that it fits the linear regression of `inf.mort` on `doctors` for those `50` states in `census.2010` and displays the tidied coefficient table with 95% confidence intervals to confirm your formula calculations. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it fits the linear regression of inf.mort on doctors for those 50 states in census.2010 and displays the tidied coefficient table with 95% confidence intervals to confirm your formula calculations. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-2-answer
+#| echo: true
+census.2010 |>
+  filter(state != "District of Columbia") |>
+  lm(inf.mort ~ doctors, data = _) |>
+  tidy(conf.int = TRUE)
+```
+
+###
+
+The software table matches Figure 6.15 and your hand calculation to every decimal (`b0 = 8.60`, `b1 = -0.00679`, `SE = 0.00284`, `t = -2.39`, `p = 0.0206`), while reminding us that physician supply explains only `10.7%` of cross-state mortality variation alongside unmodeled socioeconomic factors.
+
+### Exercise 3
+
+Sections 6.3.3 and 6.4.2 analyze country-level infant mortality (`infant_mortality_rate`, deaths per 1,000 live births) against binary sanitation access (`1` when at least 50% of the population has basic sanitation, `0` otherwise) after taking the natural logarithm of right-skewed mortality rates. Using `wdi_2022` (the World Development Indicators cross-national dataset), replace the code in that chunk so that it drops missing values of `infant_mortality_rate` and `perc_basic_sanit`, creates `sanit_access` (`1` for `perc_basic_sanit >= 50` and `0` otherwise), `sanit_group` (`"High (>= 50%)"` versus `"Low (< 50%)"`), and natural-log `log_inf_mort`, and summarizes `n`, `mean_raw`, `median_raw`, `mean_log`, `sd_log`, and geometric mean $e^{\text{mean\_log}}$ by `sanit_group`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-3
+#| echo: false
+learnr2::question(
+  "Sections 6.3.3 and 6.4.2 analyze country-level infant mortality (infant_mortality_rate, deaths per 1,000 live births) against binary sanitation access (1 when at least 50% of the population has basic sanitation, 0 otherwise) after taking the natural logarithm of right-skewed mortality rates. Using wdi_2022 (the World Development Indicators cross-national dataset), replace the code in that chunk so that it drops missing values of infant_mortality_rate and perc_basic_sanit, creates sanit_access (1 for perc_basic_sanit >= 50 and 0 otherwise), sanit_group (\"High (>= 50%)\" versus \"Low (< 50%)\"), and natural-log log_inf_mort, and summarizes n, mean_raw, median_raw, mean_log, sd_log, and geometric mean by sanit_group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-3-answer
+#| echo: true
+wdi_2022 |>
+  drop_na(infant_mortality_rate, perc_basic_sanit) |>
+  mutate(
+    sanit_access = if_else(perc_basic_sanit >= 50, 1, 0),
+    sanit_group = if_else(perc_basic_sanit >= 50, "High (>= 50%)", "Low (< 50%)"),
+    log_inf_mort = log(infant_mortality_rate)
+  ) |>
+  summarize(
+    n = n(),
+    mean_raw = mean(infant_mortality_rate),
+    median_raw = median(infant_mortality_rate),
+    mean_log = mean(log_inf_mort),
+    sd_log = sd(log_inf_mort),
+    geom_mean = exp(mean_log),
+    .by = sanit_group
+  )
+```
+
+###
+
+Across `174` countries, the `35` low-sanitation nations average `3.73` log-deaths (`41.7` deaths per 1,000 live births on the exponentiated scale, `sd_log = 0.417`), whereas the `139` high-sanitation nations average `2.14` log-deaths (`8.51` per 1,000, `sd_log = 0.953`). Notice that `sd_log` is more than twice as large in the high-access group (`0.953` vs `0.417`), violating constant variability across the two groups just as in Example 6.4.
+
+### Exercise 4
+
+Replace the code in that chunk so that it fits a linear regression of `log_inf_mort` on the binary indicator `sanit_access` (`0` or `1`) in the cleaned `wdi_2022` data, prints the tidied coefficients with 95% confidence intervals, and computes a one-row summary of the exponentiated predictions $e^{b_0}$ (`pred_low_access`), $e^{b_0 + b_1}$ (`pred_high_access`), and the mortality rate ratio $e^{b_1}$ (`rate_ratio`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it fits a linear regression of log_inf_mort on the binary indicator sanit_access (0 or 1) in the cleaned wdi_2022 data, prints the tidied coefficients with 95% confidence intervals, and computes a one-row summary of the exponentiated predictions pred_low_access, pred_high_access, and the mortality rate ratio rate_ratio. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-4-answer
+#| echo: true
+wdi_clean <- wdi_2022 |>
+  drop_na(infant_mortality_rate, perc_basic_sanit) |>
+  mutate(
+    sanit_access = if_else(perc_basic_sanit >= 50, 1, 0),
+    log_inf_mort = log(infant_mortality_rate)
+  )
+
+m_wdi <- lm(log_inf_mort ~ sanit_access, data = wdi_clean)
+tidy(m_wdi, conf.int = TRUE)
+
+b0 <- coef(m_wdi)[["(Intercept)"]]
+b1 <- coef(m_wdi)[["sanit_access"]]
+tibble(
+  pred_low_access = exp(b0),
+  pred_high_access = exp(b0 + b1),
+  rate_ratio = exp(b1)
+)
+```
+
+###
+
+With a `0`/`1` predictor, the intercept $b_0 = 3.732$ equals the sample mean of `log_inf_mort` in the `sanit_access = 0` group ($e^{3.732} = 41.75$ deaths per 1,000), and the slope $b_1 = -1.591$ is the difference in group means ($e^{3.732 - 1.591} = 8.51$ deaths per 1,000). Exponentiating the slope gives $e^{-1.591} = 0.204$, meaning infant mortality in high-sanitation countries is about `20.4%` of the rate in low-sanitation countries.
+
+### Exercise 5
+
+Section 6.4.2 demonstrates that testing $H_0: \beta_1 = 0$ for a binary predictor in linear regression is algebraically equivalent to a pooled two-sample $t$-test, whereas the Welch two-sample $t$-test relaxes the equal-variance assumption. Replace the code in that chunk so that it compares `method`, `statistic`, `df`, and `p.value` across linear regression, the pooled two-sample $t$-test, and the Welch two-sample $t$-test for `log_inf_mort` by `sanit_access` in `wdi_clean`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-5
+#| echo: false
+learnr2::question(
+  "Section 6.4.2 demonstrates that testing H_0: beta_1 = 0 for a binary predictor in linear regression is algebraically equivalent to a pooled two-sample t-test, whereas the Welch two-sample t-test relaxes the equal-variance assumption. Replace the code in that chunk so that it compares method, statistic, df, and p.value across linear regression, the pooled two-sample t-test, and the Welch two-sample t-test for log_inf_mort by sanit_access in wdi_clean. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-5-answer
+#| echo: true
+wdi_clean <- wdi_2022 |>
+  drop_na(infant_mortality_rate, perc_basic_sanit) |>
+  mutate(
+    sanit_access = if_else(perc_basic_sanit >= 50, 1, 0),
+    log_inf_mort = log(infant_mortality_rate)
+  )
+
+m_wdi <- lm(log_inf_mort ~ sanit_access, data = wdi_clean)
+tt_pool <- t.test(log_inf_mort ~ sanit_access, data = wdi_clean, var.equal = TRUE)
+tt_welch <- t.test(log_inf_mort ~ sanit_access, data = wdi_clean, var.equal = FALSE)
+
+bind_rows(
+  tidy(m_wdi) |>
+    filter(term == "sanit_access") |>
+    transmute(method = "Linear regression", statistic, df = df.residual(m_wdi), p.value),
+  tidy(tt_pool) |>
+    transmute(method = "Pooled two-sample t-test", statistic, df = parameter, p.value),
+  tidy(tt_welch) |>
+    transmute(method = "Welch two-sample t-test", statistic, df = parameter, p.value)
+)
+```
+
+###
+
+Linear regression ($t = -9.63$, $df = 172$, $p = 7.87 \times 10^{-18}$) and the pooled two-sample $t$-test ($t = +9.63$, $df = 172$, $p = 7.87 \times 10^{-18}$) agree identically in $|t|$, degrees of freedom, and $p$-value, differing only in subtraction order (`High - Low` versus `Low - High`). Because group standard deviations differ (`0.953` vs `0.417`), the Welch test is preferable here and yields $t = 14.8$ on $df = 128.4$ ($p = 1.44 \times 10^{-29}$).
+
+### Exercise 6
+
+Replace the code in that chunk so that it plots `log_inf_mort` against `sanit_access` in the cleaned `wdi_2022` data with slight horizontal jitter around `0` (`"Low (< 50%)"`) and `1` (`"High (>= 50%)"`) and overlays the least squares regression line connecting the two group means. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it plots log_inf_mort against sanit_access in the cleaned wdi_2022 data with slight horizontal jitter around 0 (\"Low (< 50%)\") and 1 (\"High (>= 50%)\") and overlays the least squares regression line connecting the two group means. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-6-answer
+#| echo: true
+#| fig-alt: "Jittered scatterplot of log infant mortality rate for 174 countries at two sanitation-access levels: Low (< 50%) at x = 0 and High (>= 50%) at x = 1, with a red least squares line sloping from 3.73 down to 2.14. Points in the Low group cluster tightly between 2.8 and 4.6, while points in the High group span much more widely from 0.4 to 4.2."
+set.seed(1)
+wdi_2022 |>
+  drop_na(infant_mortality_rate, perc_basic_sanit) |>
+  mutate(
+    sanit_access = if_else(perc_basic_sanit >= 50, 1, 0),
+    log_inf_mort = log(infant_mortality_rate)
+  ) |>
+  ggplot(aes(x = sanit_access, y = log_inf_mort)) +
+  geom_jitter(width = 0.06, height = 0, alpha = 0.6, color = "steelblue4") +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, color = "firebrick", linewidth = 0.9) +
+  scale_x_continuous(breaks = c(0, 1), labels = c("Low (< 50%)", "High (>= 50%)")) +
+  labs(
+    x = "Population basic sanitation access",
+    y = "Log infant mortality rate (deaths per 1,000 live births)"
+  ) +
+  theme_minimal()
+```
+
+###
+
+With random seed `1` for jittering, the fitted red line passes directly through the two sample group means (`3.73` at `Low (< 50%)` and `2.14` at `High (>= 50%)`), while the vertical scatter shows visually why constant variance fails between the tight low-access cluster and the wide high-access distribution.
+
+### Exercise 7
+
+Log transformations also stabilize skewed continuous outcomes in `famuss` (the Functional SNPs Associated with Muscle Size and Strength study featured in Chapter 6's diagnostic figures). Replace the code in that chunk so that it drops missing `height` and `weight` rows in `famuss`, fits a linear regression of natural-log `weight` (in pounds) on `height` (in inches), and reports `n`, `b0`, `b1`, the multiplicative weight factor per inch $e^{b_1}$ (`mult_per_inch`), `p_value`, and `r_squared`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-7
+#| echo: false
+learnr2::question(
+  "Log transformations also stabilize skewed continuous outcomes in famuss (the Functional SNPs Associated with Muscle Size and Strength study featured in Chapter 6's diagnostic figures). Replace the code in that chunk so that it drops missing height and weight rows in famuss, fits a linear regression of natural-log weight (in pounds) on height (in inches), and reports n, b0, b1, the multiplicative weight factor per inch mult_per_inch, p_value, and r_squared. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-7-answer
+#| echo: true
+famuss_clean <- famuss |>
+  drop_na(height, weight)
+
+m_famuss <- lm(log(weight) ~ height, data = famuss_clean)
+fam_tidy <- tidy(m_famuss)
+
+tibble(
+  n = nrow(famuss_clean),
+  b0 = fam_tidy$estimate[1],
+  b1 = fam_tidy$estimate[2],
+  mult_per_inch = exp(fam_tidy$estimate[2]),
+  p_value = fam_tidy$p.value[2],
+  r_squared = glance(m_famuss)$r.squared
+)
+```
+
+###
+
+Across `1,032` FAMuSS participants, each additional inch of height increases expected log-weight by $b_1 = 0.0324$ ($p = 6.61 \times 10^{-87}$, $R^2 = 0.316$), corresponding to a multiplicative factor of $e^{0.0324} = 1.0329$—about `3.29%` higher body weight per additional inch of height.
+
+### Exercise 8
+
+Return to `prevend.samp` (`RFFT` on `Age`, $n = 500$, $df = 498$) to distinguish Section 6.5's two interval estimates at predictor value $x^* = 60$ years: a *confidence interval* for the population mean score $E(\text{RFFT} \mid \text{Age} = 60)$ using $SE = s \sqrt{1/n + (x^* - \bar{x})^2 / \sum (x_i - \bar{x})^2}$, versus a *prediction interval* for a single new 60-year-old using $SE = s \sqrt{1 + 1/n + (x^* - \bar{x})^2 / \sum (x_i - \bar{x})^2}$. Replace the code in that chunk so that it computes `y_hat`, approximate mean standard error $s / \sqrt{n}$ (`se_mean_approx`), exact `se_mean`, `se_pred`, the 95% confidence bounds (`ci_low`, `ci_high`), and the 95% prediction bounds (`pi_low`, `pi_high`) at `Age = 60`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-8
+#| echo: false
+learnr2::question(
+  "Return to prevend.samp (RFFT on Age, n = 500, df = 498) to distinguish Section 6.5's two interval estimates at predictor value x* = 60 years: a confidence interval for the population mean score at Age = 60 versus a prediction interval for a single new 60-year-old. Replace the code in that chunk so that it computes y_hat, approximate mean standard error se_mean_approx, exact se_mean, se_pred, the 95% confidence bounds (ci_low, ci_high), and the 95% prediction bounds (pi_low, pi_high) at Age = 60. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-8-answer
+#| echo: true
+m_prevend <- lm(RFFT ~ Age, data = prevend.samp)
+
+prevend.samp |>
+  summarize(
+    n = n(),
+    df = n - 2,
+    x_bar = mean(Age),
+    ssx = sum((Age - x_bar)^2),
+    s = sigma(m_prevend),
+    y_hat = coef(m_prevend)[1] + coef(m_prevend)[2] * 60,
+    se_mean_approx = s / sqrt(n),
+    se_mean = s * sqrt(1 / n + (60 - x_bar)^2 / ssx),
+    se_pred = s * sqrt(1 + 1 / n + (60 - x_bar)^2 / ssx),
+    t_star = qt(0.975, df = df),
+    ci_low = y_hat - t_star * se_mean,
+    ci_high = y_hat + t_star * se_mean,
+    pi_low = y_hat - t_star * se_pred,
+    pi_high = y_hat + t_star * se_pred
+  ) |>
+  select(y_hat, se_mean_approx, se_mean, se_pred, ci_low, ci_high, pi_low, pi_high)
+```
+
+###
+
+At `Age = 60`, both intervals share the point estimate $\hat{y} = 61.9$ points, yet the 95% confidence interval for the population mean is narrow (`59.6` to `64.1`, with `se_mean = 1.14` close to $s/\sqrt{n} = 1.04$) while the 95% prediction interval for an individual 60-year-old spans `16.3` to `107.5` points (`se_pred = 23.2`) because of the extra $+1$ term inside the square root capturing person-to-person scatter $s = 23.2$.
+
+### Exercise 9
+
+Replace the code in that chunk so that it evaluates predicted values, 95% confidence bounds and widths (`ci_low`, `ci_high`, `ci_width`), and 95% prediction bounds and widths (`pi_low`, `pi_high`, `pi_width`) from the `prevend.samp` regression across four ages: `40`, `55`, `60`, and `80` years. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it evaluates predicted values, 95% confidence bounds and widths (ci_low, ci_high, ci_width), and 95% prediction bounds and widths (pi_low, pi_high, pi_width) from the prevend.samp regression across four ages: 40, 55, 60, and 80 years. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-9-answer
+#| echo: true
+m_prevend <- lm(RFFT ~ Age, data = prevend.samp)
+age_grid <- tibble(Age = c(40, 55, 60, 80))
+
+ci_mat <- predict(m_prevend, newdata = age_grid, interval = "confidence")
+pi_mat <- predict(m_prevend, newdata = age_grid, interval = "prediction")
+
+age_grid |>
+  mutate(
+    fit = ci_mat[, "fit"],
+    ci_low = ci_mat[, "lwr"],
+    ci_high = ci_mat[, "upr"],
+    ci_width = ci_high - ci_low,
+    pi_low = pi_mat[, "lwr"],
+    pi_high = pi_mat[, "upr"],
+    pi_width = pi_high - pi_low
+  )
+```
+
+###
+
+The 95% confidence interval is narrowest right at the sample mean age (`4.08` points wide at `Age = 55`, near $\bar{x} = 54.82$) and flares more than twice as wide at the upper boundary (`9.75` points at `Age = 80`) because $(x^* - \bar{x})^2$ grows, whereas the 95% prediction interval stays over `91` points wide (`91.2` to `91.6`) at every age.
+
+### Exercise 10
+
+Section 6.5.2 explains why collecting a larger sample narrows confidence intervals toward zero width while leaving prediction intervals nearly unchanged. Replace the code in that chunk so that it fits `RFFT` on `Age` in both `prevend.samp` (`n = 500`) and the full `prevend` cohort (`n = 4,095`) and compares `n`, residual standard deviation `s`, 95% `ci_width`, and 95% `pi_width` at `Age = 60`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-10
+#| echo: false
+learnr2::question(
+  "Section 6.5.2 explains why collecting a larger sample narrows confidence intervals toward zero width while leaving prediction intervals nearly unchanged. Replace the code in that chunk so that it fits RFFT on Age in both prevend.samp (n = 500) and the full prevend cohort (n = 4,095) and compares n, residual standard deviation s, 95% ci_width, and 95% pi_width at Age = 60. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-10-answer
+#| echo: true
+m_samp <- lm(RFFT ~ Age, data = prevend.samp)
+m_full <- lm(RFFT ~ Age, data = prevend)
+
+ci_s <- predict(m_samp, newdata = tibble(Age = 60), interval = "confidence")
+pi_s <- predict(m_samp, newdata = tibble(Age = 60), interval = "prediction")
+ci_f <- predict(m_full, newdata = tibble(Age = 60), interval = "confidence")
+pi_f <- predict(m_full, newdata = tibble(Age = 60), interval = "prediction")
+
+tibble(
+  cohort = c("prevend.samp", "prevend (full)"),
+  n = c(nrow(prevend.samp), nrow(prevend)),
+  s = c(sigma(m_samp), sigma(m_full)),
+  ci_width = c(ci_s[1, "upr"] - ci_s[1, "lwr"], ci_f[1, "upr"] - ci_f[1, "lwr"]),
+  pi_width = c(pi_s[1, "upr"] - pi_s[1, "lwr"], pi_f[1, "upr"] - pi_f[1, "lwr"])
+)
+```
+
+###
+
+Expanding sample size more than eightfold from `500` to `4,095` shrinks the 95% confidence interval width at age `60` nearly threefold from `4.46` to `1.50` points, yet the 95% prediction interval width barely moves (`91.2` to `87.3` points) because irreducible person-to-person variability $s$ (`23.2` vs `22.3` points) dominates individual predictions.
+
+### Exercise 11
+
+Replace the code in that chunk so that it reproduces Figure 6.19 on `prevend.samp`: a polished scatterplot of `RFFT` versus `Age` showing the least squares regression line alongside solid curves for the `"95% confidence interval (mean)"` and dashed curves for the `"95% prediction interval (new individual)"`, complete with an informative title, subtitle, axis labels, bottom legend, and source caption. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-11
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it reproduces Figure 6.19 on prevend.samp: a polished scatterplot of RFFT versus Age showing the least squares regression line alongside solid curves for the \"95% confidence interval (mean)\" and dashed curves for the \"95% prediction interval (new individual)\", complete with an informative title, subtitle, axis labels, bottom legend, and source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of RFFT cognitive fluency scores (from 11 to 139) against age at enrollment (36 to 81 years) for 500 PREVEND study adults, overlaid with a downward-sloping navy regression line from 92 to 35. Solid red 95% confidence bounds hug the regression line tightly (narrowest near age 55), while dashed red 95% prediction bounds run roughly 46 points above and below the line to enclose nearly all individual observations."
+m_prevend <- lm(RFFT ~ Age, data = prevend.samp)
+age_seq <- tibble(Age = seq(min(prevend.samp$Age), max(prevend.samp$Age), length.out = 200))
+ci_seq <- as_tibble(predict(m_prevend, newdata = age_seq, interval = "confidence"))
+pi_seq <- as_tibble(predict(m_prevend, newdata = age_seq, interval = "prediction"))
+
+band_df <- bind_rows(
+  age_seq |> mutate(lwr = ci_seq$lwr, upr = ci_seq$upr, interval_type = "95% confidence interval (mean)"),
+  age_seq |> mutate(lwr = pi_seq$lwr, upr = pi_seq$upr, interval_type = "95% prediction interval (new individual)")
+)
+
+ggplot(prevend.samp, aes(x = Age, y = RFFT)) +
+  geom_point(alpha = 0.45, color = "steelblue4", size = 1.8) +
+  geom_line(data = age_seq |> mutate(RFFT = ci_seq$fit), color = "navy", linewidth = 1) +
+  geom_line(
+    data = band_df,
+    aes(x = Age, y = lwr, linetype = interval_type),
+    inherit.aes = FALSE,
+    color = "firebrick",
+    linewidth = 0.8
+  ) +
+  geom_line(
+    data = band_df,
+    aes(x = Age, y = upr, linetype = interval_type),
+    inherit.aes = FALSE,
+    color = "firebrick",
+    linewidth = 0.8
+  ) +
+  scale_linetype_manual(values = c(
+    "95% confidence interval (mean)" = "solid",
+    "95% prediction interval (new individual)" = "dashed"
+  )) +
+  labs(
+    title = "Cognitive Fluency Declines Linearly With Age in the PREVEND Cohort",
+    subtitle = "Mean RFFT is estimated precisely along the line, while individual 95% prediction bounds span ~91 points",
+    x = "Age at enrollment (years)",
+    y = "Ruff Figural Fluency Test (RFFT) score",
+    linetype = "Interval estimate",
+    caption = "Source: Prevention of Renal and Vascular End-Stage Disease (PREVEND) study (n = 500)"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+###
+
+The solid red 95% confidence curves pinch closest together near $\bar{x} = 54.8$ years because the population mean along the line is pinned down accurately, whereas the dashed red 95% prediction curves must span roughly `91` points vertically to capture `95%` of individual test-takers at any given age.
+
+### Exercise 12
+
+Commit your changes with a descriptive message such as:
+
+```default
+Add slope inference, binary predictor tests, and PREVEND interval plot
+```
+
+Push to GitHub. In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: inference-binary-predictors-and-interval-estimates-12
+#| echo: false
+learnr2::question(
+  "Commit your changes with a descriptive message such as: Add slope inference, binary predictor tests, and PREVEND interval plot Push to GitHub. In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+9e1c47b Add slope inference, binary predictor tests, and PREVEND interval plot
+a3f8d12 Add least squares estimation and diagnostic plot for census.2010
+4c9b021 Initial setup with gitignore and analysis.qmd
+```
+
+###
+
+Each committed milestone documents how your regression analysis progressed from exploratory diagnostics to formal parameter and interval inference.
+
+## Summary
+
+This tutorial covered [Chapter 6: Simple Linear Regression](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_simple_linear_regression_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You have learned how to estimate least squares regression lines from summary statistics and software, decompose explained variation with $R^2$, diagnose residual linearity, constant variance, normality, and high-leverage outliers, connect binary-predictor regression to pooled and Welch two-sample $t$-tests, and construct confidence intervals for mean responses alongside prediction intervals for individual observations.
+
+To deepen your understanding of linear modeling and clinical prediction in R, explore Frank E. Harrell Jr.'s [*Regression Modeling Strategies*](https://hbiostat.org/rms/) for biostatistical regression diagnostics, splines, and validation, and Andrew Gelman, Jennifer Hill, and Aki Vehtari's [*Regression and Other Stories*](https://avehtari.github.io/ROS-Examples/) for applied interpretation, transformations, and predictive uncertainty.
+
+Many sentences in this tutorial come from the chapter, used under the book's [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
+
+### Exercise 1
+
+Render one last time. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://github.com/your-github-username/simple-linear-regression/blob/main/analysis.qmd`.
+
+###
+
+When simple linear regression reveals unmodeled confounding or multiple clinical predictors acting together—such as age, statin use, and education jointly predicting `RFFT`—multiple linear regression (Chapter 7) extends this exact least squares framework to adjust for several covariates simultaneously.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://your-github-username.github.io/simple-linear-regression/`.
+
+###
+
+Publishing rendered diagnostic and interval plots alongside clear clinical interpretations lets collaborators inspect whether linearity, constant variance, and population scope support your regression conclusions.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "simple-linear-regression")
+```

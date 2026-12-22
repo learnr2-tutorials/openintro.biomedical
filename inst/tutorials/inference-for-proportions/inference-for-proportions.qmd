@@ -1,0 +1,1145 @@
+---
+title: "Inference for Categorical Data"
+subtitle: "Confidence intervals and tests for proportions, chi-square contingency tables, Fisher's exact test, and case-control odds ratios."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 8
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(out.width = "90%")
+library(tidyverse)
+library(openintro)
+library(broom)
+library(scales)
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 8: Inference for Categorical Data](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_inference_for_props_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You will learn how to construct normal and exact binomial tests and confidence intervals for clinical proportions, plan trial sample sizes, analyze two-way and goodness-of-fit contingency tables with chi-square and Fisher's exact tests, and estimate odds ratios in case-control studies.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `inference-for-proportions`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Inference for Categorical Data"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named inference-for-proportions. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Inference for Categorical Data\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+Clinical research frequently records binary outcomes—such as tumor response, virologic failure, or survival—where coding a response as `1` and non-response as `0` makes the sample proportion $\hat{p} = X/n$ equal to the sample mean of those binary indicators.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads **[tidyverse](https://www.tidyverse.org/)**, **[openintro](https://openintrostat.github.io/openintro/)**, **[broom](https://broom.tidymodels.org/)**, and **[scales](https://scales.r-lib.org/)**, with `#| message: false` so startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads tidyverse, openintro, broom, and scales, with #| message: false so startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(openintro)
+library(broom)
+library(scales)
+```
+
+###
+
+**openintro** includes the datasets for Chapter 8's biomedical studies—including `nhanes.samp.adult`, `healthcare_law_survey`, `mammogram`, `LEAP`, and `famuss`—while **broom** tidies exact contingency-table tests into data frames.
+
+## Proportions, Exact Binomial Tests, and Sample Size
+
+When observations are independent and at least 10 successes and 10 failures are expected, the sample proportion $\hat{p}$ is approximately normal with standard error $\sqrt{p(1-p)/n}$. When expected counts fall below 10, exact binomial probabilities replace the normal approximation.
+
+### Exercise 1
+
+Add a chunk to `analysis.qmd` that summarizes physical activity in `nhanes.samp.adult` (a random sample of 135 US adults from the National Health and Nutrition Examination Survey) by computing the sample size `n`, count of active adults where `PhysActive` equals `"Yes"`, count of inactive adults where `PhysActive` equals `"No"`, sample proportion `phat`, estimated standard error $\sqrt{\hat{p}(1-\hat{p})/n}$, and the 95% normal confidence interval (`lower` and `upper`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-1
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that summarizes physical activity in nhanes.samp.adult (a random sample of 135 US adults from the National Health and Nutrition Examination Survey) by computing the sample size n, count of active adults where PhysActive equals \"Yes\", count of inactive adults where PhysActive equals \"No\", sample proportion phat, estimated standard error, and the 95% normal confidence interval (lower and upper). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-1-answer
+#| echo: true
+nhanes.samp.adult |>
+  summarize(
+    n = n(),
+    active = sum(PhysActive == "Yes"),
+    inactive = sum(PhysActive == "No"),
+    phat = mean(PhysActive == "Yes"),
+    se = sqrt(phat * (1 - phat) / n),
+    lower = phat - qnorm(0.975) * se,
+    upper = phat + qnorm(0.975) * se
+  )
+```
+
+###
+
+With `76` active and `59` inactive respondents (both well above 10), the normal approximation applies cleanly and yields $\hat{p} = 0.563$ with $SE = 0.0427$ and a 95% confidence interval of `(0.479, 0.647)`. Because that interval dips below `0.50`, a two-sided 95% interval leaves open whether a majority of US adults are physically active.
+
+### Exercise 2
+
+Replace the code in that chunk so that it tests the Chapter 8 Guided Practice hypothesis on `nhanes.samp.adult`—$H_0: p = 0.50$ versus the one-sided alternative $H_A: p > 0.50$—computing expected counts under $p_0 = 0.50$, the null standard error $\sqrt{p_0(1-p_0)/n}$, the test statistic `z`, the upper-tail `p_one_sided`, and the two-sided `p_two_sided`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it tests the Chapter 8 Guided Practice hypothesis on nhanes.samp.adult—H_0: p = 0.50 versus the one-sided alternative H_A: p > 0.50—computing expected counts under p_0 = 0.50, the null standard error, the test statistic z, the upper-tail p_one_sided, and the two-sided p_two_sided. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-2-answer
+#| echo: true
+nhanes.samp.adult |>
+  summarize(
+    n = n(),
+    phat = mean(PhysActive == "Yes"),
+    exp_null = n * 0.50,
+    se_null = sqrt(0.50 * (1 - 0.50) / n),
+    z = (phat - 0.50) / se_null,
+    p_one_sided = pnorm(z, lower.tail = FALSE),
+    p_two_sided = 2 * pnorm(abs(z), lower.tail = FALSE)
+  )
+```
+
+###
+
+Checking the success-failure condition with $p_0 = 0.50$ gives `67.5` expected active and `67.5` expected inactive adults, and $z = 1.46$ produces a one-sided $p = 0.0717$ (two-sided $p = 0.143$). Even against a directional alternative, `76` of `135` adults falls short of the $\alpha = 0.05$ threshold for concluding that a majority of US adults are physically active.
+
+### Exercise 3
+
+Compare normal-approximation Z-tests against exact binomial p-values across Chapter 8's three clinical single-arm cohorts: the Wolchok et al. melanoma nivolumab-ipilimumab trial (`x = 21` responses in `n = 52` patients versus $p_0 = 0.30$, upper-tailed), the FDA Avastin glioblastoma review (`x = 24` responses in `n = 85` patients versus $p_0 = 0.05$, two-sided), and the liver-donor surgical consultant (`x = 3` complications in `n = 62` clients versus $p_0 = 0.10$, lower-tailed). Replace the code in that chunk to build this three-row table and compute `phat`, `exp_success = n * p0`, `passes_sf` (both $np_0 \ge 10$ and $n(1-p_0) \ge 10$), the normal-approximation `z_p`, and the exact binomial `exact_p`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-3
+#| echo: false
+learnr2::question(
+  "Compare normal-approximation Z-tests against exact binomial p-values across Chapter 8's three clinical single-arm cohorts: the Wolchok et al. melanoma nivolumab-ipilimumab trial (x = 21 responses in n = 52 patients versus p0 = 0.30, upper-tailed), the FDA Avastin glioblastoma review (x = 24 responses in n = 85 patients versus p0 = 0.05, two-sided), and the liver-donor surgical consultant (x = 3 complications in n = 62 clients versus p0 = 0.10, lower-tailed). Replace the code in that chunk to build this three-row table and compute phat, exp_success = n * p0, passes_sf (both n * p0 >= 10 and n * (1 - p0) >= 10), the normal-approximation z_p, and the exact binomial exact_p. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-3-answer
+#| echo: true
+tibble(
+  study = c("Melanoma (nivolumab + ipilimumab)", "Glioblastoma (Avastin)", "Liver donor consultant"),
+  x = c(21L, 24L, 3L),
+  n = c(52L, 85L, 62L),
+  p0 = c(0.30, 0.05, 0.10),
+  alternative = c("greater", "two.sided", "less")
+) |>
+  mutate(
+    phat = x / n,
+    exp_success = n * p0,
+    passes_sf = exp_success >= 10 & n * (1 - p0) >= 10,
+    z_p = pmap_dbl(list(phat, n, p0, alternative), \(ph, ni, pi, alt) {
+      z <- (ph - pi) / sqrt(pi * (1 - pi) / ni)
+      if (alt == "greater") pnorm(z, lower.tail = FALSE)
+      else if (alt == "less") pnorm(z)
+      else 2 * pnorm(abs(z), lower.tail = FALSE)
+    }),
+    exact_p = pmap_dbl(list(x, n, p0, alternative), \(xi, ni, pi, alt) {
+      if (alt == "greater") pbinom(xi - 1, size = ni, prob = pi, lower.tail = FALSE)
+      else if (alt == "less") pbinom(xi, size = ni, prob = pi)
+      else 2 * pbinom(xi - 1, size = ni, prob = pi, lower.tail = FALSE)
+    })
+  )
+```
+
+###
+
+Only the melanoma cohort passes the success-failure condition ($np_0 = 15.6$), where both the normal test ($p = 0.0511$) and exact binomial test ($p = 0.0717$) clear the exploratory $\alpha = 0.10$ bar. Both Avastin ($np_0 = 4.25$) and the liver consultant ($np_0 = 6.20$) require exact binomial probabilities, confirming overwhelming efficacy for Avastin ($p = 5.35 \times 10^{-12}$) and no convincing advantage for the consultant ($p = 0.121$).
+
+### Exercise 4
+
+Plan study sample sizes using Section 8.1.3's margin-of-error formula $n = (z^\star)^2 p(1-p)/m^2$, always rounding up to the next whole participant. Replace the code in that chunk to cross margins of error `margin` in `0.10` (matching the hepatitis C donor-lung graft trial whose 95% confidence interval must be no wider than `0.20`), `0.05`, and `0.04` with assumed proportions `p_assumed` in `0.50` (conservative worst case) and `0.19` (prior benchmark), computing `n_exact` and `n_required` for 95% confidence. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-4
+#| echo: false
+learnr2::question(
+  "Plan study sample sizes using Section 8.1.3's margin-of-error formula n = (z*)^2 * p * (1 - p) / m^2, always rounding up to the next whole participant. Replace the code in that chunk to cross margins of error margin in 0.10 (matching the hepatitis C donor-lung graft trial whose 95% confidence interval must be no wider than 0.20), 0.05, and 0.04 with assumed proportions p_assumed in 0.50 (conservative worst case) and 0.19 (prior benchmark), computing n_exact and n_required for 95% confidence. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-4-answer
+#| echo: true
+expand_grid(
+  margin = c(0.10, 0.05, 0.04),
+  p_assumed = c(0.50, 0.19)
+) |>
+  mutate(
+    z_star = qnorm(0.975),
+    n_exact = z_star^2 * p_assumed * (1 - p_assumed) / margin^2,
+    n_required = ceiling(n_exact)
+  )
+```
+
+###
+
+For the donor-lung transplant pilot (`margin = 0.10`, conservative `p_assumed = 0.50`), `n_exact = 96.04` rounds up to `97` patients, whereas halving the allowed margin to `0.05` quadruples the required sample size to `385`. When a reliable `0.19` prior estimate is available at `margin = 0.04`, sample size drops from `601` to `370` participants.
+
+### Exercise 5
+
+Move to the difference of two proportions in `healthcare_law_survey` (Section 8.2.2's Pew Research Center experiment randomizing 1,503 US adults to two statement orderings on the health insurance mandate). Replace the code in that chunk to compute `n`, `approvals` (`response == "approve"`), and `phat` for each `order` (`"cannot_afford_second"` versus `"penalty_second"`), followed by `diff = p1 - p2`, the unpooled standard error, and the 90% confidence interval (`lower_90` and `upper_90`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-5
+#| echo: false
+learnr2::question(
+  "Move to the difference of two proportions in healthcare_law_survey (Section 8.2.2's Pew Research Center experiment randomizing 1,503 US adults to two statement orderings on the health insurance mandate). Replace the code in that chunk to compute n, approvals (response == \"approve\"), and phat for each order (\"cannot_afford_second\" versus \"penalty_second\"), followed by diff = p1 - p2, the unpooled standard error, and the 90% confidence interval (lower_90 and upper_90). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-5-answer
+#| echo: true
+healthcare_law_survey |>
+  summarize(
+    n = n(),
+    approvals = sum(response == "approve"),
+    phat = mean(response == "approve"),
+    .by = order
+  ) |>
+  summarize(
+    p1 = phat[order == "cannot_afford_second"],
+    p2 = phat[order == "penalty_second"],
+    n1 = n[order == "cannot_afford_second"],
+    n2 = n[order == "penalty_second"],
+    diff = p1 - p2,
+    se = sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2),
+    lower_90 = diff - qnorm(0.95) * se,
+    upper_90 = diff + qnorm(0.95) * se
+  )
+```
+
+###
+
+Presenting government financial help second (`"cannot_afford_second"`) yielded `47.3%` approval (`365 / 771`) versus `34.0%` (`249 / 732`) when the penalty came second, giving $\hat{p}_1 - \hat{p}_2 = 0.133$ (`SE = 0.0251`) and a 90% confidence interval of `(0.092, 0.175)`. Question phrasing alone shifted public approval by roughly 9 to 17 percentage points.
+
+### Exercise 6
+
+Inspect the 30-year Canadian National Breast Screening Study in `mammogram` (`89,835` women randomized to five years of annual `mammogram` exams or standard physical-exam `control` and followed 25 years for `breast_cancer_death`). Replace the code in that chunk so that it summarizes total women `n`, breast cancer deaths (`breast_cancer_death == "yes"`), survivors (`breast_cancer_death == "no"`), and mortality proportion `phat` by `treatment`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-6
+#| echo: false
+learnr2::question(
+  "Inspect the 30-year Canadian National Breast Screening Study in mammogram (89,835 women randomized to five years of annual mammogram exams or standard physical-exam control and followed 25 years for breast_cancer_death). Replace the code in that chunk so that it summarizes total women n, breast cancer deaths (breast_cancer_death == \"yes\"), survivors (breast_cancer_death == \"no\"), and mortality proportion phat by treatment. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-6-answer
+#| echo: true
+mammogram |>
+  summarize(
+    n = n(),
+    deaths = sum(breast_cancer_death == "yes"),
+    survived = sum(breast_cancer_death == "no"),
+    phat = mean(breast_cancer_death == "yes"),
+    .by = treatment
+  )
+```
+
+###
+
+Across 25 years of follow-up, breast cancer deaths were nearly identical in the two arms: `500` of `44,925` (`1.113%`) in the `mammogram` group versus `505` of `44,910` (`1.124%`) in the physical-exam `control` group.
+
+### Exercise 7
+
+Test $H_0: p_{\text{mgm}} = p_{\text{ctrl}}$ and construct a 95% confidence interval for $p_{\text{mgm}} - p_{\text{ctrl}}$ on `mammogram`. Replace the code in that chunk to compute `diff`, the pooled mortality proportion `p_pool`, the pooled standard error `se_pool` used for the Z-test, `z`, the two-sided `p_value`, and the unpooled 95% confidence interval (`ci_lower` and `ci_upper`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-7
+#| echo: false
+learnr2::question(
+  "Test H_0: p_mgm = p_ctrl and construct a 95% confidence interval for p_mgm - p_ctrl on mammogram. Replace the code in that chunk to compute diff, the pooled mortality proportion p_pool, the pooled standard error se_pool used for the Z-test, z, the two-sided p_value, and the unpooled 95% confidence interval (ci_lower and ci_upper). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-7-answer
+#| echo: true
+mammogram |>
+  summarize(
+    n = n(),
+    deaths = sum(breast_cancer_death == "yes"),
+    phat = mean(breast_cancer_death == "yes"),
+    .by = treatment
+  ) |>
+  summarize(
+    p_mgm = phat[treatment == "mammogram"],
+    p_ctrl = phat[treatment == "control"],
+    n_mgm = n[treatment == "mammogram"],
+    n_ctrl = n[treatment == "control"],
+    diff = p_mgm - p_ctrl,
+    p_pool = sum(deaths) / sum(n),
+    se_pool = sqrt(p_pool * (1 - p_pool) * (1 / n_mgm + 1 / n_ctrl)),
+    z = diff / se_pool,
+    p_value = 2 * pnorm(abs(z), lower.tail = FALSE),
+    se_ci = sqrt(p_mgm * (1 - p_mgm) / n_mgm + p_ctrl * (1 - p_ctrl) / n_ctrl),
+    ci_lower = diff - qnorm(0.975) * se_ci,
+    ci_upper = diff + qnorm(0.975) * se_ci
+  )
+```
+
+###
+
+With pooled mortality $\hat{p} = 0.0112$ (`502.6` and `502.4` expected deaths per arm), the difference of `-0.000115` gives $z = -0.164$ ($p = 0.870$) and a tight 95% confidence interval of `(-0.00149, 0.00126)`—ruling out more than a 0.15 percentage-point mortality change in either direction.
+
+### Exercise 8
+
+Contrast that null result with the Learning Early About Peanut Allergy trial in `LEAP` (filtering to the skin-prick-negative primary cohort where `stratum` equals `"SPT-Negative"` and `overall.V60.outcome` is non-missing). Replace the code in that chunk to compute `p_avoid` (`"Peanut Avoidance"`), `p_consume` (`"Peanut Consumption"`), risk difference `diff = p_avoid - p_consume`, pooled Z-statistic `z`, two-sided `p_value`, and unpooled 95% confidence interval (`ci_lower` and `ci_upper`) for failing the age-5 oral food challenge (`overall.V60.outcome == "FAIL OFC"`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-8
+#| echo: false
+learnr2::question(
+  "Contrast that null result with the Learning Early About Peanut Allergy trial in LEAP (filtering to the skin-prick-negative primary cohort where stratum equals \"SPT-Negative\" and overall.V60.outcome is non-missing). Replace the code in that chunk to compute p_avoid (\"Peanut Avoidance\"), p_consume (\"Peanut Consumption\"), risk difference diff = p_avoid - p_consume, pooled Z-statistic z, two-sided p_value, and unpooled 95% confidence interval (ci_lower and ci_upper) for failing the age-5 oral food challenge (overall.V60.outcome == \"FAIL OFC\"). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-8-answer
+#| echo: true
+LEAP |>
+  filter(stratum == "SPT-Negative", !is.na(overall.V60.outcome)) |>
+  summarize(
+    n = n(),
+    allergic = sum(overall.V60.outcome == "FAIL OFC"),
+    phat = mean(overall.V60.outcome == "FAIL OFC"),
+    .by = treatment.group
+  ) |>
+  summarize(
+    p_avoid = phat[treatment.group == "Peanut Avoidance"],
+    p_consume = phat[treatment.group == "Peanut Consumption"],
+    n_avoid = n[treatment.group == "Peanut Avoidance"],
+    n_consume = n[treatment.group == "Peanut Consumption"],
+    diff = p_avoid - p_consume,
+    p_pool = sum(allergic) / sum(n),
+    z = diff / sqrt(p_pool * (1 - p_pool) * (1 / n_avoid + 1 / n_consume)),
+    p_value = 2 * pnorm(abs(z), lower.tail = FALSE),
+    se_ci = sqrt(p_avoid * (1 - p_avoid) / n_avoid + p_consume * (1 - p_consume) / n_consume),
+    ci_lower = diff - qnorm(0.975) * se_ci,
+    ci_upper = diff + qnorm(0.975) * se_ci
+  )
+```
+
+###
+
+Among the 530 SPT-negative infants, peanut allergy developed in `13.7%` (`36 / 263`) of the avoidance arm versus just `1.87%` (`5 / 267`) of the early-consumption arm—an absolute risk reduction of `11.8` percentage points (`95% CI: 7.35% to 16.3%`, $z = 5.09$, $p = 3.57 \times 10^{-7}$).
+
+### Exercise 9
+
+Return to clinical trial planning and build a grid crossing candidate true proportions `p` from `0.05` to `0.95` (by `0.01`) with 95% confidence margins of error `margin` in `0.02`, `0.04`, and `0.10`, computing the rounded-up sample size `n_required` and filtering to `p` in `0.10`, `0.50`, and `0.90` to inspect symmetry and peak enrollment. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-9
+#| echo: false
+learnr2::question(
+  "Return to clinical trial planning and build a grid crossing candidate true proportions p from 0.05 to 0.95 (by 0.01) with 95% confidence margins of error margin in 0.02, 0.04, and 0.10, computing the rounded-up sample size n_required and filtering to p in 0.10, 0.50, and 0.90 to inspect symmetry and peak enrollment. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-9-answer
+#| echo: true
+expand_grid(
+  p = seq(0.05, 0.95, by = 0.01),
+  margin = c(0.02, 0.04, 0.10)
+) |>
+  mutate(n_required = ceiling(qnorm(0.975)^2 * p * (1 - p) / margin^2)) |>
+  filter(p %in% c(0.10, 0.50, 0.90))
+```
+
+###
+
+Because $p(1-p)$ is symmetric around its maximum of `0.25` at $p = 0.50$, `p = 0.10` and `p = 0.90` require identical enrollment (`865`, `217`, and `35` patients across the three margins), whereas the conservative `p = 0.50` peak requires `2,401`, `601`, and `97` patients.
+
+### Exercise 10
+
+Replace the code in that chunk so that it plots `n_required` against `p` across the full `0.05` to `0.95` sequence as three curves colored by `margin` (treated as a categorical factor). Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it plots n_required against p across the full 0.05 to 0.95 sequence as three curves colored by margin (treated as a categorical factor). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-10-answer
+#| echo: true
+#| fig-alt: "Line chart showing required 95% confidence interval sample size on the vertical axis against true proportion p from 0.05 to 0.95 on the horizontal axis for margins of error 0.02, 0.04, and 0.10. Each curve forms a downward-opening parabola peaking at p = 0.50 with 2,401 participants for margin 0.02, 601 for margin 0.04, and 97 for margin 0.10."
+expand_grid(
+  p = seq(0.05, 0.95, by = 0.01),
+  margin = c(0.02, 0.04, 0.10)
+) |>
+  mutate(
+    n_required = ceiling(qnorm(0.975)^2 * p * (1 - p) / margin^2),
+    margin_label = factor(margin)
+  ) |>
+  ggplot(aes(x = p, y = n_required, color = margin_label)) +
+  geom_line(linewidth = 1)
+```
+
+###
+
+The parabolic curves make clear why $m$ sits squared in the denominator: tightening the margin of error from `0.10` to `0.02`—a fivefold increase in precision—multiplies required patient enrollment by `25` at every value of $p$.
+
+### Exercise 11
+
+Polish the sample-size planning chart into a publication-ready graphic: add a vertical dashed reference line at the conservative `p = 0.50` worst case, format `p` as percentages and `n_required` with commas, label the legend `"Target Margin of Error"` with `±2%`, `±4%`, and `±10%` labels, use a minimal theme, and add an informative title, subtitle citing the exact `p = 0.50` peaks (`2,401`, `601`, and `97`), and caption. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-11
+#| echo: false
+learnr2::question(
+  "Polish the sample-size planning chart into a publication-ready graphic: add a vertical dashed reference line at the conservative p = 0.50 worst case, format p as percentages and n_required with commas, label the legend \"Target Margin of Error\" with ±2%, ±4%, and ±10% labels, use a minimal theme, and add an informative title, subtitle citing the exact p = 0.50 peaks (2,401, 601, and 97), and caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-11-answer
+#| echo: true
+#| fig-alt: "Polished line chart of required 95% confidence sample size against anticipated outcome probability from 5% to 95% across target margins of error of ±2%, ±4%, and ±10%, with a vertical dashed line at 50%. Required sample sizes peak at p = 50% with 2,401 patients for ±2%, 601 for ±4%, and 97 for ±10%, falling steeply toward rare or near-certain event probabilities."
+expand_grid(
+  p = seq(0.05, 0.95, by = 0.01),
+  margin = c(0.02, 0.04, 0.10)
+) |>
+  mutate(
+    n_required = ceiling(qnorm(0.975)^2 * p * (1 - p) / margin^2),
+    margin_label = factor(
+      margin,
+      levels = c(0.02, 0.04, 0.10),
+      labels = c("±2%", "±4%", "±10%")
+    )
+  ) |>
+  ggplot(aes(x = p, y = n_required, color = margin_label)) +
+  geom_vline(xintercept = 0.50, linetype = "dashed", color = "gray50") +
+  geom_line(linewidth = 1.1) +
+  scale_x_continuous(labels = label_percent()) +
+  scale_y_continuous(labels = label_comma()) +
+  theme_minimal() +
+  labs(
+    title = "Clinical Study Sample Size Required for a 95% Confidence Interval",
+    subtitle = "Worst-case enrollment peaks at p = 50% (2,401 at ±2%, 601 at ±4%, and 97 at ±10%)",
+    x = "Anticipated Outcome Probability (p)",
+    y = "Required Sample Size (Patients)",
+    color = "Target Margin of Error",
+    caption = "Source: Normal-approximation formula n = ceil(1.96^2 * p * (1 - p) / m^2), Vu & Harrington Ch. 8"
+  )
+```
+
+###
+
+Planning around $p = 0.50$ guarantees the target precision even if investigators have no prior pilot data, and any observed $\hat{p}$ away from `50%` produces a final confidence interval narrower than planned.
+
+### Exercise 12
+
+Commit `analysis.qmd` with a clear message such as:
+
+```default
+Add one- and two-proportion inference and sample-size curve
+```
+
+Push to GitHub. In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: proportions-exact-binomial-tests-and-sample-size-12
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with a clear message such as: Add one- and two-proportion inference and sample-size curve Push to GitHub. In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+a4c91e2 Add one- and two-proportion inference and sample-size curve
+7d20b15 Load tidyverse, openintro, broom, and scales
+1f83c04 Initial commit with analysis.qmd and .gitignore
+```
+
+###
+
+Saving your first polished figure in Git gives you a clean checkpoint before moving to multi-group contingency tables, exact hypergeometric tests, and case-control epidemiology.
+
+## Contingency Tables, Exact Tests, and Case-Control Odds Ratios
+
+Two-way contingency tables compare observed cell counts against expected counts $(\text{row total} \times \text{column total}) / n$ via $\chi^2 = \sum (O - E)^2 / E$ when expected counts are large, or via Fisher's exact hypergeometric probabilities when cells are sparse. In outcome-dependent case-control studies, association is measured with the odds ratio $ad / bc$ rather than relative risk.
+
+### Exercise 1
+
+Start a new chunk in `analysis.qmd` that converts `famuss` to a tibble, drops rows with any missing values to obtain the 595 complete cases analyzed in Section 8.3.3, drops unused levels of `race`, counts `race` and `actn3.r577x` genotype (`CC`, `CT`, `TT`), and reshapes `actn3.r577x` across columns to reproduce Figure 8.11. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk in analysis.qmd that converts famuss to a tibble, drops rows with any missing values to obtain the 595 complete cases analyzed in Section 8.3.3, drops unused levels of race, counts race and actn3.r577x genotype (CC, CT, TT), and reshapes actn3.r577x across columns to reproduce Figure 8.11. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-1-answer
+#| echo: true
+as_tibble(famuss) |>
+  drop_na() |>
+  mutate(race = fct_drop(race)) |>
+  count(race, actn3.r577x) |>
+  pivot_wider(names_from = actn3.r577x, values_from = n)
+```
+
+###
+
+Across the 595 complete FAMuSS participants, `Caucasian` volunteers make up `467` (`78.5%`) of the sample (`125` `CC`, `216` `CT`, `126` `TT`), while `16` of `27` `African Am` participants (`59.3%`) carry the `CC` genotype compared with `173` of `595` (`29.1%`) overall.
+
+### Exercise 2
+
+Replace the code in that chunk so that it computes `row_total`, `col_total`, `expected` as $(\text{row total} \times \text{column total}) / n$, and the Pearson `residual` as $(O - E) / \sqrt{E}$ for all 15 `race` by `actn3.r577x` cells in the 595-participant `famuss` subset, sorted by descending absolute residual. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it computes row_total, col_total, expected as (row total * column total) / n, and the Pearson residual as (O - E) / E^0.5 for all 15 race by actn3.r577x cells in the 595-participant famuss subset, sorted by descending absolute residual. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-2-answer
+#| echo: true
+as_tibble(famuss) |>
+  drop_na() |>
+  mutate(race = fct_drop(race)) |>
+  count(race, actn3.r577x, name = "observed") |>
+  mutate(row_total = sum(observed), .by = race) |>
+  mutate(col_total = sum(observed), .by = actn3.r577x) |>
+  mutate(
+    expected = row_total * col_total / sum(observed),
+    residual = (observed - expected) / sqrt(expected)
+  ) |>
+  arrange(desc(abs(residual)))
+```
+
+###
+
+Every expected count is at least `6.22` (above the `5` cutoff for tables larger than $2 \times 2$), and the two largest Pearson residuals sit in the `African Am` row: `+2.91` for `CC` (`16` observed versus `7.85` expected) and `-1.70` for `CT` (`6` observed versus `11.8` expected).
+
+### Exercise 3
+
+Summarize those 15 `famuss` cells into `min_expected`, the total chi-square statistic `chisq` (the sum of squared Pearson residuals), degrees of freedom `df = (R - 1) * (C - 1)`, and the upper-tail `p_value`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-3
+#| echo: false
+learnr2::question(
+  "Summarize those 15 famuss cells into min_expected, the total chi-square statistic chisq (the sum of squared Pearson residuals), degrees of freedom df = (R - 1) * (C - 1), and the upper-tail p_value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-3-answer
+#| echo: true
+as_tibble(famuss) |>
+  drop_na() |>
+  mutate(race = fct_drop(race)) |>
+  count(race, actn3.r577x, name = "observed") |>
+  mutate(row_total = sum(observed), .by = race) |>
+  mutate(col_total = sum(observed), .by = actn3.r577x) |>
+  mutate(
+    expected = row_total * col_total / sum(observed),
+    residual = (observed - expected) / sqrt(expected)
+  ) |>
+  summarize(
+    min_expected = min(expected),
+    chisq = sum(residual^2),
+    df = (n_distinct(race) - 1) * (n_distinct(actn3.r577x) - 1),
+    p_value = pchisq(chisq, df = df, lower.tail = FALSE)
+  )
+```
+
+###
+
+With $\chi^2 = 19.4$ on $(5 - 1)(3 - 1) = 8$ degrees of freedom ($p = 0.0129 < 0.05$), we reject independence between self-reported race and `ACTN3` genotype, driven primarily by higher `CC` prevalence among African American and Asian volunteers.
+
+### Exercise 4
+
+Test one-way goodness-of-fit (Section 8.4) on whether the 595 university volunteers in `famuss` reflect US Census racial demographics (`0.128` for `"African Am"`, `0.010` for `"Asian"`, `0.804` for `"Caucasian"`, and `0.058` for `"Other"`, merging `"Hispanic"` with `"Other"` as in Figure 8.16). Replace the code in that chunk to compute `observed`, `expected`, `residual`, and `chisq_contrib` by `census_group`, along with total $\chi^2$ on $df = 3$. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-4
+#| echo: false
+learnr2::question(
+  "Test one-way goodness-of-fit (Section 8.4) on whether the 595 university volunteers in famuss reflect US Census racial demographics (0.128 for \"African Am\", 0.010 for \"Asian\", 0.804 for \"Caucasian\", and 0.058 for \"Other\", merging \"Hispanic\" with \"Other\" as in Figure 8.16). Replace the code in that chunk to compute observed, expected, residual, and chisq_contrib by census_group, along with total chi-square on df = 3. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-4-answer
+#| echo: true
+as_tibble(famuss) |>
+  drop_na() |>
+  mutate(
+    census_group = if_else(race %in% c("Hispanic", "Other"), "Other", as.character(race))
+  ) |>
+  count(census_group, name = "observed") |>
+  left_join(
+    tibble(
+      census_group = c("African Am", "Asian", "Caucasian", "Other"),
+      census_prop = c(0.128, 0.010, 0.804, 0.058)
+    ),
+    by = "census_group"
+  ) |>
+  mutate(
+    expected = sum(observed) * census_prop,
+    residual = (observed - expected) / sqrt(expected),
+    chisq_contrib = residual^2,
+    total_chisq = sum(chisq_contrib),
+    p_value = pchisq(total_chisq, df = n() - 1, lower.tail = FALSE)
+  )
+```
+
+###
+
+University recruitment produced massive departures from US Census proportions ($\chi^2 = 440.2$, $df = 3$, $p = 4.37 \times 10^{-95}$): `Asian` students were nearly ten times as numerous as expected (`55` observed versus `5.95` expected, contributing `404.3`), while `African Am` participants were underrepresented (`27` versus `76.2` expected).
+
+### Exercise 5
+
+Apply the one-way goodness-of-fit test to Section 8.4's *Arabidopsis thaliana* genetics study (`84` `AA`, `233` `AB`, and `134` `BB` offspring out of `451` plants) against Mendelian `1:2:1` segregation (`0.25`, `0.50`, `0.25`), evaluating `chisq`, `df = 2`, and `p_value` against the genome-scan significance threshold $\alpha = 0.0001$. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-5
+#| echo: false
+learnr2::question(
+  "Apply the one-way goodness-of-fit test to Section 8.4's Arabidopsis thaliana genetics study (84 AA, 233 AB, and 134 BB offspring out of 451 plants) against Mendelian 1:2:1 segregation (0.25, 0.50, 0.25), evaluating chisq, df = 2, and p_value against the genome-scan significance threshold alpha = 0.0001. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-5-answer
+#| echo: true
+tibble(
+  genotype = c("AA", "AB", "BB"),
+  observed = c(84L, 233L, 134L),
+  mendel_prop = c(0.25, 0.50, 0.25)
+) |>
+  mutate(
+    expected = sum(observed) * mendel_prop,
+    chisq_contrib = (observed - expected)^2 / expected
+  ) |>
+  summarize(
+    min_expected = min(expected),
+    chisq = sum(chisq_contrib),
+    df = n() - 1,
+    p_value = pchisq(chisq, df = df, lower.tail = FALSE),
+    reject_at_0001 = p_value < 0.0001
+  )
+```
+
+###
+
+Although $\chi^2 = 11.6$ on $df = 2$ yields $p = 0.00305$ (`84` `AA` and `134` `BB` versus `112.75` expected each), $p = 0.00305$ exceeds the stringent $\alpha = 0.0001$ threshold chosen to control false positives across ~250 genomic loci, so we do not declare segregation distortion.
+
+### Exercise 6
+
+Move to small-sample $2 \times 2$ tables and Fisher's exact test (Section 8.3.4) for the recurrent *Clostridium difficile* trial (`13` cured and `3` uncured among `16` donor-feces infusion patients versus `4` cured and `9` uncured among `13` vancomycin patients). Replace the code in that chunk to enumerate every possible cured count `a` from `4` to `16` in the fecal-infusion arm holding the margins fixed (`16` fecal-infusion, `13` vancomycin, `17` cured total), compute hypergeometric table probabilities, and sum both the one-sided (`a >= 13`) and two-sided (`prob <= prob_observed`) Fisher exact p-values. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-6
+#| echo: false
+learnr2::question(
+  "Move to small-sample 2x2 tables and Fisher's exact test (Section 8.3.4) for the recurrent Clostridium difficile trial (13 cured and 3 uncured among 16 donor-feces infusion patients versus 4 cured and 9 uncured among 13 vancomycin patients). Replace the code in that chunk to enumerate every possible cured count a from 4 to 16 in the fecal-infusion arm holding the margins fixed (16 fecal-infusion, 13 vancomycin, 17 cured total), compute hypergeometric table probabilities, and sum both the one-sided (a >= 13) and two-sided (prob <= prob_observed) Fisher exact p-values. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-6-answer
+#| echo: true
+tibble(a = 4:16) |>
+  mutate(
+    b = 16L - a,
+    c = 17L - a,
+    d = 12L - b,
+    prob = dhyper(a, m = 16L, n = 13L, k = 17L)
+  ) |>
+  summarize(
+    expected_a = 16 * 17 / 29,
+    prob_observed = prob[a == 13L],
+    p_one_sided = sum(prob[a >= 13L]),
+    p_two_sided = sum(prob[prob <= prob[a == 13L]])
+  )
+```
+
+###
+
+Because expected counts are all under 10 (for instance `expected_a = 9.38` cured in the fecal-infusion arm), exact hypergeometric enumeration is required: the observed table (`a = 13`) has probability `0.00772`, giving a one-sided $p = 0.00840$ (`a` in `13..16`) and a two-sided Fisher exact $p = 0.00953$ after adding the two extreme opposite-tail tables (`a = 4` and `a = 5`).
+
+### Exercise 7
+
+Analyze Section 8.5's Chambers et al. (2006) case-control study of persistent pulmonary hypertension of the newborn (`14` SSRI-exposed and `323` unexposed among `337` PPHN cases versus `6` SSRI-exposed and `830` unexposed among `836` healthy controls). Replace the code in that chunk to compute the expected exposed-case count under independence, `odds_cases`, `odds_controls`, the exposure odds ratio `or_exposure = odds_cases / odds_controls`, the algebraically identical disease odds ratio `or_disease = (14 / 6) / (323 / 830)`, and the two-sided Fisher exact `fisher_p`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-7
+#| echo: false
+learnr2::question(
+  "Analyze Section 8.5's Chambers et al. (2006) case-control study of persistent pulmonary hypertension of the newborn (14 SSRI-exposed and 323 unexposed among 337 PPHN cases versus 6 SSRI-exposed and 830 unexposed among 836 healthy controls). Replace the code in that chunk to compute the expected exposed-case count under independence, odds_cases, odds_controls, the exposure odds ratio or_exposure = odds_cases / odds_controls, the algebraically identical disease odds ratio or_disease = (14 / 6) / (323 / 830), and the two-sided Fisher exact fisher_p. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-7-answer
+#| echo: true
+tibble(
+  exp_exposed_cases = (20 * 337) / 1173,
+  odds_cases = 14 / 323,
+  odds_controls = 6 / 830,
+  or_exposure = (14 / 323) / (6 / 830),
+  or_disease = (14 / 6) / (323 / 830),
+  fisher_p = fisher.test(matrix(c(14, 323, 6, 830), nrow = 2))$p.value
+)
+```
+
+###
+
+Because mothers were sampled by infant PPHN status (`337 / 1,173 = 28.7%` in the study versus `0.19%` in live births), disease risk cannot be estimated directly, yet both odds-ratio formulas yield exactly `OR = 6.00` (`p = 0.000137`, expected exposed cases `5.75 < 10`). Under the rare-disease assumption (`1.9` per `1,000` births), late-pregnancy SSRI exposure is associated with roughly sixfold higher PPHN risk.
+
+### Exercise 8
+
+Synthesize Chapter 8's four clinical $2 \times 2$ studies into a comparative epidemiological table—`Mammogram screening (mortality)` (`500, 44425` vs `505, 44405`), `LEAP avoidance vs. consumption` (`36, 227` vs `5, 262`), Violari et al.'s `Pediatric HIV (NVP vs. LPV)` (`60, 87` vs `27, 113`), and `Maternal SSRI & newborn PPHN` (`14, 6` vs `323, 830`)—computing the sample `odds_ratio = (a * d) / (b * c)`, 95% confidence interval (`or_lower` and `or_upper` via the log-odds standard error $\sqrt{1/a + 1/b + 1/c + 1/d}$), cohort `rel_risk` (`NA` for the case-control study), and exact `fisher_p`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-8
+#| echo: false
+learnr2::question(
+  "Synthesize Chapter 8's four clinical 2x2 studies into a comparative epidemiological table—Mammogram screening (mortality) (500, 44425 vs 505, 44405), LEAP avoidance vs. consumption (36, 227 vs 5, 262), Violari et al.'s Pediatric HIV (NVP vs. LPV) (60, 87 vs 27, 113), and Maternal SSRI & newborn PPHN (14, 6 vs 323, 830)—computing the sample odds_ratio = (a * d) / (b * c), 95% confidence interval (or_lower and or_upper via the log-odds standard error), cohort rel_risk (NA for the case-control study), and exact fisher_p. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-8-answer
+#| echo: true
+tribble(
+  ~study, ~design, ~a, ~b, ~c, ~d,
+  "Mammogram screening (mortality)", "Randomized trial", 500L, 44425L, 505L, 44405L,
+  "LEAP avoidance vs. consumption", "Randomized trial", 36L, 227L, 5L, 262L,
+  "Pediatric HIV (NVP vs. LPV)", "Randomized trial", 60L, 87L, 27L, 113L,
+  "Maternal SSRI & newborn PPHN", "Case-control", 14L, 6L, 323L, 830L
+) |>
+  mutate(
+    odds_ratio = (a * d) / (b * c),
+    se_log_or = sqrt(1 / a + 1 / b + 1 / c + 1 / d),
+    or_lower = exp(log(odds_ratio) - qnorm(0.975) * se_log_or),
+    or_upper = exp(log(odds_ratio) + qnorm(0.975) * se_log_or),
+    rel_risk = if_else(design == "Randomized trial", (a / (a + b)) / (c / (c + d)), NA_real_),
+    fisher_p = pmap_dbl(list(a, b, c, d), \(ai, bi, ci, di) {
+      fisher.test(matrix(c(ai, ci, bi, di), nrow = 2))$p.value
+    })
+  ) |>
+  select(study, design, odds_ratio, or_lower, or_upper, rel_risk, fisher_p)
+```
+
+###
+
+Notice the rare-outcome approximation in action: when the outcome is ~1.1% (`Mammogram`), `odds_ratio = 0.990` and `rel_risk = 0.990` match to three decimals, whereas when virologic failure is common (`40.8%` vs `19.3%` in `Pediatric HIV`), the odds ratio (`2.89`) substantially exceeds the relative risk (`2.12`).
+
+### Exercise 9
+
+Plot a horizontal forest chart of `odds_ratio` and its 95% confidence interval (`or_lower` to `or_upper`) across those four Chapter 8 clinical studies on a logarithmic x-axis, with studies ordered by `odds_ratio`, colored by `design`, and a vertical dashed reference line at the null value `1`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-9
+#| echo: false
+learnr2::question(
+  "Plot a horizontal forest chart of odds_ratio and its 95% confidence interval (or_lower to or_upper) across those four Chapter 8 clinical studies on a logarithmic x-axis, with studies ordered by odds_ratio, colored by design, and a vertical dashed reference line at the null value 1. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-9-answer
+#| echo: true
+#| fig-alt: "Horizontal forest plot of odds ratios and 95% confidence intervals on a logarithmic x-axis across four biomedical studies, with a vertical dashed line at odds ratio 1. Mammogram screening sits tightly on the null line at 0.99, whereas Pediatric HIV (2.89), Maternal SSRI and newborn PPHN (6.00), and LEAP peanut avoidance versus consumption (8.31) lie well to the right of 1."
+tribble(
+  ~study, ~design, ~a, ~b, ~c, ~d,
+  "Mammogram screening (mortality)", "Randomized trial", 500L, 44425L, 505L, 44405L,
+  "LEAP avoidance vs. consumption", "Randomized trial", 36L, 227L, 5L, 262L,
+  "Pediatric HIV (NVP vs. LPV)", "Randomized trial", 60L, 87L, 27L, 113L,
+  "Maternal SSRI & newborn PPHN", "Case-control", 14L, 6L, 323L, 830L
+) |>
+  mutate(
+    odds_ratio = (a * d) / (b * c),
+    se_log_or = sqrt(1 / a + 1 / b + 1 / c + 1 / d),
+    or_lower = exp(log(odds_ratio) - qnorm(0.975) * se_log_or),
+    or_upper = exp(log(odds_ratio) + qnorm(0.975) * se_log_or),
+    study = fct_reorder(study, odds_ratio)
+  ) |>
+  ggplot(aes(x = odds_ratio, xmin = or_lower, xmax = or_upper, y = study, color = design)) +
+  geom_vline(xintercept = 1, linetype = "dashed") +
+  geom_pointrange(size = 0.6) +
+  scale_x_log10()
+```
+
+###
+
+Plotting odds ratios on a logarithmic scale makes multiplicative intervals symmetric around each point estimate, immediately contrasting the ultra-precise null interval of the 89,835-woman mammogram trial against the wider, strongly positive intervals of smaller pediatric and perinatal studies.
+
+### Exercise 10
+
+Polish the epidemiological forest plot for publication: add explicit log-scale tick marks (`0.5`, `1`, `2`, `5`, `10`, `20`), clear axis and legend titles, a minimal theme, a title, a subtitle highlighting how `OR = 1` separates null screening effects from `2.9x–8.3x` elevated odds in pediatric trials and case-control studies, and a source caption naming all four Chapter 8 studies. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-10
+#| echo: false
+learnr2::question(
+  "Polish the epidemiological forest plot for publication: add explicit log-scale tick marks (0.5, 1, 2, 5, 10, 20), clear axis and legend titles, a minimal theme, a title, a subtitle highlighting how OR = 1 separates null screening effects from 2.9x–8.3x elevated odds in pediatric trials and case-control studies, and a source caption naming all four Chapter 8 studies. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-10-answer
+#| echo: true
+#| fig-alt: "Polished forest plot of odds ratios and 95% confidence intervals on a logarithmic axis (ticks at 0.5, 1, 2, 5, 10, and 20) comparing three randomized clinical trials and one case-control study. Mammogram mortality straddles the dashed OR = 1 line at 0.99 (0.87 to 1.12), while Pediatric HIV (2.89), Maternal SSRI & newborn PPHN (6.00), and LEAP peanut avoidance (8.31) show statistically significant elevated odds."
+tribble(
+  ~study, ~design, ~a, ~b, ~c, ~d,
+  "Mammogram screening (mortality)", "Randomized trial", 500L, 44425L, 505L, 44405L,
+  "LEAP avoidance vs. consumption", "Randomized trial", 36L, 227L, 5L, 262L,
+  "Pediatric HIV (NVP vs. LPV)", "Randomized trial", 60L, 87L, 27L, 113L,
+  "Maternal SSRI & newborn PPHN", "Case-control", 14L, 6L, 323L, 830L
+) |>
+  mutate(
+    odds_ratio = (a * d) / (b * c),
+    se_log_or = sqrt(1 / a + 1 / b + 1 / c + 1 / d),
+    or_lower = exp(log(odds_ratio) - qnorm(0.975) * se_log_or),
+    or_upper = exp(log(odds_ratio) + qnorm(0.975) * se_log_or),
+    study = fct_reorder(study, odds_ratio)
+  ) |>
+  ggplot(aes(x = odds_ratio, xmin = or_lower, xmax = or_upper, y = study, color = design)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "gray45") +
+  geom_pointrange(linewidth = 0.9, size = 0.65) +
+  scale_x_log10(breaks = c(0.5, 1, 2, 5, 10, 20), labels = label_number(drop0trailing = TRUE)) +
+  theme_minimal() +
+  labs(
+    title = "Odds Ratios Across Four Biomedical Studies of Categorical Outcomes",
+    subtitle = "Mammography sits at OR = 0.99, while pediatric trials and SSRI case-control show 2.9x to 8.3x odds",
+    x = "Odds Ratio (95% CI, logarithmic scale)",
+    y = NULL,
+    color = "Study Design",
+    caption = "Sources: Miller (2014), Du Toit et al. (2015) LEAP, Violari et al. (2012), and Chambers et al. (2006)"
+  )
+```
+
+###
+
+Even when an odds ratio is large and statistically significant—such as `OR = 6.00` for maternal SSRI exposure and PPHN—clinical decisions weigh absolute baseline risk (`1.9` per `1,000` births) and potential confounding in observational designs alongside the relative effect size.
+
+### Exercise 11
+
+Commit `analysis.qmd` with a clear message such as:
+
+```default
+Add contingency tables, Fisher exact tests, and odds-ratio forest plot
+```
+
+Push to GitHub. In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-11
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with a clear message such as: Add contingency tables, Fisher exact tests, and odds-ratio forest plot Push to GitHub. In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+c92e81b Add contingency tables, Fisher exact tests, and odds-ratio forest plot
+a4c91e2 Add one- and two-proportion inference and sample-size curve
+7d20b15 Load tidyverse, openintro, broom, and scales
+```
+
+###
+
+Your repository now documents the complete categorical-inference toolkit from Chapter 8, spanning normal and exact binomial methods, chi-square residual diagnostics, hypergeometric exact tests, and epidemiological odds ratios.
+
+## Summary
+
+This tutorial covered [Chapter 8: Inference for Categorical Data](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_inference_for_props_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You have learned how to check independence and success-failure conditions, construct normal and exact binomial confidence intervals and hypothesis tests, plan trial sample sizes for a target margin of error, test contingency tables with chi-square residuals and Fisher's exact test, and estimate odds ratios in case-control studies.
+
+For deeper coverage of contingency tables, exact inference, and logistic models for odds ratios, read Alan Agresti's [*An Introduction to Categorical Data Analysis*](https://www.wiley.com/en-us/An+Introduction+to+Categorical+Data+Analysis%2C+3rd+Edition-p-9781119405269) (3rd edition). To read the landmark randomized trial analyzed in this tutorial, see Du Toit et al.'s 2015 report "[Randomized Trial of Peanut Consumption in Infants at Risk for Peanut Allergy](https://www.nejm.org/doi/full/10.1056/NEJMoa1414850)" in the *New England Journal of Medicine*.
+
+Many sentences in this tutorial come from the chapter, used under the book's [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
+
+### Exercise 1
+
+Render one last time. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://github.com/your-github-username/inference-for-proportions/blob/main/analysis.qmd`.
+
+###
+
+Your completed `analysis.qmd` pairs a clinical trial sample-size planning curve with a multi-study epidemiological forest plot of odds ratios.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://your-github-username.github.io/inference-for-proportions/`.
+
+###
+
+Choosing between normal approximations, exact binomial or hypergeometric tests, relative risks, and odds ratios always starts with how the study sampled participants and whether expected cell counts support large-sample theory.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "inference-for-proportions")
+```
