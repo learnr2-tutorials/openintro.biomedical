@@ -30,7 +30,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 4: Foundations for Inference](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_inference_foundations_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You will learn how sampling variation shapes the sampling distribution and standard error of a sample mean, how to construct and interpret two-sided and one-sided normal confidence intervals, and how to conduct formal hypothesis tests while balancing Type I and Type II decision errors.
+This tutorial covers [Chapter 4: Foundations for Inference](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_inference_foundations_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You will learn how a sample mean varies from sample to sample, how to build and read confidence intervals, and how to run hypothesis tests while weighing Type I and Type II errors. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -68,7 +68,7 @@ analysis_files
 
 ###
 
-In biomedical surveillance, the true average across an entire target population is a fixed *population parameter* $\mu$, whereas the average computed from a survey or clinical cohort is a *point estimate* $\bar{x}$ that varies from one random sample to the next.
+The true average across a whole population is a fixed *population parameter*, $\mu$. The average from a survey or clinical cohort is a *point estimate*, $\bar{x}$, that varies from one random sample to the next.
 
 ### Exercise 2
 
@@ -97,15 +97,15 @@ library(scales)
 
 ###
 
-**openintro** provides the national public-health surveys featured in Chapter 4: the 20,000-respondent Behavioral Risk Factor Surveillance System dataset `cdc` and its 60-adult random sample `cdc.samp`, the National Health and Nutrition Examination Survey adult sample `nhanes.samp.adult`, and the Youth Risk Behavior Surveillance System dataset `yrbss`.
+**openintro** provides the national health surveys of Chapter 4: `cdc`, with 20,000 respondents to the Behavioral Risk Factor Surveillance System, and `cdc.samp`, a random sample of 60 of them. It also has `nhanes.samp.adult` and the Youth Risk Behavior Surveillance System data, `yrbss`.
 
 ## Sampling Variability and Confidence Intervals
 
-When a random sample has at least 30 independent observations and no extreme skewness, the Central Limit Theorem ensures that the sample mean $\bar{X}$ follows an approximately normal sampling distribution centered at $\mu$ with standard error $SE = s / \sqrt{n}$. This section uses `cdc`, `cdc.samp`, and `nhanes.samp.adult` to quantify sampling variability and construct two-sided and one-sided confidence intervals.
+With at least 30 independent observations and no extreme skew, a sample mean has a nearly normal sampling distribution, centered at the population mean. This section measures that variability and builds confidence intervals from `cdc`, `cdc.samp`, and `nhanes.samp.adult`.
 
 ### Exercise 1
 
-Add a chunk to `analysis.qmd` that stacks `cdc.samp` (the random sample of 60 US adults) and `cdc` (all 20,000 BRFSS respondents, treated in Chapter 4 as the population) into a single tibble and summarizes `weight` (in pounds) for each dataset: sample size `n`, mean `mean_weight`, standard deviation `sd_weight`, and standard error $s / \sqrt{n}$ (`se_weight`). Render.
+Add a chunk to `analysis.qmd` that summarizes `weight` in both `cdc.samp`, a random sample of 60 adults, and `cdc`, the 20,000 respondents that Chapter 4 treats as the population. Show the count, mean, standard deviation, and standard error for each. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -113,7 +113,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-variability-and-confidence-intervals-1
 #| echo: false
 learnr2::question(
-  "Add a chunk to analysis.qmd that stacks cdc.samp (the random sample of 60 US adults) and cdc (all 20,000 BRFSS respondents, treated in Chapter 4 as the population) into a single tibble and summarizes weight (in pounds) for each dataset: sample size n, mean mean_weight, standard deviation sd_weight, and standard error se_weight. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Add a chunk to analysis.qmd that summarizes weight in both cdc.samp, a random sample of 60 adults, and cdc, the 20,000 respondents that Chapter 4 treats as the population. Show the count, mean, standard deviation, and standard error for each. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -139,11 +139,11 @@ bind_rows(
 
 ###
 
-The 60 sampled adults in `cdc.samp` yield a point estimate of $\bar{x} = 173.3$ lbs (`sd = 49.0` lbs, `se = 6.33` lbs), sitting `3.6` lbs above the 20,000-person `cdc` population mean of $\mu = 169.7$ lbs purely due to random sampling variation.
+The 60 sampled adults average 173.3 pounds, 3.6 pounds above the population mean of 169.7. The gap comes only from random sampling variation.
 
 ### Exercise 2
 
-Examine both Exercise 4.1 (estimating the gender difference in weight) and Exercise 4.4 (checking subgroup skewness for females) in `cdc.samp`. Replace the code in that chunk so that it summarizes `weight` in `cdc.samp` by `gender`, computing `n`, `mean_weight`, `sd_weight`, `se_weight`, `max_weight`, two-sided 95% normal confidence bounds (`lower_95` and `upper_95`), and the male-minus-female difference in sample means (`diff_m_minus_f`). Render.
+Replace the code in that chunk so that it summarizes `weight` in `cdc.samp` by `gender`: the count, mean, standard deviation, standard error, maximum, and a 95% confidence interval, along with the difference between the men's and women's means. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -151,7 +151,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-variability-and-confidence-intervals-2
 #| echo: false
 learnr2::question(
-  "Examine both Exercise 4.1 (estimating the gender difference in weight) and Exercise 4.4 (checking subgroup skewness for females) in cdc.samp. Replace the code in that chunk so that it summarizes weight in cdc.samp by gender, computing n, mean_weight, sd_weight, se_weight, max_weight, two-sided 95% normal confidence bounds (lower_95 and upper_95), and the male-minus-female difference in sample means (diff_m_minus_f). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it summarizes weight in cdc.samp by gender: the count, mean, standard deviation, standard error, maximum, and a 95% confidence interval, along with the difference between the men's and women's means. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -178,11 +178,11 @@ as_tibble(cdc.samp) |>
 
 ###
 
-Sampled men average `185.1` lbs versus `162.3` lbs for sampled women—a point estimate of `22.8` lbs heavier—but an extreme `400`-lb observation among the `31` women inflates their standard deviation to `57.7` lbs (`se = 10.4` lbs), warning that strong right skewness makes normal intervals less reliable at moderate sample sizes.
+Sampled men average 22.8 pounds more than sampled women. A single woman of 400 pounds inflates the women's standard deviation to 57.7, a warning that strong skew makes normal intervals less reliable.
 
 ### Exercise 3
 
-Illustrate how point estimates stabilize as sample size grows (Figure 4.3). Replace the code in that chunk so that, with random seed `1`, it draws `500` random respondents from `cdc`, tracks the sequential draw number `draw`, cumulative sample mean `running_mean` of `weight`, and absolute error $|\text{running\_mean} - \mu|$ against the full `cdc` mean weight, and displays rows `10`, `50`, `100`, `250`, and `500`. Render.
+Figure 4.3 shows a point estimate settling down as the sample grows. Replace the code in that chunk so that, with seed 1, it draws 500 respondents from `cdc` and shows the running mean of `weight`, and its distance from the population mean, after 10, 50, 100, 250, and 500 draws. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -190,7 +190,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-variability-and-confidence-intervals-3
 #| echo: false
 learnr2::question(
-  "Illustrate how point estimates stabilize as sample size grows (Figure 4.3). Replace the code in that chunk so that, with random seed 1, it draws 500 random respondents from cdc, tracks the sequential draw number draw, cumulative sample mean running_mean of weight, and absolute error against the full cdc mean weight, and displays rows 10, 50, 100, 250, and 500. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Figure 4.3 shows a point estimate settling down as the sample grows. Replace the code in that chunk so that, with seed 1, it draws 500 respondents from cdc and shows the running mean of weight, and its distance from the population mean, after 10, 50, 100, 250, and 500 draws. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -217,11 +217,11 @@ as_tibble(cdc) |>
 
 ###
 
-At small sample sizes like `n = 10` (`174.0` lbs) and `n = 50` (`175.2` lbs), the sample mean wanders `4.3` to `5.6` lbs away from $\mu = 169.7$ lbs, whereas by `n = 500` (`169.5` lbs) the error shrinks to `0.19` lbs.
+After 50 draws, the running mean is 5.6 pounds from the population mean. After 500, the error shrinks to 0.19 pounds.
 
 ### Exercise 4
 
-Compare the sampling distribution of $\bar{X}$ at `n = 60` versus `n = 200` (Figure 4.5). Replace the code in that chunk so that, with random seed `1`, it draws `1,000` random samples of size `60` and `1,000` random samples of size `200` from `cdc` `weight`, reporting the empirical mean of the sample means (`emp_mean`), population mean (`theo_mean`), empirical standard deviation of the sample means (`emp_se`), and theoretical standard error $\sigma / \sqrt{n}$ (`theo_se`) for each sample size. Render.
+Figure 4.5 compares the sampling distributions of the mean for samples of 60 and of 200. Replace the code in that chunk so that, with seed 1, it draws 1,000 samples of each size from `cdc` `weight` and compares the mean and standard deviation of the sample means with their theoretical values. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -229,7 +229,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-variability-and-confidence-intervals-4
 #| echo: false
 learnr2::question(
-  "Compare the sampling distribution of X-bar at n = 60 versus n = 200 (Figure 4.5). Replace the code in that chunk so that, with random seed 1, it draws 1,000 random samples of size 60 and 1,000 random samples of size 200 from cdc weight, reporting the empirical mean of the sample means (emp_mean), population mean (theo_mean), empirical standard deviation of the sample means (emp_se), and theoretical standard error (theo_se) for each sample size. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Figure 4.5 compares the sampling distributions of the mean for samples of 60 and of 200. Replace the code in that chunk so that, with seed 1, it draws 1,000 samples of each size from cdc weight and compares the mean and standard deviation of the sample means with their theoretical values. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -257,11 +257,11 @@ tibble(n = c(60L, 200L)) |>
 
 ###
 
-Both sampling distributions center right at $\mu = 169.7$ lbs (`169.5` and `169.7` lbs), while increasing `n` from `60` to `200` cuts sample-to-sample spread nearly in half from `5.25` lbs (theoretical `5.17` lbs) to `2.75` lbs (theoretical `2.83` lbs).
+Both sampling distributions center on the population mean. The standard deviation of the sample means, the *standard error*, falls nearly by half, from 5.25 to 2.75 pounds, as the sample grows from 60 to 200.
 
 ### Exercise 5
 
-Quantify the precision-versus-confidence trade-off across confidence levels (Section 4.2.2). Replace the code in that chunk so that for `weight` in `cdc.samp` it constructs two-sided normal confidence intervals at levels `0.50`, `0.90`, `0.95`, and `0.99`, reporting the critical multiplier `z_star`, margin of error `me`, `lower`, `upper`, and interval `width`. Render.
+Replace the code in that chunk so that it builds 50%, 90%, 95%, and 99% confidence intervals for the mean `weight` in `cdc.samp`, showing each interval's critical value, margin of error, bounds, and width. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -269,7 +269,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-variability-and-confidence-intervals-5
 #| echo: false
 learnr2::question(
-  "Quantify the precision-versus-confidence trade-off across confidence levels (Section 4.2.2). Replace the code in that chunk so that for weight in cdc.samp it constructs two-sided normal confidence intervals at levels 0.50, 0.90, 0.95, and 0.99, reporting the critical multiplier z_star, margin of error me, lower, upper, and interval width. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it builds 50%, 90%, 95%, and 99% confidence intervals for the mean weight in cdc.samp, showing each interval's critical value, margin of error, bounds, and width. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -295,11 +295,11 @@ tibble(conf_level = c(0.50, 0.90, 0.95, 0.99)) |>
 
 ###
 
-Raising confidence from `50%` ($z^\star = 0.674$) to `95%` ($z^\star = 1.96$) and `99%` ($z^\star = 2.58$) widens the interval nearly fourfold from `8.54` lbs (`169.0` to `177.6` lbs) to `24.8` lbs (`160.9` to `185.7` lbs) and `32.6` lbs (`157.0` to `189.6` lbs), trading precision for greater assurance of capturing $\mu$.
+Raising confidence from 50% to 99% widens the interval from 8.54 to 32.6 pounds. More confidence that an interval captures the population mean costs precision.
 
 ### Exercise 6
 
-Construct the one-sided normal confidence bounds from Section 4.2.3 (Example 4.4 and Exercise 4.5) for `weight` in `cdc.samp`. Replace the code in that chunk so that it produces a two-row summary comparing the `"Lower 95% bound"` $(\bar{x} - z^\star SE, \infty)$ and the `"Upper 99% bound"` $(-\infty, \bar{x} + z^\star SE)$, showing `conf_level`, one-sided `z_star`, `me`, `lower`, and `upper`. Render.
+Replace the code in that chunk so that it builds the two one-sided bounds of Section 4.2.3 for the mean `weight` in `cdc.samp`: a lower 95% bound and an upper 99% bound. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -307,7 +307,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-variability-and-confidence-intervals-6
 #| echo: false
 learnr2::question(
-  "Construct the one-sided normal confidence bounds from Section 4.2.3 (Example 4.4 and Exercise 4.5) for weight in cdc.samp. Replace the code in that chunk so that it produces a two-row summary comparing the \"Lower 95% bound\" and the \"Upper 99% bound\", showing conf_level, one-sided z_star, me, lower, and upper. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it builds the two one-sided bounds of Section 4.2.3 for the mean weight in cdc.samp: a lower 95% bound and an upper 99% bound. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -333,11 +333,11 @@ tibble(
 
 ###
 
-Putting the entire `5%` error budget in one tail lowers $z^\star$ from `1.96` to `1.645` for a lower 95% bound of `(162.9, Inf)` lbs, while a `1%` upper-tail budget ($z^\star = 2.326$) gives an upper 99% bound of `(-Inf, 188.0)` lbs.
+Putting the whole 5% in one tail lowers the critical value from 1.96 to 1.645. The lower 95% bound says that the population mean is at least 162.9 pounds.
 
 ### Exercise 7
 
-Verify what "95% confident" means under repeated sampling (Figure 4.6). Replace the code in that chunk so that it draws `25` random samples of size `60` from `cdc` `weight` with random seed `15` and `1,000` random samples of size `60` with random seed `1`, computing how many of the `25` two-sided 95% normal intervals capture $\mu = 169.7$ lbs (`captured_of_25` and `prop_25`) alongside the 1,000-sample coverage rate (`prop_1000`). Render.
+Figure 4.6 checks what "95% confident" means. Replace the code in that chunk so that it counts how many 95% intervals capture the `cdc` mean `weight` in 25 samples of 60, with seed 15, and the share that do in 1,000 samples of 60, with seed 1. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -345,7 +345,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-variability-and-confidence-intervals-7
 #| echo: false
 learnr2::question(
-  "Verify what \"95% confident\" means under repeated sampling (Figure 4.6). Replace the code in that chunk so that it draws 25 random samples of size 60 from cdc weight with random seed 15 and 1,000 random samples of size 60 with random seed 1, computing how many of the 25 two-sided 95% normal intervals capture mu = 169.7 lbs (captured_of_25 and prop_25) alongside the 1,000-sample coverage rate (prop_1000). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Figure 4.6 checks what \"95% confident\" means. Replace the code in that chunk so that it counts how many 95% intervals capture the cdc mean weight in 25 samples of 60, with seed 15, and the share that do in 1,000 samples of 60, with seed 1. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -379,11 +379,11 @@ tibble(
 
 ###
 
-Exactly `24` of the `25` intervals (`96%`) capture $\mu = 169.7$ lbs—and `93.8%` across `1,000` samples—illustrating that confidence describes the long-run success rate of the interval procedure across repeated samples rather than a probability attached to $\mu$ after one sample is drawn.
+Of the 25 intervals, 24 capture the population mean, as do 93.8% of the 1,000. Confidence describes how often the method succeeds over many samples, not a probability about the mean after one sample.
 
 ### Exercise 8
 
-Turn to Example 4.5's clinical analysis of US adult body mass index (`BMI`, in $\text{kg/m}^2$) in `nhanes.samp.adult` (`135` sampled US adults aged 21 and older). Replace the code in that chunk so that it compares `n`, `max_bmi`, `mean_bmi`, `sd_bmi`, `se_bmi`, and the two-sided 95% normal confidence interval (`lower_95` and `upper_95`) for all non-missing adults versus the cleaned subset removing the implausible recording error (`BMI <= 60`). Render.
+Example 4.5 studies `BMI` in `nhanes.samp.adult`, a sample of 135 US adults. Replace the code in that chunk so that it compares the count, maximum, mean, standard deviation, standard error, and 95% confidence interval for all adults with a `BMI`, and for those with a `BMI` of 60 or less, which leaves out one implausible value. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -391,7 +391,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-variability-and-confidence-intervals-8
 #| echo: false
 learnr2::question(
-  "Turn to Example 4.5's clinical analysis of US adult body mass index (BMI, in kg/m^2) in nhanes.samp.adult (135 sampled US adults aged 21 and older). Replace the code in that chunk so that it compares n, max_bmi, mean_bmi, sd_bmi, se_bmi, and the two-sided 95% normal confidence interval (lower_95 and upper_95) for all non-missing adults versus the cleaned subset removing the implausible recording error (BMI <= 60). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Example 4.5 studies BMI in nhanes.samp.adult, a sample of 135 US adults. Replace the code in that chunk so that it compares the count, maximum, mean, standard deviation, standard error, and 95% confidence interval for all adults with a BMI, and for those with a BMI of 60 or less, which leaves out one implausible value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -420,11 +420,11 @@ bind_rows(
 
 ###
 
-Excluding the single extreme `BMI` value of `69.0` trims the sample standard deviation from `7.55` to `6.74` $\text{kg/m}^2$ across `n = 134` adults, yielding a 95% confidence interval of `(27.7, 29.9)` $\text{kg/m}^2$ that sits wholly above the World Health Organization normal-weight upper cutoff of `24.99` $\text{kg/m}^2$.
+Leaving out the one extreme value, a `BMI` of 69.0, lowers the standard deviation from 7.55 to 6.74. The 95% interval, 27.7 to 29.9, lies wholly above the World Health Organization's normal-weight range.
 
 ### Exercise 9
 
-Classify those `134` cleaned adults in `nhanes.samp.adult` (`BMI <= 60`) into the four World Health Organization BMI categories from Figure 4.10: `"Underweight (<18.5)"`, `"Normal (18.5-24.9)"`, `"Overweight (25.0-29.9)"`, and `"Obese (>=30.0)"`. Replace the code in that chunk so that it counts `adults` and computes `proportion` in each ordered category. Render.
+Replace the code in that chunk so that it sorts the 134 cleaned adults into the four World Health Organization `BMI` categories of Figure 4.10, with cutoffs at 18.5, 25, and 30. Show the count and proportion in each. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -432,7 +432,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-variability-and-confidence-intervals-9
 #| echo: false
 learnr2::question(
-  "Classify those 134 cleaned adults in nhanes.samp.adult (BMI <= 60) into the four World Health Organization BMI categories from Figure 4.10: \"Underweight (<18.5)\", \"Normal (18.5-24.9)\", \"Overweight (25.0-29.9)\", and \"Obese (>=30.0)\". Replace the code in that chunk so that it counts adults and computes proportion in each ordered category. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it sorts the 134 cleaned adults into the four World Health Organization BMI categories of Figure 4.10, with cutoffs at 18.5, 25, and 30. Show the count and proportion in each. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -465,11 +465,11 @@ as_tibble(nhanes.samp.adult) |>
 
 ###
 
-Nearly seven in ten sampled US adults (`32.8%` Overweight plus `36.6%` Obese, or `93` of `134` adults) have a `BMI` of `25.0` $\text{kg/m}^2$ or higher, explaining why the population average `BMI` falls squarely in the overweight range.
+Nearly seven in ten sampled adults, 93 of 134, have a `BMI` of 25 or more. That is why the average `BMI` falls in the overweight range.
 
 ### Exercise 10
 
-Reproduce Figure 4.6's confidence-interval coverage plot. Replace the code in that chunk so that, with random seed `15`, it draws `25` random samples of size `60` from `cdc` `weight`, computes each sample's mean `xbar` and two-sided 95% normal bounds (`lower` and `upper`), and plots horizontal error bars and points across `sample_id` (`1` to `25`) colored by whether the interval captures the population mean `169.7` lbs, with a dashed vertical line at the `cdc` population mean weight. Render.
+Replace the code in that chunk with the plot of Figure 4.6. With seed 15, draw 25 samples of 60 from `cdc` `weight`, and show each sample's 95% interval as a horizontal bar, colored by whether it captures the population mean, with a dashed line at that mean. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -477,7 +477,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: sampling-variability-and-confidence-intervals-10
 #| echo: false
 learnr2::question(
-  "Reproduce Figure 4.6's confidence-interval coverage plot. Replace the code in that chunk so that, with random seed 15, it draws 25 random samples of size 60 from cdc weight, computes each sample's mean xbar and two-sided 95% normal bounds (lower and upper), and plots horizontal error bars and points across sample_id (1 to 25) colored by whether the interval captures the population mean 169.7 lbs, with a dashed vertical line at the population mean. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with the plot of Figure 4.6. With seed 15, draw 25 samples of 60 from cdc weight, and show each sample's 95% interval as a horizontal bar, colored by whether it captures the population mean, with a dashed line at that mean. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -511,11 +511,11 @@ tibble(sample_id = 1:25) |>
 
 ###
 
-Both the center $\bar{x}$ and the half-width $1.96 \times s / \sqrt{60}$ shift from sample to sample because each sample estimates both the mean and the standard deviation, causing one unusually light sample (`sample_id = 7`) to miss $\mu = 169.7$ lbs entirely.
+Each interval's center and width change from sample to sample, because each sample estimates both the mean and the standard deviation. One unusually light sample misses the population mean entirely.
 
 ### Exercise 11
 
-Polish the 25-sample confidence-interval plot for publication. Label the color groups `"Captures population mean"` (steel blue) and `"Misses population mean"` (firebrick), format the horizontal axis with a `" lbs"` suffix, use a minimal theme, and add a title, a subtitle stating that `24` of `25` intervals (`96%`) capture $\mu = 169.7$ lbs, clear axis and legend labels, and a source caption citing the 2000 BRFSS `cdc` dataset (`N = 20,000`). Render.
+Improve the plot. Label the colors as capturing or missing the population mean, show the axis in pounds, and add a title, axis and legend labels, a subtitle that states the main finding, and a caption. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -523,7 +523,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: sampling-variability-and-confidence-intervals-11
 #| echo: false
 learnr2::question(
-  "Polish the 25-sample confidence-interval plot for publication. Label the color groups \"Captures population mean\" (steel blue) and \"Misses population mean\" (firebrick), format the horizontal axis with a \" lbs\" suffix, use a minimal theme, and add a title, a subtitle stating that 24 of 25 intervals (96%) capture mu = 169.7 lbs, clear axis and legend labels, and a source caption citing the 2000 BRFSS cdc dataset (N = 20,000). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Label the colors as capturing or missing the population mean, show the axis in pounds, and add a title, axis and legend labels, a subtitle that states the main finding, and a caption. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -577,9 +577,34 @@ tibble(sample_id = 1:25) |>
 
 ###
 
-In real biomedical research we observe only one of these horizontal segments and never see the dashed vertical line at $\mu$, which is why reporting both the point estimate and its margin of error is essential.
+In a real study we see only one of these intervals, and never the dashed line at the population mean. That is why a report gives both the point estimate and its margin of error.
 
 ### Exercise 12
+
+Describe what this graphic shows.
+
+```{r}
+#| label: sampling-variability-and-confidence-intervals-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The plot shows 95% confidence intervals from 25 random samples of 60 adults. Of the 25, 24 capture the population mean weight of 169.7 pounds, and one misses it.
+
+###
+
+A 95% interval is the point estimate plus or minus 1.96 standard errors. The 1.96 marks off the middle 95% of a normal distribution.
+
+### Exercise 13
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -590,7 +615,7 @@ Analyze sampling variability and confidence intervals
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: sampling-variability-and-confidence-intervals-12
+#| label: sampling-variability-and-confidence-intervals-13
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Analyze sampling variability and confidence intervals In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -608,15 +633,15 @@ learnr2::question(
 
 ###
 
-Confidence intervals identify a plausible range of parameter values, whereas formal hypothesis testing evaluates whether an observed departure from a benchmark null value $\mu_0$ is too extreme to attribute to random sampling chance alone.
+A confidence interval gives a plausible range for a parameter. A hypothesis test asks whether a sample is too far from a benchmark value to blame on chance alone.
 
 ## Hypothesis Testing and Decision Errors
 
-A formal hypothesis test specifies $H_0: \mu = \mu_0$, an alternative $H_A$, and a significance threshold $\alpha$ in advance, standardizes the sample mean into $t = (\bar{x} - \mu_0) / (s / \sqrt{n})$, and compares the tail $p$-value to $\alpha$. This section tests weight preferences in `cdc.samp`, coastal tuna mercury benchmarks, adult sleep duration in `nhanes.samp.adult`, adolescent weights in `yrbss`, and Type I versus Type II error rates.
+A hypothesis test asks how surprising a sample would be if the null hypothesis were true. This section runs tests on weight, tuna mercury, and sleep data, and simulates Type I and Type II error rates.
 
 ### Exercise 1
 
-Start a new chunk in `analysis.qmd` that carries out Section 4.3.1's formal two-sided test of $H_0: \mu = 0$ versus $H_A: \mu \neq 0$ on `wt_diff = weight - wtdesire` in `cdc.samp`, computing `n`, `mean_diff`, `sd_diff`, `se_diff`, `t_stat`, the two-sided normal `p_value`, and the two-sided 95% confidence bounds (`lower_95` and `upper_95`). Render.
+Start a new chunk in `analysis.qmd` that tests, as in Section 4.3.1, whether the mean of `weight` minus `wtdesire` in `cdc.samp` is 0. Show the count, mean, standard deviation, standard error, test statistic, two-sided p-value, and 95% confidence interval. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -624,7 +649,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: hypothesis-testing-and-decision-errors-1
 #| echo: false
 learnr2::question(
-  "Start a new chunk in analysis.qmd that carries out Section 4.3.1's formal two-sided test of H0: mu = 0 versus HA: mu != 0 on wt_diff = weight - wtdesire in cdc.samp, computing n, mean_diff, sd_diff, se_diff, t_stat, the two-sided normal p_value, and the two-sided 95% confidence bounds (lower_95 and upper_95). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Start a new chunk in analysis.qmd that tests, as in Section 4.3.1, whether the mean of weight minus wtdesire in cdc.samp is 0. Show the count, mean, standard deviation, standard error, test statistic, two-sided p-value, and 95% confidence interval. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -651,11 +676,11 @@ as_tibble(cdc.samp) |>
 
 ###
 
-Respondents in `cdc.samp` weigh `18.2` lbs more than they desire on average (`sd = 33.5` lbs, `se = 4.32` lbs), placing $\bar{x}$ `4.22` standard errors above `0` ($p = 0.0000247 < 0.05$) with a 95% confidence interval of `(9.75, 26.7)` lbs that excludes `0`.
+On average, respondents weigh 18.2 pounds more than they want to, 4.22 standard errors above 0. The p-value is far below 0.05, so we reject the null hypothesis that the mean difference is 0.
 
 ### Exercise 2
 
-Compare the observed `weight - wtdesire` test by `gender` in `cdc.samp` alongside Exercise 4.6's hypothetical scenario where `n = 60` adults have a `7`-lb mean difference with the same standard deviation (`33.46` lbs). Replace the code in that chunk so that it binds those three rows (`"Observed: m"`, `"Observed: f"`, and `"Hypothetical (mean = 7)"`) and computes `se_diff`, `t_stat`, and the two-sided normal `p_value` for $H_0: \mu = 0$. Render.
+Replace the code in that chunk so that it runs the same test for each `gender`, and for Exercise 4.6's hypothetical sample of 60 adults with a mean difference of 7 pounds and the same standard deviation. Show the standard error, test statistic, and p-value for each. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -663,7 +688,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: hypothesis-testing-and-decision-errors-2
 #| echo: false
 learnr2::question(
-  "Compare the observed weight - wtdesire test by gender in cdc.samp alongside Exercise 4.6's hypothetical scenario where n = 60 adults have a 7-lb mean difference with the same standard deviation (33.46 lbs). Replace the code in that chunk so that it binds those three rows (\"Observed: m\", \"Observed: f\", and \"Hypothetical (mean = 7)\") and computes se_diff, t_stat, and the two-sided normal p_value for H0: mu = 0. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it runs the same test for each gender, and for Exercise 4.6's hypothetical sample of 60 adults with a mean difference of 7 pounds and the same standard deviation. Show the standard error, test statistic, and p-value for each. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -694,11 +719,11 @@ bind_rows(
 
 ###
 
-Both sampled men (`+9.52` lbs, $t = 3.18$, $p = 0.00146$) and sampled women (`+26.4` lbs, $t = 3.44$, $p = 0.000579$) wish to weigh significantly less, whereas a `7.0`-lb average gap with `sd = 33.5` lbs yields $t = 1.62$ and $p = 0.105 > 0.05$—plausible enough under random sampling that $H_0: \mu = 0$ would not be rejected.
+Men and women each differ clearly from 0. A mean of 7 pounds, with the same spread, gives a p-value of 0.105, too large to reject the null hypothesis at 0.05.
 
 ### Exercise 3
 
-Evaluate the New Jersey coastal bluefin tuna mercury study from Examples 4.7 and 4.9 against the `0.50` parts-per-million (ppm) advisory threshold ($H_0: \mu = 0.50$ versus $H_A: \mu \neq 0.50$). Replace the code in that chunk so that for `"Example 4.7 (n = 23)"` (`mean_ppm = 0.52`, `sd_ppm = 0.16`) and `"Example 4.9 (n = 21)"` (`mean_ppm = 0.53`, `sd_ppm = 0.16`) it computes `se_ppm`, `t_stat`, two-sided normal `p_two_sided`, 95% confidence bounds (`lower_95` and `upper_95`), and `contains_null`. Render.
+Examples 4.7 and 4.9 test whether mercury in New Jersey bluefin tuna averages the advisory level of 0.50 ppm. One sample has 23 fish with mean 0.52, the other 21 fish with mean 0.53, both with standard deviation 0.16. Replace the code in that chunk so that it calculates each test's statistic, two-sided p-value, and 95% interval, and whether the interval contains 0.50. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -706,7 +731,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: hypothesis-testing-and-decision-errors-3
 #| echo: false
 learnr2::question(
-  "Evaluate the New Jersey coastal bluefin tuna mercury study from Examples 4.7 and 4.9 against the 0.50 parts-per-million (ppm) advisory threshold (H0: mu = 0.50 versus HA: mu != 0.50). Replace the code in that chunk so that for \"Example 4.7 (n = 23)\" (mean_ppm = 0.52, sd_ppm = 0.16) and \"Example 4.9 (n = 21)\" (mean_ppm = 0.53, sd_ppm = 0.16) it computes se_ppm, t_stat, two-sided normal p_two_sided, 95% confidence bounds (lower_95 and upper_95), and contains_null. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Examples 4.7 and 4.9 test whether mercury in New Jersey bluefin tuna averages the advisory level of 0.50 ppm. One sample has 23 fish with mean 0.52, the other 21 fish with mean 0.53, both with standard deviation 0.16. Replace the code in that chunk so that it calculates each test's statistic, two-sided p-value, and 95% interval, and whether the interval contains 0.50. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -736,11 +761,11 @@ tibble(
 
 ###
 
-With $t = 0.599$ ($p = 0.549$) and a 95% confidence interval of `(0.455, 0.585)` ppm in Example 4.7—and `(0.462, 0.598)` ppm in Example 4.9—both intervals span safe values below `0.50` ppm and elevated values near `0.60` ppm, showing why failing to reject $H_0$ is not proof that $\mu = 0.50$ ppm.
+Example 4.7 gives a p-value of 0.549 and an interval of 0.455 to 0.585 ppm, which includes both safe and elevated levels. Failing to reject the null hypothesis is not proof that it is true.
 
 ### Exercise 4
 
-Test whether US adults sleep less than the National Sleep Foundation's `7`-hour minimum guideline using `SleepHrsNight` in `nhanes.samp.adult` (Examples 4.8 and 4.10 plus Exercise 4.7). Replace the code in that chunk so that for non-missing `SleepHrsNight` it computes `n`, `mean_sleep`, `sd_sleep`, `se_sleep`, `t_stat` against $\mu_0 = 7$, the lower-tail $p$-value for $H_A: \mu < 7$ (`p_less_than_7`), the upper-tail $p$-value for $H_A: \mu > 7$ (`p_greater_than_7`), and the one-sided upper 95% confidence bound `upper_95_bound`. Render.
+Examples 4.8 and 4.10 ask whether US adults sleep less than the recommended 7 hours. Replace the code in that chunk so that it tests `SleepHrsNight` in `nhanes.samp.adult` against 7, with a one-sided p-value for each direction and an upper 95% bound. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -748,7 +773,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: hypothesis-testing-and-decision-errors-4
 #| echo: false
 learnr2::question(
-  "Test whether US adults sleep less than the National Sleep Foundation's 7-hour minimum guideline using SleepHrsNight in nhanes.samp.adult (Examples 4.8 and 4.10 plus Exercise 4.7). Replace the code in that chunk so that for non-missing SleepHrsNight it computes n, mean_sleep, sd_sleep, se_sleep, t_stat against mu0 = 7, the lower-tail p-value for HA: mu < 7 (p_less_than_7), the upper-tail p-value for HA: mu > 7 (p_greater_than_7), and the one-sided upper 95% confidence bound upper_95_bound. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Examples 4.8 and 4.10 ask whether US adults sleep less than the recommended 7 hours. Replace the code in that chunk so that it tests SleepHrsNight in nhanes.samp.adult against 7, with a one-sided p-value for each direction and an upper 95% bound. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -775,11 +800,11 @@ as_tibble(nhanes.samp.adult) |>
 
 ###
 
-Across `135` adults, mean nightly sleep is `6.90` hours (`sd = 1.39`, $t = -0.864$), giving $p = 0.194 > 0.05$ for $H_A: \mu < 7$ and a matching upper 95% bound of `7.09` hours that contains `7`, whereas testing $H_A: \mu > 7$ places `0.806` in the upper tail because a one-sided $p$-value always follows the direction of $H_A$.
+Mean sleep is 6.90 hours, and the p-value for less than 7 is 0.194, too large to reject the null hypothesis. A one-sided p-value follows the direction of the alternative, so the other direction gives 0.806.
 
 ### Exercise 5
 
-Contrast statistical significance with clinical magnitude (Section 4.4) using `weight` (in kilograms) in the large Youth Risk Behavior Surveillance System dataset `yrbss`. Replace the code in that chunk so that for non-missing `weight` in `yrbss` it computes `n`, `mean_wt_kg`, `sd_wt_kg`, `se_wt_kg`, the two-sided test statistic `t_vs_67` and normal `p_vs_67` against $H_0: \mu = 67$ kg, and the 95% confidence bounds (`lower_95` and `upper_95`). Render.
+Section 4.4 separates statistical significance from practical importance. Replace the code in that chunk so that it tests whether the mean `weight` in `yrbss`, in kilograms, equals 67, showing the count, mean, standard deviation, standard error, test statistic, p-value, and 95% interval. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -787,7 +812,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: hypothesis-testing-and-decision-errors-5
 #| echo: false
 learnr2::question(
-  "Contrast statistical significance with clinical magnitude (Section 4.4) using weight (in kilograms) in the large Youth Risk Behavior Surveillance System dataset yrbss. Replace the code in that chunk so that for non-missing weight in yrbss it computes n, mean_wt_kg, sd_wt_kg, se_wt_kg, the two-sided test statistic t_vs_67 and normal p_vs_67 against H0: mu = 67 kg, and the 95% confidence bounds (lower_95 and upper_95). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Section 4.4 separates statistical significance from practical importance. Replace the code in that chunk so that it tests whether the mean weight in yrbss, in kilograms, equals 67, showing the count, mean, standard deviation, standard error, test statistic, p-value, and 95% interval. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -814,11 +839,11 @@ as_tibble(yrbss) |>
 
 ###
 
-Because `n = 12,579` high school students shrinks the standard error to `0.151` kg, a modest `0.91`-kg difference above `67` kg (`mean = 67.91` kg, 95% CI `67.6` to `68.2` kg) produces $t = 6.02$ and $p = 1.78 \times 10^{-9}$, illustrating why a tiny $p$-value measures sample precision against $H_0$ rather than clinical importance.
+With 12,579 students, the standard error is only 0.151 kg, so a difference of 0.91 kg gives a tiny p-value. A small p-value measures how precisely the sample rules out the null, not how much the difference matters.
 
 ### Exercise 6
 
-Examine why two-sided tests are more conservative than one-sided tests (Section 4.3.5 and Figure 4.15). Replace the code in that chunk so that across `t_stat` values `1.50`, `1.65`, `1.80`, `1.96`, `2.33`, and `2.58` it computes the upper-tail `p_one_sided`, `p_two_sided`, and logical indicators `reject_one_sided_05` and `reject_two_sided_05` for $\alpha = 0.05$. Render.
+Section 4.3.5 compares one-sided and two-sided tests. Replace the code in that chunk so that, for test statistics of 1.50, 1.65, 1.80, 1.96, 2.33, and 2.58, it calculates both p-values and whether each test rejects at 0.05. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -826,7 +851,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: hypothesis-testing-and-decision-errors-6
 #| echo: false
 learnr2::question(
-  "Examine why two-sided tests are more conservative than one-sided tests (Section 4.3.5 and Figure 4.15). Replace the code in that chunk so that across t_stat values 1.50, 1.65, 1.80, 1.96, 2.33, and 2.58 it computes the upper-tail p_one_sided, p_two_sided, and logical indicators reject_one_sided_05 and reject_two_sided_05 for alpha = 0.05. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Section 4.3.5 compares one-sided and two-sided tests. Replace the code in that chunk so that, for test statistics of 1.50, 1.65, 1.80, 1.96, 2.33, and 2.58, it calculates both p-values and whether each test rejects at 0.05. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -848,11 +873,11 @@ tibble(t_stat = c(1.50, 1.65, 1.80, 1.96, 2.33, 2.58)) |>
 
 ###
 
-Test statistics like `t = 1.65` and `t = 1.80` reject $H_0$ under a one-sided test ($p = 0.0495$ and `0.0359`) while failing to reject under a two-sided test ($p = 0.0989$ and `0.0719`), demonstrating why switching to a one-sided test after seeing data is invalid significance-chasing—and why clinical trials default to two-sided tests so unexpected patient harm in the opposite tail is never missed.
+Statistics of 1.65 and 1.80 reject the null in a one-sided test but not in a two-sided one. Choosing a one-sided test after seeing the data is invalid, and clinical trials use two-sided tests so that harm in the opposite direction is not missed.
 
 ### Exercise 7
 
-Verify by simulation that the significance level $\alpha$ controls the Type I error rate when $H_0$ is true (Section 4.3.4). Replace the code in that chunk so that, with random seed `1`, it draws `2,000` random samples of size `60` from `cdc` `weight`, conducts a two-sided normal test of the true null $H_0: \mu = 169.683$ lbs (the exact `cdc` mean) in each sample, and reports `false_positives` and `type_1_rate` at $\alpha = 0.01$, `0.05`, and `0.10`. Render.
+Section 4.3.4 says that the significance level controls the Type I error rate. Replace the code in that chunk so that, with seed 1, it draws 2,000 samples of 60 from `cdc` `weight`, tests the true null that the mean equals the `cdc` mean, and reports the false rejections at levels 0.01, 0.05, and 0.10. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -860,7 +885,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: hypothesis-testing-and-decision-errors-7
 #| echo: false
 learnr2::question(
-  "Verify by simulation that the significance level alpha controls the Type I error rate when H0 is true (Section 4.3.4). Replace the code in that chunk so that, with random seed 1, it draws 2,000 random samples of size 60 from cdc weight, conducts a two-sided normal test of the true null H0: mu = 169.683 lbs (the exact cdc mean) in each sample, and reports false_positives and type_1_rate at alpha = 0.01, 0.05, and 0.10. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Section 4.3.4 says that the significance level controls the Type I error rate. Replace the code in that chunk so that, with seed 1, it draws 2,000 samples of 60 from cdc weight, tests the true null that the mean equals the cdc mean, and reports the false rejections at levels 0.01, 0.05, and 0.10. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -889,11 +914,11 @@ tibble(alpha = c(0.01, 0.05, 0.10)) |>
 
 ###
 
-When $H_0$ is true, false rejections occur in `5.25%` (`105` of `2,000`) of samples at $\alpha = 0.05$ and `10.3%` (`206`) at $\alpha = 0.10$, closely matching each nominal threshold (with `1.9%` at $\alpha = 0.01$ reflecting finite-sample skewness and normal-tail approximation at `n = 60`).
+A *Type I error* rejects a true null hypothesis. At the 0.05 level, 5.25% of the samples did so, close to the nominal 5%.
 
 ### Exercise 8
 
-Demonstrate the inverse trade-off between Type I and Type II errors across $\alpha$ when $H_0$ is false (Section 4.3.4). Replace the code in that chunk so that, with random seed `1`, it draws `2,000` random samples of size `60` from `cdc` `weight` (true $\mu = 169.7$ lbs), tests the false null hypothesis $H_0: \mu = 155$ lbs with a two-sided normal test, and reports the rejection rate (`power_reject_rate`) and `type_2_rate` (failing to reject $H_0$) at $\alpha = 0.01$, `0.05`, and `0.10`. Render.
+Replace the code in that chunk so that, with seed 1, it draws 2,000 samples of 60 from `cdc` `weight` and tests the false null that the mean is 155 pounds. Report the rejection rate and the Type II error rate at levels 0.01, 0.05, and 0.10. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -901,7 +926,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: hypothesis-testing-and-decision-errors-8
 #| echo: false
 learnr2::question(
-  "Demonstrate the inverse trade-off between Type I and Type II errors across alpha when H0 is false (Section 4.3.4). Replace the code in that chunk so that, with random seed 1, it draws 2,000 random samples of size 60 from cdc weight (true mu = 169.7 lbs), tests the false null hypothesis H0: mu = 155 lbs with a two-sided normal test, and reports the rejection rate (power_reject_rate) and type_2_rate (failing to reject H0) at alpha = 0.01, 0.05, and 0.10. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that, with seed 1, it draws 2,000 samples of 60 from cdc weight and tests the false null that the mean is 155 pounds. Report the rejection rate and the Type II error rate at levels 0.01, 0.05, and 0.10. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -928,19 +953,44 @@ tibble(alpha = c(0.01, 0.05, 0.10)) |>
 
 ###
 
-Tightening $\alpha$ from `0.10` to `0.05` to `0.01` protects against false positives at the cost of inflating the Type II error rate from `8.8%` to `16.6%` to `38.8%`, which is why early-stage drug screening studies sometimes adopt $\alpha = 0.10$ to avoid abandoning promising therapies while regulatory agencies require stricter $\alpha$ thresholds before market approval.
+A *Type II error* fails to reject a false null hypothesis. Tightening the level from 0.10 to 0.01 raises the Type II error rate from 8.8% to 38.8%, so fewer false positives cost more missed effects.
 
 ### Exercise 9
 
-Show how increasing sample size `n` reduces Type II error without raising $\alpha$. Replace the code in that chunk so that, with random seed `1`, across sample sizes `n = 30`, `60`, and `120` (`2,000` simulated samples each from `cdc` `weight`), it tests the false null $H_0: \mu = 160$ lbs at $\alpha = 0.05$ and reports theoretical standard error `theo_se`, `power_at_05`, and `type_2_at_05`. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, what is the difference between a Type I error and a Type II error?
 
 ```{r}
 #| label: hypothesis-testing-and-decision-errors-9
 #| echo: false
 learnr2::question(
-  "Show how increasing sample size n reduces Type II error without raising alpha. Replace the code in that chunk so that, with random seed 1, across sample sizes n = 30, 60, and 120 (2,000 simulated samples each from cdc weight), it tests the false null H0: mu = 160 lbs at alpha = 0.05 and reports theoretical standard error theo_se, power_at_05, and type_2_at_05. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, what is the difference between a Type I error and a Type II error?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+A Type I error rejects a null hypothesis that is true, a false positive. A Type II error fails to reject a null hypothesis that is false, a missed effect. Lowering the significance level makes the first rarer and the second more common.
+
+###
+
+The *power* of a test is the probability that it rejects a false null hypothesis. It equals 1 minus the Type II error rate.
+
+### Exercise 10
+
+Replace the code in that chunk so that, with seed 1, it tests the false null that the mean `cdc` `weight` is 160 pounds at level 0.05, using 2,000 samples each of 30, 60, and 120. Report the theoretical standard error, the power, and the Type II error rate. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-testing-and-decision-errors-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that, with seed 1, it tests the false null that the mean cdc weight is 160 pounds at level 0.05, using 2,000 samples each of 30, 60, and 120. Report the theoretical standard error, the power, and the Type II error rate. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -949,7 +999,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: hypothesis-testing-and-decision-errors-9-answer
+#| label: hypothesis-testing-and-decision-errors-10-answer
 #| echo: true
 set.seed(1)
 
@@ -968,19 +1018,19 @@ tibble(n = c(30L, 60L, 120L)) |>
 
 ###
 
-Quadrupling sample size from `n = 30` to `n = 120` halves the standard error from `7.32` lbs to `3.66` lbs and slashes the Type II error rate for detecting a `9.7`-lb shift from `76.2%` to `22.3%` (`77.8%` power) while keeping $\alpha = 0.05$ fixed.
+Quadrupling the sample from 30 to 120 halves the standard error and cuts the Type II error rate from 76.2% to 22.3%. A larger sample lowers Type II error without raising the Type I error rate.
 
-### Exercise 10
+### Exercise 11
 
-Visualize the `cdc.samp` weight-preference data behind our formal hypothesis test in Exercise 1. Replace the code in that chunk so that it plots a 15-bin histogram of `wt_diff = weight - wtdesire` in `cdc.samp` with a dashed vertical line at the null value `0` lbs and a solid firebrick vertical line at the sample mean difference (`18.2` lbs). Render.
+Replace the code in that chunk with a 15-bin histogram of `weight` minus `wtdesire` in `cdc.samp`, with a dashed line at 0 and a solid line at the mean difference. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: hypothesis-testing-and-decision-errors-10
+#| label: hypothesis-testing-and-decision-errors-11
 #| echo: false
 learnr2::question(
-  "Visualize the cdc.samp weight-preference data behind our formal hypothesis test in Exercise 1. Replace the code in that chunk so that it plots a 15-bin histogram of wt_diff = weight - wtdesire in cdc.samp with a dashed vertical line at the null value 0 lbs and a solid firebrick vertical line at the sample mean difference (18.2 lbs). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a 15-bin histogram of weight minus wtdesire in cdc.samp, with a dashed line at 0 and a solid line at the mean difference. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -991,7 +1041,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: hypothesis-testing-and-decision-errors-10-answer
+#| label: hypothesis-testing-and-decision-errors-11-answer
 #| echo: true
 #| fig-alt: "Histogram of actual minus desired weight in pounds for 60 sampled US adults with a dashed vertical line at 0 pounds and a solid firebrick vertical line at 18.2 pounds. Most observations cluster between -10 and +50 pounds with a right tail extending past +150 pounds, pulling the sample mean well above zero."
 wt_df <- as_tibble(cdc.samp) |>
@@ -1005,19 +1055,19 @@ ggplot(wt_df, aes(x = wt_diff)) +
 
 ###
 
-Most respondents sit at or above `0` lbs (wanting to maintain or lose weight) with a right tail extending past `+150` lbs, though with `n = 60` observations the Central Limit Theorem still yields a well-behaved sampling distribution for $\bar{X}$.
+Most respondents are at or above 0, wanting to keep or lose weight, and a right tail stretches past 150 pounds. With 60 observations, the sample mean still has a nearly normal sampling distribution.
 
-### Exercise 11
+### Exercise 12
 
-Polish the `cdc.samp` weight-difference plot to display test-interval duality directly. Add a translucent firebrick shaded band spanning the two-sided 95% confidence interval (`9.75` to `26.7` lbs) behind the 15-bin histogram, keep the dashed line at $H_0: \mu = 0$ lbs and solid firebrick line at $\bar{x} = 18.2$ lbs, format the horizontal axis with a `" lbs"` suffix, use a minimal theme, and include a clear title, a subtitle reporting the mean difference (`+18.2` lbs), 95% CI, and test result ($t = 4.22$, $p < 0.001$), axis labels, and a source caption citing `openintro::cdc.samp` (`n = 60`). Render.
+Improve the plot by shading the 95% confidence interval behind the bars. Show the axis in pounds, and add a title, axis labels, a subtitle that states the main finding, and a caption. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: hypothesis-testing-and-decision-errors-11
+#| label: hypothesis-testing-and-decision-errors-12
 #| echo: false
 learnr2::question(
-  "Polish the cdc.samp weight-difference plot to display test-interval duality directly. Add a translucent firebrick shaded band spanning the two-sided 95% confidence interval (9.75 to 26.7 lbs) behind the 15-bin histogram, keep the dashed line at H0: mu = 0 lbs and solid firebrick line at xbar = 18.2 lbs, format the horizontal axis with a \" lbs\" suffix, use a minimal theme, and include a clear title, a subtitle reporting the mean difference (+18.2 lbs), 95% CI, and test result (t = 4.22, p < 0.001), axis labels, and a source caption citing openintro::cdc.samp (n = 60). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot by shading the 95% confidence interval behind the bars. Show the axis in pounds, and add a title, axis labels, a subtitle that states the main finding, and a caption. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1028,7 +1078,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: hypothesis-testing-and-decision-errors-11-answer
+#| label: hypothesis-testing-and-decision-errors-12-answer
 #| echo: true
 #| fig-alt: "Polished histogram of actual minus desired weight for 60 BRFSS adults showing a dashed null line at 0 lbs, a solid firebrick mean line at 18.2 lbs, and a shaded 95% confidence band from 9.7 to 26.7 lbs. Because the entire shaded 95% confidence band lies well to the right of the dashed 0-lb null line, the two-sided hypothesis test decisively rejects no systematic weight-change preference (t = 4.22, p < 0.001)."
 wt_df <- as_tibble(cdc.samp) |>
@@ -1063,13 +1113,38 @@ ggplot(wt_df, aes(x = wt_diff)) +
 
 ###
 
-Displaying the shaded 95% confidence interval (`9.7` to `26.7` lbs) alongside the dashed benchmark at `0` lbs unites both halves of Chapter 4: $H_0: \mu = 0$ is rejected at $\alpha = 0.05$ precisely because `0` falls outside the plausible `95%` range for $\mu$, while the interval itself quantifies the `10`-to-`27`-lb clinical size of that gap.
+The null value, 0, lies outside the shaded 95% interval, which is why the two-sided test rejects it at 0.05. The interval also gives the size of the gap, about 10 to 27 pounds.
+
+### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: hypothesis-testing-and-decision-errors-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The histogram shows how much more 60 sampled adults weigh than they want to. The mean gap is 18.2 pounds, and the shaded 95% interval, 9.7 to 26.7 pounds, lies well to the right of 0.
+
+###
+
+A two-sided test at the 0.05 level and a 95% confidence interval always agree. The test rejects exactly when the null value lies outside the interval.
 
 ## Summary
 
-This tutorial covered [Chapter 4: Foundations for Inference](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_inference_foundations_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You have learned how sampling distributions and the standard error $s / \sqrt{n}$ quantify sample-to-sample variability, how to construct and interpret two-sided and one-sided normal confidence intervals across confidence levels, how to carry out formal hypothesis tests and interpret $p$-values in context, and how significance level $\alpha$ and sample size $n$ govern Type I and Type II decision errors.
+This tutorial covered [Chapter 4: Foundations for Inference](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_inference_foundations_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You measured sampling variability, built and read confidence intervals, ran hypothesis tests, and simulated how the significance level and the sample size govern Type I and Type II errors.
 
-For deeper guidance on interpreting $p$-values without confusing statistical significance with clinical or practical importance, read Ronald L. Wasserstein and Nicole A. Lazar's [American Statistical Association Statement on Statistical Significance and *P*-Values](https://doi.org/10.1080/00031305.2016.1154108) in *The American Statistician*. To explore how national health surveillance surveys design probability samples of the US population, visit the [CDC Behavioral Risk Factor Surveillance System](https://www.cdc.gov/brfss/) documentation portal.
+For more on reading p-values, see Ronald L. Wasserstein and Nicole A. Lazar's [American Statistical Association Statement on Statistical Significance and *P*-Values](https://doi.org/10.1080/00031305.2016.1154108) in *The American Statistician*. The [CDC Behavioral Risk Factor Surveillance System](https://www.cdc.gov/brfss/) site describes the survey behind `cdc`.
 
 Many sentences in this tutorial come from the chapter, used under the book's [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
 
@@ -1095,7 +1170,7 @@ Your answer should look like `https://github.com/your-github-username/foundation
 
 ###
 
-Your completed report pairs repeated-sampling confidence-interval coverage on 20,000 BRFSS adults with formal hypothesis tests and Type I/Type II error simulations across clinical benchmarks.
+The standard error, the standard deviation divided by the square root of the sample size, links everything in this tutorial. Interval widths, test statistics, and power all depend on it.
 
 ### Exercise 2
 
@@ -1123,7 +1198,7 @@ Your answer should look like `https://your-github-username.github.io/foundations
 
 ###
 
-Every inferential method in the remainder of this course—from small-sample $t$-tests and linear regression to odds ratios in contingency tables—builds on the same partnership between confidence intervals for effect magnitude and hypothesis tests for evidence against $H_0$.
+Later methods, from small-sample t-tests to odds ratios, use the same pair of tools: a confidence interval for the size of an effect, and a test for the evidence against a null value.
 
 ## Your Answers
 

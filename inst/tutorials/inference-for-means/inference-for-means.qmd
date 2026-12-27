@@ -31,7 +31,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 5: Inference for Numerical Data](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_inference_for_means_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You will learn how to construct confidence intervals and hypothesis tests for single, paired, and independent means using the $t$-distribution, plan clinical trial sample sizes for a target statistical power, and compare means across multiple groups using analysis of variance and the Bonferroni correction.
+This tutorial covers [Chapter 5: Inference for Numerical Data](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_inference_for_means_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You will build intervals and tests for one mean, paired means, and two independent means with the t-distribution, plan a trial's sample size for a target power, and compare several means with analysis of variance. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -69,7 +69,7 @@ analysis_files
 
 ###
 
-When the unknown population standard deviation $\sigma$ is replaced by the sample standard deviation $s$ in small samples, extra sampling uncertainty enters the denominator of the $t$-statistic. The $t$-distribution accounts for that variability in $s$ by placing more probability in its left and right tails than the standard normal distribution.
+The *t-distribution* replaces the normal when the sample standard deviation stands in for the unknown population one. It has thicker tails, to allow for the extra uncertainty in that estimate.
 
 ### Exercise 2
 
@@ -99,15 +99,15 @@ library(scales)
 
 ###
 
-**openintro** ships the biomedical and public-health datasets analyzed throughout Chapter 5: `swim` for paired Olympic wetsuit trials, `stem_cell` for sheep cardiac recovery, `births` for maternal smoking and newborn weight, `dds.discr` for California developmental disability support, and `famuss` for genotype and muscle strength.
+**openintro** ships the Chapter 5 datasets: `swim` for paired wetsuit trials, `stem_cell` for sheep heart recovery, `births` for smoking and birth weight, `dds.discr` for California disability support, and `famuss` for genotype and strength. **broom** turns test results into tidy tables.
 
 ## Paired and independent means
 
-A single-sample $t$-statistic $t = (\bar{x} - \mu_0) / (s / \sqrt{n})$ follows a $t$-distribution with $n - 1$ degrees of freedom when independent observations come from an approximately symmetric distribution without prominent outliers. This section extends $t$-inference from single samples to paired measurements and two independent groups, ending with stratified $t$-tests that resolve confounding in `dds.discr`.
+A t-test for one mean uses the t-distribution with n - 1 degrees of freedom, when the observations are independent and roughly symmetric. This section extends it to paired measurements and to two independent groups, and ends with a case of confounding in `dds.discr`.
 
 ### Exercise 1
 
-Add a chunk to `analysis.qmd` that builds a five-row table for degrees of freedom `df` equal to `2`, `5`, `18`, `30`, and `500`, computing the two-tailed probability beyond `2` units from zero under the $t$-distribution (`prob_beyond_2`) and under the standard normal model (`norm_beyond_2`), alongside the two-sided 95% critical values `t_star_95` and `z_star_95`. Render.
+Add a chunk to `analysis.qmd` that compares the t-distribution with 2, 5, 18, 30, and 500 degrees of freedom against the standard normal: the probability of falling more than 2 from zero, and the 95% critical value. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -115,7 +115,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: paired-and-independent-means-1
 #| echo: false
 learnr2::question(
-  "Add a chunk to analysis.qmd that builds a five-row table for degrees of freedom df equal to 2, 5, 18, 30, and 500, computing the two-tailed probability beyond 2 units from zero under the t-distribution (prob_beyond_2) and under the standard normal model (norm_beyond_2), alongside the two-sided 95% critical values t_star_95 and z_star_95. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Add a chunk to analysis.qmd that compares the t-distribution with 2, 5, 18, 30, and 500 degrees of freedom against the standard normal: the probability of falling more than 2 from zero, and the 95% critical value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -137,11 +137,11 @@ tibble(df = c(2, 5, 18, 30, 500)) |>
 
 ###
 
-At `df = 2`, `18.4%` of a $t$-distribution falls beyond $\pm 2$ compared with `4.55%` under the standard normal, pushing the 95% critical value out to `4.30`. By `df = 18` (`t_star_95 = 2.10`) and `df = 30` (`t_star_95 = 2.04`), the $t$-distribution converges steadily toward the normal benchmark of `1.96`.
+With 2 degrees of freedom, 18.4% of the t-distribution lies beyond 2, against 4.55% for the normal. As the degrees of freedom grow, the 95% critical value falls toward the normal's 1.96.
 
 ### Exercise 2
 
-Evaluate the chapter's two seafood mercury studies: Risso's dolphins from Taiji, Japan (`n = 19`, mean `4.4`, SD `2.3` micrograms per wet gram, 95% confidence interval) and Pacific white croaker from the FDA survey (`n = 15`, mean `0.287`, SD `0.069` ppm, 90% confidence interval and two-sided test against the EPA action threshold $\mu_0 = 0.50$ ppm). Replace the code in that chunk to create a two-row summary computing `df`, standard error `se`, critical multiplier `t_star`, `ci_low`, `ci_high`, `t_stat`, and two-sided `p_value`. Render.
+The chapter studies mercury in 19 Risso's dolphins from Taiji, Japan, with mean 4.4 and SD 2.3 micrograms per wet gram, and in 15 Pacific white croaker, with mean 0.287 and SD 0.069 ppm. Replace the code in that chunk so that it gives a 95% interval for the dolphins, and a 90% interval and a test against 0.50 ppm for the croaker. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -149,7 +149,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: paired-and-independent-means-2
 #| echo: false
 learnr2::question(
-  "Evaluate the chapter's two seafood mercury studies: Risso's dolphins from Taiji, Japan (n = 19, mean 4.4, SD 2.3 micrograms per wet gram, 95% confidence interval) and Pacific white croaker from the FDA survey (n = 15, mean 0.287, SD 0.069 ppm, 90% confidence interval and two-sided test against the EPA action threshold mu_0 = 0.50 ppm). Replace the code in that chunk to create a two-row summary computing df, standard error se, critical multiplier t_star, ci_low, ci_high, t_stat, and two-sided p_value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "The chapter studies mercury in 19 Risso's dolphins from Taiji, Japan, with mean 4.4 and SD 2.3 micrograms per wet gram, and in 15 Pacific white croaker, with mean 0.287 and SD 0.069 ppm. Replace the code in that chunk so that it gives a 95% interval for the dolphins, and a 90% interval and a test against 0.50 ppm for the croaker. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -181,11 +181,11 @@ tibble(
 
 ###
 
-Taiji Risso's dolphins carry an average muscle mercury concentration of `4.4` micrograms per wet gram with a 95% confidence interval of `(3.29, 5.51)` on `df = 18`. Pacific white croaker has a 90% confidence interval of `(0.256, 0.318)` ppm and sits far below the `0.50` ppm EPA regulatory threshold (`t = -12.0` on `df = 14`, `p = 9.81e-9`).
+The dolphins' 95% interval runs from 3.29 to 5.51 micrograms per wet gram. The croaker sit far below the EPA action level of 0.50 ppm, with a t-statistic of -12.0.
 
 ### Exercise 3
 
-Examine paired measurements in `swim`, where 12 competitive swimmers each swam 1,500 meters at maximal speed once in a wetsuit (`wet.suit.velocity`) and once in a regular swimsuit (`swim.suit.velocity`), with within-swimmer difference `velocity.diff` in meters per second. Replace the code in that chunk to summarize `n`, `mean_wet`, `mean_swim`, `mean_diff`, `sd_diff`, `se_diff`, the paired $t$-statistic testing $H_0: \delta = 0$, the two-sided `p_value` on `n - 1` degrees of freedom, and the 95% confidence bounds `ci_low` and `ci_high`. Render.
+In `swim`, 12 swimmers each swam 1,500 meters once in a wetsuit and once in a regular swimsuit. Replace the code in that chunk so that it tests whether the mean of `velocity.diff` is 0, showing the means, the standard error, the t-statistic, the p-value, and a 95% interval. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -193,7 +193,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: paired-and-independent-means-3
 #| echo: false
 learnr2::question(
-  "Examine paired measurements in swim, where 12 competitive swimmers each swam 1,500 meters at maximal speed once in a wetsuit (wet.suit.velocity) and once in a regular swimsuit (swim.suit.velocity), with within-swimmer difference velocity.diff in meters per second. Replace the code in that chunk to summarize n, mean_wet, mean_swim, mean_diff, sd_diff, se_diff, the paired t-statistic testing H_0: delta = 0, the two-sided p_value on n - 1 degrees of freedom, and the 95% confidence bounds ci_low and ci_high. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In swim, 12 swimmers each swam 1,500 meters once in a wetsuit and once in a regular swimsuit. Replace the code in that chunk so that it tests whether the mean of velocity.diff is 0, showing the means, the standard error, the t-statistic, the p-value, and a 95% interval. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -221,11 +221,11 @@ swim |>
 
 ###
 
-Every single swimmer swam faster in the wetsuit: `mean_diff = 0.0775` m/s with `sd_diff = 0.0218` m/s and `se_diff = 0.00629` m/s yields `t = 12.3` on `df = 11` (`p = 8.89e-8`). We are 95% confident that wetsuits raise 1,500-meter swim velocity by `0.0637` to `0.0913` m/s—nearly 5 seconds per 100 meters.
+Every swimmer was faster in the wetsuit, by 0.0775 m/s on average. Data are *paired* when each observation in one set matches one in the other, and a paired test analyzes the differences.
 
 ### Exercise 4
 
-See what happens if an analyst overlooks pairing in `swim` and treats the 12 wetsuit velocities and 12 swimsuit velocities as two independent samples. Replace the code in that chunk to run both a paired two-sample $t$-test and an independent Welch two-sample $t$-test on `wet.suit.velocity` and `swim.suit.velocity`, combining the tidied outputs into a two-row table with `analysis`, `estimate`, standard error `se`, `statistic`, `parameter`, `p.value`, `conf.low`, and `conf.high`. Render.
+Replace the code in that chunk so that it runs two tests on the `swim` velocities, one that treats them as paired and one that treats the wetsuit and swimsuit velocities as independent samples, and shows both in one table. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -233,7 +233,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: paired-and-independent-means-4
 #| echo: false
 learnr2::question(
-  "See what happens if an analyst overlooks pairing in swim and treats the 12 wetsuit velocities and 12 swimsuit velocities as two independent samples. Replace the code in that chunk to run both a paired two-sample t-test and an independent Welch two-sample t-test on wet.suit.velocity and swim.suit.velocity, combining the tidied outputs into a two-row table with analysis, estimate, standard error se, statistic, parameter, p.value, conf.low, and conf.high. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it runs two tests on the swim velocities, one that treats them as paired and one that treats the wetsuit and swimsuit velocities as independent samples, and shows both in one table. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -261,11 +261,11 @@ bind_rows(
 
 ###
 
-Both tests share the identical numerator (`estimate = 0.0775` m/s), yet ignoring within-swimmer correlation inflates the standard error ninefold from `0.00629` to `0.0566` m/s. That baseline swimmer-to-swimmer noise drops `t` from `12.3` (`p = 8.89e-8`) to `1.37` (`p = 0.185`), completely masking a consistent physiological effect.
+Both tests estimate the same difference, but ignoring the pairing inflates the standard error ninefold, from 0.00629 to 0.0566 m/s. The p-value rises to 0.185, hiding a consistent effect.
 
 ### Exercise 5
 
-Turn to genuinely independent groups in `stem_cell`, where 18 sheep with induced heart attacks were randomized to embryonic stem cell transplants (`"esc"`, `n = 9`) or inert control (`"ctrl"`, `n = 9`) and measured on heart pumping capacity `before` and `after` treatment. Replace the code in that chunk to put `"esc"` first in `trmt`, define percent change `pchange = after - before`, and run a Welch two-sample $t$-test of `pchange` by `trmt` tidied into a summary row. Render.
+In `stem_cell`, 18 sheep with induced heart attacks were randomized to embryonic stem cells, `esc`, or a control, `ctrl`. Replace the code in that chunk so that it compares the change in heart pumping capacity, `after` minus `before`, between the groups with a two-sample t-test, `esc` first. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -273,7 +273,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: paired-and-independent-means-5
 #| echo: false
 learnr2::question(
-  "Turn to genuinely independent groups in stem_cell, where 18 sheep with induced heart attacks were randomized to embryonic stem cell transplants (\"esc\", n = 9) or inert control (\"ctrl\", n = 9) and measured on heart pumping capacity before and after treatment. Replace the code in that chunk to put \"esc\" first in trmt, define percent change pchange = after - before, and run a Welch two-sample t-test of pchange by trmt tidied into a summary row. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In stem_cell, 18 sheep with induced heart attacks were randomized to embryonic stem cells, esc, or a control, ctrl. Replace the code in that chunk so that it compares the change in heart pumping capacity, after minus before, between the groups with a two-sample t-test, esc first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -295,11 +295,11 @@ stem_cell |>
 
 ###
 
-Sheep receiving embryonic stem cells improved cardiac pumping capacity by `+3.50` percentage points on average whereas control sheep deteriorated by `-4.33` points, an estimated benefit of `7.83` points (`t = 4.01` on Welch `df = 12.2`, `p = 0.00168`, 95% confidence interval `3.58` to `12.1`). Because treatments were randomly assigned, this two-group test supports a causal treatment benefit.
+Stem cells gave an estimated benefit of 7.83 percentage points in pumping capacity, with a p-value of 0.00168. Because the treatment was randomly assigned, this supports a causal benefit.
 
 ### Exercise 6
 
-Compare the default Welch unequal-variance $t$-test against the equal-variance pooled $t$-test ($df = n_1 + n_2 - 2$) using North Carolina newborn birth weights (`weight`, in pounds) by maternal smoking status (`smoke`: `100` nonsmokers versus `50` smokers) in `births`. Replace the code in that chunk to tidy both two-sample $t$-tests into a two-row table showing `variance_model`, `estimate`, `statistic`, `parameter`, `p.value`, `conf.low`, and `conf.high`. Render.
+Replace the code in that chunk so that it compares newborn `weight` by the mother's `smoke` status in `births`, using both the default unequal-variance t-test and the pooled equal-variance test. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -307,7 +307,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: paired-and-independent-means-6
 #| echo: false
 learnr2::question(
-  "Compare the default Welch unequal-variance t-test against the equal-variance pooled t-test (df = n_1 + n_2 - 2) using North Carolina newborn birth weights (weight, in pounds) by maternal smoking status (smoke: 100 nonsmokers versus 50 smokers) in births. Replace the code in that chunk to tidy both two-sample t-tests into a two-row table showing variance_model, estimate, statistic, parameter, p.value, conf.low, and conf.high. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it compares newborn weight by the mother's smoke status in births, using both the default unequal-variance t-test and the pooled equal-variance test. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -329,11 +329,11 @@ bind_rows(
 
 ###
 
-Newborns of nonsmoking mothers weighed `7.18` lbs versus `6.78` lbs for smoking mothers (`estimate = 0.401` lbs), yielding `t = 1.50` on Welch `df = 89.3` (`p = 0.138`) or `t = 1.55` on pooled `df = 148` (`p = 0.123`). Neither test rejects $H_0$ at $\alpha = 0.05$, and unless biology or prior studies strongly justify equal population variances, the Welch test is the safer default.
+Babies of nonsmokers weighed 0.401 pounds more, but neither test rejects the null at 0.05. Unless there is good reason to assume equal variances, the unequal-variance Welch test is the safer default.
 
 ### Exercise 7
 
-Begin Section 5.3.4's observational case study in `dds.discr` comparing annual California developmental disability `expenditures` between `"Hispanic"` (`n = 376`) and `"White not Hispanic"` (`n = 401`) consumers. Because unadjusted expenditures are strongly right-skewed, replace the code in that chunk to filter `dds.discr` to those two ethnicities, take the natural logarithm `log_exp` of `expenditures`, and run a tidied Welch two-sample $t$-test of `log_exp` by `ethnicity`. Render.
+Section 5.3.4 compares annual `expenditures` in `dds.discr` for `Hispanic` and `White not Hispanic` consumers. Expenditures are strongly right skewed, so replace the code in that chunk with a t-test of their logarithm between those two groups. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -341,7 +341,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: paired-and-independent-means-7
 #| echo: false
 learnr2::question(
-  "Begin Section 5.3.4's observational case study in dds.discr comparing annual California developmental disability expenditures between \"Hispanic\" (n = 376) and \"White not Hispanic\" (n = 401) consumers. Because unadjusted expenditures are strongly right-skewed, replace the code in that chunk to filter dds.discr to those two ethnicities, take the natural logarithm log_exp of expenditures, and run a tidied Welch two-sample t-test of log_exp by ethnicity. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Section 5.3.4 compares annual expenditures in dds.discr for Hispanic and White not Hispanic consumers. Expenditures are strongly right skewed, so replace the code in that chunk with a t-test of their logarithm between those two groups. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -361,11 +361,11 @@ dds.discr |>
 
 ###
 
-Ignoring age, mean log-expenditures are `8.56` (`\$11,066` raw mean) for Hispanic consumers versus `9.47` (`\$24,698` raw mean) for White non-Hispanic consumers, giving `t = -10.1` on `df = 770` (`p = 1.23e-22`). Yet an extremely small observational $p$-value does not rule out confounding variables that differ systematically across groups.
+Mean log expenditures are 8.56 for Hispanic consumers and 9.47 for White non-Hispanic consumers, with a tiny p-value. In an observational study, even a tiny p-value cannot rule out a confounding variable.
 
 ### Exercise 8
 
-Check whether `age.cohort` confounds the unadjusted ethnicity comparison in `dds.discr`. Replace the code in that chunk to filter to `"Hispanic"` and `"White not Hispanic"` consumers, order `age.cohort` from `"0 - 5"` through `"51 +"`, count consumers per `ethnicity` and `age.cohort`, compute within-ethnicity proportions `prop`, and reshape `ethnicity` across columns. Render.
+Replace the code in that chunk so that, for the same two groups, it shows the count and proportion of each `ethnicity` in each `age.cohort`, from youngest to oldest, with one column per group. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -373,7 +373,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: paired-and-independent-means-8
 #| echo: false
 learnr2::question(
-  "Check whether age.cohort confounds the unadjusted ethnicity comparison in dds.discr. Replace the code in that chunk to filter to \"Hispanic\" and \"White not Hispanic\" consumers, order age.cohort from \"0 - 5\" through \"51 +\", count consumers per ethnicity and age.cohort, compute within-ethnicity proportions prop, and reshape ethnicity across columns. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that, for the same two groups, it shows the count and proportion of each ethnicity in each age.cohort, from youngest to oldest, with one column per group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -400,11 +400,11 @@ dds.discr |>
 
 ###
 
-Age distributions differ sharply: `63.3%` of Hispanic consumers are under age 18 (`11.7%` ages `0 - 5`, `24.2%` ages `6-12`, and `27.4%` ages `13-17`), whereas `49.6%` of White non-Hispanic consumers are 22 or older (`33.2%` ages `22-50` and `16.5%` ages `51 +`) when independent adult living support is far more costly.
+Of Hispanic consumers, 63.3% are under 18, while 49.6% of White non-Hispanic consumers are 22 or older. Support for adults living on their own costs far more.
 
 ### Exercise 9
 
-Stratify by `age.cohort` to compare like-aged consumers directly: replace the code in that chunk to run a separate Welch two-sample $t$-test of raw `expenditures` by `ethnicity` inside each of the six ordered `age.cohort` strata in `dds.discr` (`"Hispanic"` versus `"White not Hispanic"`), displaying `age.cohort`, Hispanic mean `estimate1`, White non-Hispanic mean `estimate2`, difference `estimate`, `statistic`, `parameter`, and `p.value`. Render.
+Replace the code in that chunk so that it runs a separate t-test of `expenditures` by `ethnicity` within each `age.cohort`, from youngest to oldest. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -412,7 +412,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: paired-and-independent-means-9
 #| echo: false
 learnr2::question(
-  "Stratify by age.cohort to compare like-aged consumers directly: replace the code in that chunk to run a separate Welch two-sample t-test of raw expenditures by ethnicity inside each of the six ordered age.cohort strata in dds.discr (\"Hispanic\" versus \"White not Hispanic\"), displaying age.cohort, Hispanic mean estimate1, White non-Hispanic mean estimate2, difference estimate, statistic, parameter, and p.value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it runs a separate t-test of expenditures by ethnicity within each age.cohort, from youngest to oldest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -440,11 +440,11 @@ dds.discr |>
 
 ###
 
-Once consumers of similar ages are compared, every single age cohort has `p > 0.06`—including `t = 0.318` (`p = 0.751`) in ages `13-17` (`\$3,955` versus `\$3,904`) and `t = 0.659` (`p = 0.512`) in ages `22-50` (`\$40,924` versus `\$40,188`). Hispanic consumers actually average slightly higher expenditures in five of the six cohorts, confirming that age confounding produced the unadjusted disparity.
+Within every age cohort the p-value is above 0.06, and Hispanic consumers average slightly more in five of the six. Age is a *confounding variable*: it is tied to both ethnicity and expenditures, and it produced the overall gap.
 
 ### Exercise 10
 
-Replace the code in that chunk to plot faceted side-by-side boxplots of `expenditures` by `ethnicity` for `"Hispanic"` and `"White not Hispanic"` consumers across the six ordered `age.cohort` panels in `dds.discr`, using free y-axis scales across facets so pediatric and adult expenditure ranges are both visible. Render.
+Replace the code in that chunk with side-by-side boxplots of `expenditures` by `ethnicity`, one panel per `age.cohort`, with a y-axis free to differ across panels. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -452,7 +452,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: paired-and-independent-means-10
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk to plot faceted side-by-side boxplots of expenditures by ethnicity for \"Hispanic\" and \"White not Hispanic\" consumers across the six ordered age.cohort panels in dds.discr, using free y-axis scales across facets so pediatric and adult expenditure ranges are both visible. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with side-by-side boxplots of expenditures by ethnicity, one panel per age.cohort, with a y-axis free to differ across panels. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -481,11 +481,11 @@ dds.discr |>
 
 ###
 
-Within every age panel the distributions are symmetric and nearly indistinguishable across ethnicities, rising from roughly `\$1,400` in `0 - 5` to over `\$52,000` in `51 +`. Pooling those cohorts together created strong right-skew and a spurious ethnic gap solely because the White non-Hispanic sample is much older.
+Within each panel the two groups look much alike, and spending rises from about \$1,400 for ages 0 to 5 to over \$52,000 for ages 51 and up. Pooling the ages hides this, because the White non-Hispanic group is much older.
 
 ### Exercise 11
 
-Polish the `dds.discr` age-stratified boxplot for publication. Relabel the six facet panels `"Ages 0-5"` through `"Ages 51+"`, format the y-axis as US dollars, apply distinct accessible fill colors while hiding the redundant fill legend, use a minimal theme, and add a clear title, a subtitle stating that every within-cohort Welch $t$-test has `p > 0.06`, and a source caption naming the California Department of Developmental Services dataset (`n = 777`). Render.
+Improve the plot. Give the panels readable age labels, show the y-axis in dollars, use accessible colors, and drop the redundant legend. Add a title, axis labels, a subtitle that states the main finding, and a caption. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -493,7 +493,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: paired-and-independent-means-11
 #| echo: false
 learnr2::question(
-  "Polish the dds.discr age-stratified boxplot for publication. Relabel the six facet panels \"Ages 0-5\" through \"Ages 51+\", format the y-axis as US dollars, apply distinct accessible fill colors while hiding the redundant fill legend, use a minimal theme, and add a clear title, a subtitle stating that every within-cohort Welch t-test has p > 0.06, and a source caption naming the California Department of Developmental Services dataset (n = 777). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Give the panels readable age labels, show the y-axis in dollars, use accessible colors, and drop the redundant legend. Add a title, axis labels, a subtitle that states the main finding, and a caption. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -534,23 +534,48 @@ dds.discr |>
 
 ###
 
-Stratification turns Simpson's paradox into transparent visual evidence: age drives support expenditures over a forty-fold range, while ethnicity shows no statistically significant disparity inside any age group.
+This is Simpson's paradox: a gap that appears in the pooled data vanishes within every age group. Age drives spending over a forty-fold range.
 
 ### Exercise 12
 
-Commit `analysis.qmd` with a clear message such as:
-
-```default
-Complete paired and independent t-inference analyses
-```
-
-Push to GitHub. In the bash Terminal, run `git log --oneline -3`. CP/CR.
+Describe what this graphic shows.
 
 ```{r}
 #| label: paired-and-independent-means-12
 #| echo: false
 learnr2::question(
-  "Commit analysis.qmd with a clear message such as: Complete paired and independent t-inference analyses Push to GitHub. In the bash Terminal, run git log --oneline -3. CP/CR.",
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The plot shows annual support spending for Hispanic and White non-Hispanic consumers in six age groups. Within each age group the two look much alike, while spending rises steeply with age.
+
+###
+
+Comparing within groups that share a confounder's value is called *stratification*. It is the simplest way to adjust for a confounder.
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Complete paired and independent t-inference analyses
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: paired-and-independent-means-13
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Complete paired and independent t-inference analyses In the bash Terminal, run git log --oneline -3. CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -566,15 +591,15 @@ c4a91e2 Complete paired and independent t-inference analyses
 
 ###
 
-Saving clean checkpoints after each analytical unit makes your reproducible biomedical report easy to audit and extend.
+A randomized experiment, like the stem cell study, balances confounders on average. An observational study, like `dds.discr`, needs adjustment instead.
 
 ## Power, sample size, and analysis of variance
 
-Before collecting clinical trial data, investigators choose sample sizes so the test has high *power* ($1 - \beta$, typically 80% or 90%) to detect a clinically meaningful effect $\Delta$ without exposing excess participants to experimental risk. When a study compares means across $k \ge 3$ groups, *analysis of variance* (ANOVA) tests $H_0: \mu_1 = \mu_2 = \cdots = \mu_k$ in a single $F$-test before Bonferroni-adjusted pairwise $t$-tests pinpoint specific group differences.
+Before a trial, investigators choose a sample size that gives high *power*, the chance of detecting a meaningful effect. When a study compares three or more means, *analysis of variance* (ANOVA) tests them all at once.
 
 ### Exercise 1
 
-Start a new chunk in `analysis.qmd` for Section 5.4's blood-pressure clinical trial, where systolic blood pressure has standard deviation $\sigma = 12$ mmHg in each arm, the minimum clinically important effect is $\Delta = -3$ mmHg, and two-sided $\alpha = 0.05$. For per-group sample sizes `n_per_group` of `50`, `100`, `251`, and `500`, compute the two-sample standard error `se`, lower normal rejection cutoff `reject_cutoff`, alternative-distribution Z-score `z_alt`, normal-approximation `normal_power`, and exact two-sample $t$-test power `exact_t_power`. Render.
+Section 5.4 plans a blood pressure trial with a standard deviation of 12 mm Hg in each arm, a meaningful effect of 3 mm Hg, and a two-sided level of 0.05. Start a new chunk in `analysis.qmd` that calculates the power for 50, 100, 251, and 500 patients per group, both from the normal approximation and exactly. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -582,7 +607,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: power-sample-size-and-analysis-of-variance-1
 #| echo: false
 learnr2::question(
-  "Start a new chunk in analysis.qmd for Section 5.4's blood-pressure clinical trial, where systolic blood pressure has standard deviation sigma = 12 mmHg in each arm, the minimum clinically important effect is Delta = -3 mmHg, and two-sided alpha = 0.05. For per-group sample sizes n_per_group of 50, 100, 251, and 500, compute the two-sample standard error se, lower normal rejection cutoff reject_cutoff, alternative-distribution Z-score z_alt, normal-approximation normal_power, and exact two-sample t-test power exact_t_power. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Section 5.4 plans a blood pressure trial with a standard deviation of 12 mm Hg in each arm, a meaningful effect of 3 mm Hg, and a two-sided level of 0.05. Start a new chunk in analysis.qmd that calculates the power for 50, 100, 251, and 500 patients per group, both from the normal approximation and exactly. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -608,11 +633,11 @@ tibble(n_per_group = c(50, 100, 251, 500)) |>
 
 ###
 
-Enrolling `100` patients per group (`se = 1.70` mmHg, cutoff `-3.33` mmHg) yields only `42.0%` exact power—less than a coin flip of detecting a real `3` mmHg blood-pressure reduction—whereas `500` per group overshoots to `97.7%` power and exposes twice as many patients as the `251`-per-group (`80%` power) design.
+With 100 patients per group, power is only 42.0%, worse than a coin flip. With 251 per group it reaches 80%, while 500 per group would expose twice as many patients as that design.
 
 ### Exercise 2
 
-Solve directly for required per-group sample size across all four combinations of `target_power` (`0.80` and `0.90`) and two-sided significance level `alpha` (`0.05` and `0.01`) when $\Delta = 3$ mmHg and $\sigma = 12$ mmHg. Replace the code in that chunk to compute `z_alpha`, `z_beta`, the required standard-error separation `se_multiple = z_alpha + z_beta`, the rounded-up normal formula sample size `n_formula`, and the rounded-up exact $t$-test sample size `n_exact_t`. Render.
+Replace the code in that chunk so that it calculates the sample size per group needed for power of 0.80 or 0.90, at levels of 0.05 or 0.01, with the same effect and standard deviation, from both the normal formula and the exact t-test. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -620,7 +645,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: power-sample-size-and-analysis-of-variance-2
 #| echo: false
 learnr2::question(
-  "Solve directly for required per-group sample size across all four combinations of target_power (0.80 and 0.90) and two-sided significance level alpha (0.05 and 0.01) when Delta = 3 mmHg and sigma = 12 mmHg. Replace the code in that chunk to compute z_alpha, z_beta, the required standard-error separation se_multiple = z_alpha + z_beta, the rounded-up normal formula sample size n_formula, and the rounded-up exact t-test sample size n_exact_t. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it calculates the sample size per group needed for power of 0.80 or 0.90, at levels of 0.05 or 0.01, with the same effect and standard deviation, from both the normal formula and the exact t-test. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -647,11 +672,11 @@ expand_grid(target_power = c(0.80, 0.90), alpha = c(0.05, 0.01)) |>
 
 ###
 
-At `80%` power and $\alpha = 0.05$, the null and alternative centers must sit `2.80` standard errors apart, requiring `252` patients per arm under the unrounded normal formula (`251` when rounding `1.96 + 0.84` by hand) and `253` under the exact $t$-distribution. Tightening $\alpha$ to `0.01` at `90%` power widens the separation to `3.86` standard errors and boosts enrollment to `478` patients per arm.
+For 80% power at 0.05, the null and alternative must sit 2.80 standard errors apart, which takes 253 patients per arm by the exact t-test. Raising power to 90% at a level of 0.01 takes 478 per arm.
 
 ### Exercise 3
 
-Explore how sensitive trial enrollment is to the target effect size $\Delta$ (`1.5`, `3.0`, and `6.0` mmHg) and within-group standard deviation $\sigma$ (`10`, `12`, and `15` mmHg) at 80% power and two-sided $\alpha = 0.05$. Replace the code in that chunk to create the nine-row scenario grid and compute rounded-up per-group sample size `n_per_group` using Section 5.4.4's normal formula alongside `total_patients = 2 * n_per_group`. Render.
+Replace the code in that chunk so that it calculates the patients needed per group and in total for 80% power at 0.05, for every combination of an effect of 1.5, 3.0, or 6.0 mm Hg and a standard deviation of 10, 12, or 15. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -659,7 +684,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: power-sample-size-and-analysis-of-variance-3
 #| echo: false
 learnr2::question(
-  "Explore how sensitive trial enrollment is to the target effect size Delta (1.5, 3.0, and 6.0 mmHg) and within-group standard deviation sigma (10, 12, and 15 mmHg) at 80% power and two-sided alpha = 0.05. Replace the code in that chunk to create the nine-row scenario grid and compute rounded-up per-group sample size n_per_group using Section 5.4.4's normal formula alongside total_patients = 2 * n_per_group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it calculates the patients needed per group and in total for 80% power at 0.05, for every combination of an effect of 1.5, 3.0, or 6.0 mm Hg and a standard deviation of 10, 12, or 15. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -679,11 +704,11 @@ expand_grid(delta = c(1.5, 3.0, 6.0), sigma = c(10, 12, 15)) |>
 
 ###
 
-Because sample size scales with $\sigma^2 / \Delta^2$, halving the minimum clinically important difference from `3.0` to `1.5` mmHg at $\sigma = 12$ quadruples trial size from `504` total patients (`252` per arm) to `2,010` (`1,005` per arm), whereas doubling $\Delta$ to `6.0` mmHg cuts enrollment to `126` total (`63` per arm).
+Sample size grows with the variance and shrinks with the square of the effect. Halving the effect from 3.0 to 1.5 mm Hg quadruples the trial, from 504 to 2,010 patients.
 
 ### Exercise 4
 
-See why comparing $k \ge 3$ group means with separate unadjusted $\alpha = 0.05$ $t$-tests inflates the Type I error rate. Replace the code in that chunk to build a table for `k` equal to `2`, `3`, `5`, `8`, and `10` groups showing the number of pairwise comparisons $K = k(k - 1) / 2$ (`num_pairs`), the probability $1 - (1 - 0.05)^K$ of at least one false positive across $K$ independent tests (`false_pos_prob`), and the Bonferroni per-comparison significance threshold `alpha_star = 0.05 / num_pairs`. Render.
+Replace the code in that chunk so that, for 2, 3, 5, 8, and 10 groups, it shows the number of pairwise comparisons, the chance of at least one false positive when each is tested at 0.05, and the Bonferroni level for each comparison. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -691,7 +716,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: power-sample-size-and-analysis-of-variance-4
 #| echo: false
 learnr2::question(
-  "See why comparing k >= 3 group means with separate unadjusted alpha = 0.05 t-tests inflates the Type I error rate. Replace the code in that chunk to build a table for k equal to 2, 3, 5, 8, and 10 groups showing the number of pairwise comparisons K = k * (k - 1) / 2 (num_pairs), the probability 1 - (1 - 0.05)^K of at least one false positive across K independent tests (false_pos_prob), and the Bonferroni per-comparison significance threshold alpha_star = 0.05 / num_pairs. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that, for 2, 3, 5, 8, and 10 groups, it shows the number of pairwise comparisons, the chance of at least one false positive when each is tested at 0.05, and the Bonferroni level for each comparison. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -712,19 +737,44 @@ tibble(k = c(2, 3, 5, 8, 10)) |>
 
 ###
 
-Even with `k = 3` groups (`3` pairwise comparisons), unadjusted testing nearly triples the false-positive risk from `5%` to `14.3%`, and by `k = 10` groups (`45` pairs) a false positive occurs `90.1%` of the time unless each comparison is held to a stricter threshold such as $\alpha^\star = 0.00111$.
+With 10 groups there are 45 pairwise comparisons, and testing each at 0.05 gives a 90.1% chance of at least one false positive. The *Bonferroni correction* holds each comparison to 0.05 divided by the number of comparisons.
 
 ### Exercise 5
 
-Introduce the Functional SNPs Associated with Muscle Size and Strength cohort in `famuss`, testing whether percent change in non-dominant arm strength (`ndrm.ch`) after resistance training differs across the three `ACTN3` genotypes (`actn3.r577x`: `"CC"`, `"CT"`, and `"TT"`). Replace the code in that chunk to drop incomplete rows with any missing values in `famuss` and summarize each genotype's `n`, `mean_ch`, `sd_ch`, and `iqr_ch`, ordered by `actn3.r577x`, to check ANOVA's constant-variance condition and reproduce Figure 5.12. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, what does the Bonferroni correction do?
 
 ```{r}
 #| label: power-sample-size-and-analysis-of-variance-5
 #| echo: false
 learnr2::question(
-  "Introduce the Functional SNPs Associated with Muscle Size and Strength cohort in famuss, testing whether percent change in non-dominant arm strength (ndrm.ch) after resistance training differs across the three ACTN3 genotypes (actn3.r577x: \"CC\", \"CT\", and \"TT\"). Replace the code in that chunk to drop incomplete rows with any missing values in famuss and summarize each genotype's n, mean_ch, sd_ch, and iqr_ch, ordered by actn3.r577x, to check ANOVA's constant-variance condition and reproduce Figure 5.12. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, what does the Bonferroni correction do?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+Testing many pairs of groups, each at 0.05, makes at least one false positive likely. The Bonferroni correction divides 0.05 by the number of comparisons and holds each test to that stricter level.
+
+###
+
+ANOVA avoids the problem at the first step, testing whether all the group means are equal in a single F-test. Pairwise tests come only after that test rejects.
+
+### Exercise 6
+
+`famuss` records the percent change in non-dominant arm strength, `ndrm.ch`, after resistance training. Replace the code in that chunk so that, for complete rows only, it shows the count, mean, standard deviation, and IQR of `ndrm.ch` for each `actn3.r577x` genotype. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: power-sample-size-and-analysis-of-variance-6
+#| echo: false
+learnr2::question(
+  "famuss records the percent change in non-dominant arm strength, ndrm.ch, after resistance training. Replace the code in that chunk so that, for complete rows only, it shows the count, mean, standard deviation, and IQR of ndrm.ch for each actn3.r577x genotype. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -733,7 +783,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: power-sample-size-and-analysis-of-variance-5-answer
+#| label: power-sample-size-and-analysis-of-variance-6-answer
 #| echo: true
 famuss |>
   drop_na() |>
@@ -749,19 +799,19 @@ famuss |>
 
 ###
 
-Across the `595` complete participants, sample mean strength gain rises from `48.89%` in `CC` (`n = 173`, `sd = 29.96%`) to `53.25%` in `CT` (`n = 261`, `sd = 33.23%`) and `58.08%` in `TT` (`n = 161`, `sd = 35.69%`). Group standard deviations differ by a factor of only `1.19`, satisfying ANOVA's nearly-equal-variance condition alongside large group sample sizes.
+Mean strength gain rises from 48.89% for `CC` to 58.08% for `TT`, across 595 participants. The standard deviations are close, which meets ANOVA's condition of nearly equal variances.
 
-### Exercise 6
+### Exercise 7
 
-Compute the one-way ANOVA $F$-test for `famuss` from first principles as in Example 5.14. Replace the code in that chunk to drop incomplete rows in `famuss`, calculate total sample size `n_total`, `df_g = k - 1`, `df_e = n_total - k`, between-group sum of squares `ssg` and mean square `msg`, within-group sum of squared errors `sse` and mean square `mse`, the ratio `f_stat = msg / mse`, and the upper-tail $F$-distribution `p_value`. Render.
+Replace the code in that chunk so that it computes the one-way ANOVA F-test by hand, as in Example 5.14: the degrees of freedom, the sums of squares and mean squares between and within groups, the F-statistic, and its p-value. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: power-sample-size-and-analysis-of-variance-6
+#| label: power-sample-size-and-analysis-of-variance-7
 #| echo: false
 learnr2::question(
-  "Compute the one-way ANOVA F-test for famuss from first principles as in Example 5.14. Replace the code in that chunk to drop incomplete rows in famuss, calculate total sample size n_total, df_g = k - 1, df_e = n_total - k, between-group sum of squares ssg and mean square msg, within-group sum of squared errors sse and mean square mse, the ratio f_stat = msg / mse, and the upper-tail F-distribution p_value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it computes the one-way ANOVA F-test by hand, as in Example 5.14: the degrees of freedom, the sums of squares and mean squares between and within groups, the F-statistic, and its p-value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -770,7 +820,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: power-sample-size-and-analysis-of-variance-6-answer
+#| label: power-sample-size-and-analysis-of-variance-7-answer
 #| echo: true
 famuss_complete <- famuss |>
   drop_na()
@@ -793,19 +843,19 @@ famuss_complete |>
 
 ###
 
-Between-group variability (`msg = 3,522` on `df_g = 2`) is more than three times larger than pooled within-group variability (`mse = 1,090` on `df_e = 592`), producing `F = 3.231` and `p = 0.0402 < 0.05`. We reject $H_0: \mu_{\text{CC}} = \mu_{\text{CT}} = \mu_{\text{TT}}$ and conclude that mean strength gain varies across `ACTN3` genotypes.
+The variability between groups is more than three times the variability within them, giving an F of 3.231 and a p-value of 0.0402. We reject the null hypothesis that all three genotypes have the same mean gain.
 
-### Exercise 7
+### Exercise 8
 
-Verify your hand-built ANOVA decomposition with R's built-in analysis of variance model on `famuss` (`ndrm.ch` by `actn3.r577x`), tidying the table to reproduce Figure 5.15 and adding `s_pooled` equal to the square root of the residual mean square. Render.
+Replace the code in that chunk so that it fits the same ANOVA with a built-in function and shows it as a tidy table, adding the pooled standard deviation. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: power-sample-size-and-analysis-of-variance-7
+#| label: power-sample-size-and-analysis-of-variance-8
 #| echo: false
 learnr2::question(
-  "Verify your hand-built ANOVA decomposition with R's built-in analysis of variance model on famuss (ndrm.ch by actn3.r577x), tidying the table to reproduce Figure 5.15 and adding s_pooled equal to the square root of the residual mean square. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it fits the same ANOVA with a built-in function and shows it as a tidy table, adding the pooled standard deviation. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -814,7 +864,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: power-sample-size-and-analysis-of-variance-7-answer
+#| label: power-sample-size-and-analysis-of-variance-8-answer
 #| echo: true
 famuss |>
   drop_na() |>
@@ -825,19 +875,19 @@ famuss |>
 
 ###
 
-Software reproduces the exact ANOVA table (`df = 2` and `592`, `sumsq = 7,043` and `645,293`, `meansq = 3,522` and `1,090`, `statistic = 3.231`, `p.value = 0.0402`) and gives the pooled standard deviation `s_pooled = 33.02%` used in post-hoc pairwise comparisons.
+The software table matches the hand calculation exactly. Its pooled standard deviation, 33.02%, is what pairwise comparisons between genotypes use.
 
-### Exercise 8
+### Exercise 9
 
-Follow up the significant `famuss` $F$-test by computing all three pairwise pooled-SD $t$-tests (`CC` versus `CT`, `CC` versus `TT`, and `CT` versus `TT`) from the group summaries, $s_{\text{pooled}} = \sqrt{MSE}$, and `df_e = 592` as in Example 5.16. Replace the code in that chunk to display `group1`, `group2`, mean difference `diff`, pooled standard error `se_pool`, `t_stat`, unadjusted `p_unadj`, Bonferroni-adjusted `p_bonf`, and whether `p_unadj < 0.05 / 3` (`sig_bonf`). Render.
+Replace the code in that chunk so that it calculates, as in Example 5.16, the three pairwise t-tests between genotypes using the pooled standard deviation, with unadjusted and Bonferroni-adjusted p-values. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: power-sample-size-and-analysis-of-variance-8
+#| label: power-sample-size-and-analysis-of-variance-9
 #| echo: false
 learnr2::question(
-  "Follow up the significant famuss F-test by computing all three pairwise pooled-SD t-tests (CC versus CT, CC versus TT, and CT versus TT) from the group summaries, s_pooled = sqrt of MSE, and df_e = 592 as in Example 5.16. Replace the code in that chunk to display group1, group2, mean difference diff, pooled standard error se_pool, t_stat, unadjusted p_unadj, Bonferroni-adjusted p_bonf, and whether p_unadj < 0.05 / 3 (sig_bonf). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it calculates, as in Example 5.16, the three pairwise t-tests between genotypes using the pooled standard deviation, with unadjusted and Bonferroni-adjusted p-values. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -846,7 +896,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: power-sample-size-and-analysis-of-variance-8-answer
+#| label: power-sample-size-and-analysis-of-variance-9-answer
 #| echo: true
 famuss_complete <- famuss |>
   drop_na()
@@ -875,19 +925,19 @@ tibble(
 
 ###
 
-Only the homozygote comparison `CC` versus `TT` (`diff = -9.19` percentage points, `t = -2.54`, `p_unadj = 0.0114 < 0.0167`, `p_bonf = 0.0341 < 0.05`) survives the Bonferroni correction. Heterozygotes (`CT`) sit midway between the two homozygote groups and cannot be statistically distinguished from either `CC` (`p_bonf = 0.537`) or `TT` (`p_bonf = 0.436`).
+Only `CC` against `TT` survives the Bonferroni correction, with an adjusted p-value of 0.0341. The heterozygotes, `CT`, sit between the two and cannot be told apart from either.
 
-### Exercise 9
+### Exercise 10
 
-Confirm those post-hoc results with R's pairwise $t$-test routine on complete `famuss` observations, combining unadjusted and Bonferroni-adjusted $p$-values into a three-row comparison table (`group1`, `group2`, `p_unadjusted`, `p_bonferroni`) reproducing Figures 5.16 and 5.17. Render.
+Replace the code in that chunk so that it checks those results with a built-in pairwise t-test function, showing the unadjusted and Bonferroni p-values side by side. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: power-sample-size-and-analysis-of-variance-9
+#| label: power-sample-size-and-analysis-of-variance-10
 #| echo: false
 learnr2::question(
-  "Confirm those post-hoc results with R's pairwise t-test routine on complete famuss observations, combining unadjusted and Bonferroni-adjusted p-values into a three-row comparison table (group1, group2, p_unadjusted, p_bonferroni) reproducing Figures 5.16 and 5.17. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it checks those results with a built-in pairwise t-test function, showing the unadjusted and Bonferroni p-values side by side. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -896,7 +946,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: power-sample-size-and-analysis-of-variance-9-answer
+#| label: power-sample-size-and-analysis-of-variance-10-answer
 #| echo: true
 famuss_complete <- famuss |>
   drop_na()
@@ -912,45 +962,11 @@ bind_rows(
 
 ###
 
-Software multiplies each unadjusted $p$-value by $K = 3$ (capped at `1.0`), letting you compare `p_bonferroni` directly against $\alpha = 0.05$ (`0.034` for `TT` versus `CC`, `0.537` for `CT` versus `CC`, and `0.436` for `TT` versus `CT`) instead of recomputing $\alpha^\star$ by hand.
-
-### Exercise 10
-
-Replace the code in that chunk to plot side-by-side boxplots of non-dominant arm strength percent change (`ndrm.ch`) across the three `actn3.r577x` genotypes (`"CC"`, `"CT"`, `"TT"`) for complete `famuss` observations, matching Figure 5.13 of the chapter. Render.
-
-Take a screenshot of the plot in your rendered page and paste it below.
-
-```{r}
-#| label: power-sample-size-and-analysis-of-variance-10
-#| echo: false
-learnr2::question(
-  "Replace the code in that chunk to plot side-by-side boxplots of non-dominant arm strength percent change (ndrm.ch) across the three actn3.r577x genotypes (\"CC\", \"CT\", \"TT\") for complete famuss observations, matching Figure 5.13 of the chapter. Render. Take a screenshot of the plot in your rendered page and paste it below.",
-  type = "reflection",
-  allow_image = TRUE,
-  allow_text = FALSE,
-  show_text = FALSE
-)
-```
-
-###
-
-```{r}
-#| label: power-sample-size-and-analysis-of-variance-10-answer
-#| echo: true
-#| fig-alt: "Side-by-side boxplots of percent change in non-dominant arm strength across ACTN3 genotypes CC, CT, and TT for 595 FAMuSS participants. All three groups display comparable interquartile spreads near 40 percentage points with moderate upper-tail outliers reaching 250%, while centers step upward modestly from CC to CT to TT."
-famuss |>
-  drop_na() |>
-  ggplot(aes(x = actn3.r577x, y = ndrm.ch, fill = actn3.r577x)) +
-  geom_boxplot()
-```
-
-###
-
-Individual strength gains span roughly `0%` to `250%` with moderate right skew in every genotype, illustrating why individual-level overlap can be substantial even when group means differ significantly across `595` participants.
+Software reports Bonferroni p-values by multiplying each unadjusted p-value by 3, capped at 1. You can then compare them with 0.05 directly.
 
 ### Exercise 11
 
-Create a polished publication-quality plot of `famuss` strength gains across `actn3.r577x` genotypes. Layer semi-transparent jittered participant points (with random seed `1`) beneath group mean markers and 95% $t$-confidence-interval error bars, format the y-axis with percent signs, apply distinct accessible genotype colors with no redundant legend, use a minimal theme, and add a title, a subtitle citing the rise from `48.9%` (`CC`) to `58.1%` (`TT`) and the ANOVA result (`F = 3.23`, `p = 0.040`), and a source caption (`n = 595`). Render.
+Replace the code in that chunk with side-by-side boxplots of `ndrm.ch` by `actn3.r577x`, for complete rows, as in Figure 5.13. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -958,7 +974,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: power-sample-size-and-analysis-of-variance-11
 #| echo: false
 learnr2::question(
-  "Create a polished publication-quality plot of famuss strength gains across actn3.r577x genotypes. Layer semi-transparent jittered participant points (with random seed 1) beneath group mean markers and 95% t-confidence-interval error bars, format the y-axis with percent signs, apply distinct accessible genotype colors with no redundant legend, use a minimal theme, and add a title, a subtitle citing the rise from 48.9% (CC) to 58.1% (TT) and the ANOVA result (F = 3.23, p = 0.040), and a source caption (n = 595). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with side-by-side boxplots of ndrm.ch by actn3.r577x, for complete rows, as in Figure 5.13. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -970,6 +986,40 @@ learnr2::question(
 
 ```{r}
 #| label: power-sample-size-and-analysis-of-variance-11-answer
+#| echo: true
+#| fig-alt: "Side-by-side boxplots of percent change in non-dominant arm strength across ACTN3 genotypes CC, CT, and TT for 595 FAMuSS participants. All three groups display comparable interquartile spreads near 40 percentage points with moderate upper-tail outliers reaching 250%, while centers step upward modestly from CC to CT to TT."
+famuss |>
+  drop_na() |>
+  ggplot(aes(x = actn3.r577x, y = ndrm.ch, fill = actn3.r577x)) +
+  geom_boxplot()
+```
+
+###
+
+Strength gains run from about 0% to 250% and are moderately right skewed in every genotype. The groups overlap heavily even though their means differ.
+
+### Exercise 12
+
+Improve the plot. With seed 1, show each participant as a faint jittered point, with each genotype's mean and 95% interval on top. Show the y-axis in percent and drop the legend. Add a title, axis labels, a subtitle that states the main finding, and a caption. Use a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: power-sample-size-and-analysis-of-variance-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. With seed 1, show each participant as a faint jittered point, with each genotype's mean and 95% interval on top. Show the y-axis in percent and drop the legend. Add a title, axis labels, a subtitle that states the main finding, and a caption. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: power-sample-size-and-analysis-of-variance-12-answer
 #| echo: true
 #| fig-alt: "Jittered participant observations overlaid with group mean points and 95% t-confidence intervals for percent change in non-dominant arm strength across ACTN3 genotypes CC, CT, and TT in FAMuSS (n = 595). Group means climb steadily from 48.9% in CC to 53.3% in CT and 58.1% in TT (ANOVA F = 3.23, p = 0.040), with Bonferroni-significant separation between CC and TT."
 set.seed(1)
@@ -1016,23 +1066,48 @@ ggplot(famuss_complete, aes(x = actn3.r577x, y = ndrm.ch, color = actn3.r577x)) 
 
 ###
 
-Showing raw participant variability beneath the 95% confidence intervals honors Chapter 5's concluding note: a `p`-value alone never conveys both how noisy individual responses are and how precisely the `9.2`-percentage-point shift from `CC` to `TT` is estimated.
+The raw points show how noisy individuals are, and the intervals show how precisely each mean is known. A p-value alone shows neither.
 
-### Exercise 12
+### Exercise 13
 
-Commit `analysis.qmd` with a clear message such as:
+Describe what this graphic shows.
+
+```{r}
+#| label: power-sample-size-and-analysis-of-variance-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The plot shows the strength gain of each of 595 participants by ACTN3 genotype, with each group's mean and 95% interval. The mean gain rises from 48.9% for CC to 58.1% for TT, while individual gains overlap widely.
+
+###
+
+A significant ANOVA says only that some means differ. The pairwise tests showed that the difference lies between the two homozygous genotypes, `CC` and `TT`.
+
+### Exercise 14
+
+Commit `analysis.qmd` with the message below, and push.
 
 ```default
 Add clinical trial power planning and FAMuSS ANOVA
 ```
 
-Push to GitHub. In the bash Terminal, run `git log --oneline -3`. CP/CR.
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: power-sample-size-and-analysis-of-variance-12
+#| label: power-sample-size-and-analysis-of-variance-14
 #| echo: false
 learnr2::question(
-  "Commit analysis.qmd with a clear message such as: Add clinical trial power planning and FAMuSS ANOVA Push to GitHub. In the bash Terminal, run git log --oneline -3. CP/CR.",
+  "Commit analysis.qmd with the message below, and push. Add clinical trial power planning and FAMuSS ANOVA In the bash Terminal, run git log --oneline -3. CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -1048,13 +1123,13 @@ c4a91e2 Complete paired and independent t-inference analyses
 
 ###
 
-Your repository now documents paired and independent $t$-tests, confounding adjustment via stratification, prospective sample-size planning, and one-way ANOVA with multiple-testing control.
+Power planning and ANOVA both guard against errors: power against missing a real effect, and a single F-test against the false positives of many separate tests.
 
 ## Summary
 
-This tutorial covered [Chapter 5: Inference for Numerical Data](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_inference_for_means_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You have learned how to construct confidence intervals and hypothesis tests for single, paired, and independent means using the $t$-distribution, resolve observational confounding through age stratification, plan clinical trial sample sizes for 80% or 90% statistical power, and compare three or more group means using one-way ANOVA and Bonferroni-adjusted pairwise tests.
+This tutorial covered [Chapter 5: Inference for Numerical Data](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_inference_for_means_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You built t-intervals and tests for one, paired, and independent means, adjusted for confounding by stratifying, planned trial sample sizes, and compared several means with ANOVA and Bonferroni-adjusted tests.
 
-For the preclinical cardiac trial analyzed in `stem_cell`, read Menard et al.'s 2005 *Lancet* report "[Transplantation of cardiac-committed mouse embryonic stem cells to infarcted sheep myocardium](https://doi.org/10.1016/S0140-6736(05)67380-1)". For the human resistance-training cohort behind `famuss`, see Clarkson et al.'s 2005 paper "[ACTN3 genotype is associated with increases in muscle strength in response to resistance training in women](https://doi.org/10.1152/japplphysiol.00130.2005)" in the *Journal of Applied Physiology*.
+The trial behind `stem_cell` is Menard et al.'s 2005 *Lancet* report, "[Transplantation of cardiac-committed mouse embryonic stem cells to infarcted sheep myocardium](https://doi.org/10.1016/S0140-6736(05)67380-1)." The cohort behind `famuss` is described in Clarkson et al.'s 2005 paper, "[ACTN3 genotype is associated with increases in muscle strength in response to resistance training in women](https://doi.org/10.1152/japplphysiol.00130.2005)," in the *Journal of Applied Physiology*.
 
 Many sentences in this tutorial come from the chapter, used under the book's [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
 
@@ -1080,7 +1155,7 @@ Your answer should look like `https://github.com/your-github-username/inference-
 
 ###
 
-Your finished report pairs prospective trial design calculations with empirical biomedical analyses spanning Olympic swimming biomechanics, cardiac stem-cell recovery, public-services equity, and exercise genetics.
+A t-test asks the same question as the tests of Chapter 4, with the t-distribution in place of the normal to allow for small samples.
 
 ### Exercise 2
 
@@ -1108,7 +1183,7 @@ Your answer should look like `https://your-github-username.github.io/inference-f
 
 ###
 
-Confidence intervals and hypothesis tests for group means form the foundation for simple and multiple linear regression in Chapters 6 and 7, where continuous and categorical predictors adjust for confounders simultaneously.
+Regression, in Chapters 6 and 7, extends these comparisons of means so that they adjust for several confounders at once.
 
 ## Your Answers
 

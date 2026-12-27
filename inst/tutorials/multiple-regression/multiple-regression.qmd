@@ -31,7 +31,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 7: Multiple Linear Regression](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_multiple_linear_regression_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You will learn how to adjust for confounding variables in observational studies, evaluate multiple regression models with residual diagnostics and adjusted $R^2$, incorporate multi-level categorical predictors and statistical interactions, and select parsimonious explanatory models.
+This tutorial covers [Chapter 7: Multiple Linear Regression](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_multiple_linear_regression_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You will learn how to adjust for confounding variables, how to use categorical predictors and interactions, and how to choose a simple explanatory model. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -99,15 +99,15 @@ library(scales)
 
 ###
 
-**openintro** provides all four biomedical and ecological datasets analyzed in Chapter 7: `prevend.samp` (statin therapy and cognitive fluency in 500 Dutch adults), `dds.discr` (California developmental disability support expenditures), `nhanes.samp.adult.500` (cholesterol, age, and diabetes in US adults), and `forest.birds` (bird abundance across fragmented Victorian forest patches).
+**openintro** provides the chapter's four datasets, from statin use and cognition in 500 Dutch adults (`prevend.samp`) to bird abundance in fragmented forest patches in Victoria, Australia (`forest.birds`).
 
 ## Confounding Adjustment and Categorical Predictors
 
-Physicians have debated whether cholesterol-lowering statins impair cognition, yet statins are prescribed far more frequently to older adults who also experience natural age-related cognitive decline. Using the 500-participant random sample `prevend.samp` from the Dutch PREVEND cohort—where cognitive ability is measured by Ruff Figural Fluency Test (`RFFT`) scores from `0` (worst) to `175` (best)—this section traces how adjusting for numerical and multi-level categorical confounders reshapes clinical conclusions and how residual diagnostics expose model violations.
+Statins are prescribed far more often to older adults, who also show natural age-related cognitive decline. This section uses `prevend.samp`, where `RFFT` scores measure cognitive ability from 0 to 175, to show how adjusting for confounders changes a conclusion.
 
 ### Exercise 1
 
-Add a chunk to `analysis.qmd` that groups `prevend.samp` by `Statin` labeled `"Non-user"` (`0`) versus `"Statin user"` (`1`) and summarizes the participant count `n`, `mean_age`, `median_age`, `mean_rfft`, `sd_rfft`, and the proportion with cardiovascular disease `prop_cvd` (`CVD == 1`). Render.
+Add a chunk that compares statin users and non-users in `prevend.samp`: the number of each, their mean and median `Age`, the mean and standard deviation of `RFFT`, and the proportion with cardiovascular disease (`CVD`). Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -115,7 +115,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: confounding-adjustment-and-categorical-predictors-1
 #| echo: false
 learnr2::question(
-  "Add a chunk to analysis.qmd that groups prevend.samp by Statin labeled \"Non-user\" (0) versus \"Statin user\" (1) and summarizes the participant count n, mean_age, median_age, mean_rfft, sd_rfft, and the proportion with cardiovascular disease prop_cvd (CVD == 1). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Add a chunk that compares statin users and non-users in prevend.samp: the number of each, their mean and median Age, the mean and standard deviation of RFFT, and the proportion with cardiovascular disease (CVD). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -141,11 +141,11 @@ prevend.samp |>
 
 ###
 
-The 115 statin users average `60.7` points on the `RFFT` compared with `70.7` among the 385 non-users, a 10-point gap. At the same time, statin users have a 10-year higher median age (`61` vs. `51` years) and nearly nine times the prevalence of cardiovascular disease (`25.2%` vs. `2.86%`), classic hallmarks of confounding.
+Statin users score 10 points lower on the `RFFT`, but they are also 10 years older at the median and have nearly nine times the rate of cardiovascular disease. These are classic signs of confounding.
 
 ### Exercise 2
 
-Compare the naive simple regression $E(\text{RFFT}) = \beta_0 + \beta_{\text{Statin}}(\text{Statin})$ against the age-adjusted multiple regression $E(\text{RFFT}) = \beta_0 + \beta_{\text{Statin}}(\text{Statin}) + \beta_{\text{Age}}(\text{Age})$. Replace the code in that chunk so that it fits both linear models on `prevend.samp` and stacks their tidy coefficient tables with 95% confidence intervals (`model`, `term`, `estimate`, `std.error`, `statistic`, `p.value`, `conf.low`, and `conf.high`). Render.
+Replace the code in that chunk so that it fits `RFFT` on `Statin` alone and on `Statin` and `Age`, and stacks the two coefficient tables, with 95% confidence intervals. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -153,7 +153,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: confounding-adjustment-and-categorical-predictors-2
 #| echo: false
 learnr2::question(
-  "Compare the naive simple regression E(RFFT) = beta_0 + beta_Statin(Statin) against the age-adjusted multiple regression E(RFFT) = beta_0 + beta_Statin(Statin) + beta_Age(Age). Replace the code in that chunk so that it fits both linear models on prevend.samp and stacks their tidy coefficient tables with 95% confidence intervals (model, term, estimate, std.error, statistic, p.value, conf.low, and conf.high). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it fits RFFT on Statin alone and on Statin and Age, and stacks the two coefficient tables, with 95% confidence intervals. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -175,11 +175,11 @@ bind_rows(
 
 ###
 
-Without adjustment, `Statin` appears strongly harmful at `-10.05` `RFFT` points ($t = -3.49$, $p = 0.00052$). Once `Age` (`-1.27` points per year, $p = 1.65 \times 10^{-35}$) enters the model, the partial slope on `Statin` flips sign to `+0.85` ($t = 0.33$, $p = 0.743$, 95% CI `-4.25` to `5.95`), showing no significant association between statin use and cognitive score among peers of the same age.
+Alone, `Statin` has a slope of -10.05 points (p = 0.00052). Once `Age` enters the model, the slope flips to +0.85 (p = 0.743), so among people of the same age, statin use shows no significant association with cognitive score.
 
 ### Exercise 3
 
-Adding any predictor—even noise—never decreases unadjusted $R^2$, whereas adjusted $R^2 = 1 - \frac{\text{Var}(e_i)}{\text{Var}(y_i)} \frac{n - 1}{n - p - 1}$ penalizes extra parameters that do not reduce residual variance. Replace the code in that chunk so that it compares model-level summary statistics (`r.squared`, `adj.r.squared`, residual standard deviation `sigma`, overall $F$-statistic `statistic`, `p.value`, `df`, and `df.residual`) across three regressions of `RFFT` in `prevend.samp`: on `Statin` alone, on `Statin` and `Gender`, and on `Statin` and `Age`. Render.
+Replace the code in that chunk so that it compares R², adjusted R², residual standard deviation, and the overall *F*-test for three regressions of `RFFT`: on `Statin` alone, on `Statin` and `Gender`, and on `Statin` and `Age`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -187,7 +187,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: confounding-adjustment-and-categorical-predictors-3
 #| echo: false
 learnr2::question(
-  "Adding any predictor—even noise—never decreases unadjusted R^2, whereas adjusted R^2 penalizes extra parameters that do not reduce residual variance. Replace the code in that chunk so that it compares model-level summary statistics (r.squared, adj.r.squared, residual standard deviation sigma, overall F-statistic statistic, p.value, df, and df.residual) across three regressions of RFFT in prevend.samp: on Statin alone, on Statin and Gender, and on Statin and Age. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it compares R², adjusted R², residual standard deviation, and the overall F-test for three regressions of RFFT: on Statin alone, on Statin and Gender, and on Statin and Age. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -210,11 +210,11 @@ list(
 
 ###
 
-Adding uninformative `Gender` nudges $R^2$ from `0.0239` to `0.0240` while pushing adjusted $R^2$ *down* from `0.0219` to `0.0201`. By contrast, adding `Age` lifts $R^2$ twelvefold to `0.285` (adjusted $R^2 = 0.282$), shrinks residual standard deviation `sigma` from `27.1` to `23.2` points, and yields an overall $F$-statistic of `99.1` on `(2, 497)` degrees of freedom ($p = 5.89 \times 10^{-37}$).
+Adding `Gender` nudges $R^2$ up from 0.0239 to 0.0240 but pushes adjusted $R^2$ down. Adjusted $R^2$ penalizes predictors that do not reduce residual variance, while plain $R^2$ never falls when a predictor is added.
 
 ### Exercise 4
 
-Use the age-adjusted model $\widehat{\text{RFFT}} = 137.88 + 0.85(\text{Statin}) - 1.27(\text{Age})$ to verify the partial-slope examples from Section 7.2 and compare 95% confidence intervals for the population mean response against 95% prediction intervals for a single new patient. Replace the code in that chunk so that it evaluates fitted values (`fit`), 95% confidence bounds (`ci_low`, `ci_high`), and 95% prediction bounds (`pi_low`, `pi_high`) for four patient profiles: age `67` non-user, age `67` statin user, age `50` statin user, and age `60` statin user. Render.
+Replace the code in that chunk so that it uses the age-adjusted model to predict `RFFT`, with 95% confidence and prediction intervals, for a 67-year-old non-user and for statin users aged 67, 50, and 60. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -222,7 +222,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: confounding-adjustment-and-categorical-predictors-4
 #| echo: false
 learnr2::question(
-  "Use the age-adjusted model RFFT_hat = 137.88 + 0.85(Statin) - 1.27(Age) to verify the partial-slope examples from Section 7.2 and compare 95% confidence intervals for the population mean response against 95% prediction intervals for a single new patient. Replace the code in that chunk so that it evaluates fitted values (fit), 95% confidence bounds (ci_low, ci_high), and 95% prediction bounds (pi_low, pi_high) for four patient profiles: age 67 non-user, age 67 statin user, age 50 statin user, and age 60 statin user. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it uses the age-adjusted model to predict RFFT, with 95% confidence and prediction intervals, for a 67-year-old non-user and for statin users aged 67, 50, and 60. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -259,11 +259,11 @@ profiles |>
 
 ###
 
-At age `67`, predicted `RFFT` differs between statin users (`53.58`) and non-users (`52.73`) by `0.85` points, while a 10-year age increase from `50` to `60` among statin users lowers predicted `RFFT` by `12.71` points (`75.18` to `62.47`). For a 67-year-old statin user, the 95% confidence interval for the subgroup mean is narrow (`49.2` to `58.0`), whereas the 95% prediction interval for one individual spans `7.8` to `99.4` because individual observations vary around the mean with $\hat{\sigma} = 23.2$.
+At age 67, statin users and non-users differ by 0.85 points, the `Statin` partial slope. Among statin users, ten more years of age, from 50 to 60, lowers the predicted score by 12.71 points.
 
 ### Exercise 5
 
-In `prevend.samp`, `Education` is coded `0` (`"Primary"`), `1` (`"LowerSecond"`), `2` (`"HigherSecond"`), and `3` (`"Univ"`). Treating a four-level categorical variable as a continuous integer forces identical jumps between adjacent codes, whereas factor encoding estimates each category's difference from `"Primary"` and reproduces the one-way ANOVA $F$-test. Replace the code in that chunk so that it converts `Education` to a labeled four-level factor, fits `RFFT` on that factor, and outputs its tidy coefficients alongside the overall regression $F$-statistic, the one-way ANOVA $F$-statistic, and the flawed numeric slope for `Education` in columns on the table (`f_reg`, `f_anova`, and `flawed_numeric_slope`). Render.
+Replace the code in that chunk so that it fits `RFFT` on `Education`, coded 0 to 3, as a four-level category. Show the coefficients, the regression and one-way ANOVA *F*-statistics, and the slope you would get by treating `Education` as a number. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -271,7 +271,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: confounding-adjustment-and-categorical-predictors-5
 #| echo: false
 learnr2::question(
-  "In prevend.samp, Education is coded 0 (\"Primary\"), 1 (\"LowerSecond\"), 2 (\"HigherSecond\"), and 3 (\"Univ\"). Treating a four-level categorical variable as a continuous integer forces identical jumps between adjacent codes, whereas factor encoding estimates each category's difference from \"Primary\" and reproduces the one-way ANOVA F-test. Replace the code in that chunk so that it converts Education to a labeled four-level factor, fits RFFT on that factor, and outputs its tidy coefficients alongside the overall regression F-statistic, the one-way ANOVA F-statistic, and the flawed numeric slope for Education in columns on the table (f_reg, f_anova, and flawed_numeric_slope). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it fits RFFT on Education, coded 0 to 3, as a four-level category. Show the coefficients, the regression and one-way ANOVA F-statistics, and the slope you would get by treating Education as a number. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -304,11 +304,11 @@ tidy(m_fac) |>
 
 ###
 
-Relative to `"Primary"` school (`40.94` mean `RFFT`), mean `RFFT` rises by `+14.78` in `"LowerSecond"`, `+32.13` in `"HigherSecond"` (`+17.35` above `"LowerSecond"`), and `+44.96` in `"Univ"` (`+12.83` above `"HigherSecond"`), steps that the flawed numeric slope of `15.16` forces to be equal. Both the three-indicator regression and one-way ANOVA yield the exact same $F$-statistic of `73.30` on `(3, 496)` degrees of freedom ($p = 2.95 \times 10^{-39}$).
+Treating a category as a number forces equal steps between levels, but the real steps are 14.78, 17.35, and 12.83 points. The category regression and the one-way ANOVA give the same *F*-statistic, 73.30.
 
 ### Exercise 6
 
-In clinical context, educational attainment shapes health-care access while cardiovascular disease (`CVD`) prompts statin prescriptions and increases risk of vascular cognitive decline. Replace the code in that chunk so that it converts `Statin` (`"NonUser"`, `"User"`), `Education` (`"Primary"`, `"LowerSecond"`, `"HigherSecond"`, `"Univ"`), and `CVD` (`"Absent"`, `"Present"`) to labeled factors in `prevend.samp`, fits the full confounder-adjusted model of `RFFT` on `Statin`, `Age`, `Education`, and `CVD`, and returns the tidy coefficient table with 95% confidence intervals. Render.
+Replace the code in that chunk so that it fits `RFFT` on `Statin`, `Age`, `Education`, and `CVD`, with `Statin`, `Education`, and `CVD` as labeled categories, and shows the coefficients with 95% confidence intervals. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -316,7 +316,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: confounding-adjustment-and-categorical-predictors-6
 #| echo: false
 learnr2::question(
-  "In clinical context, educational attainment shapes health-care access while cardiovascular disease (CVD) prompts statin prescriptions and increases risk of vascular cognitive decline. Replace the code in that chunk so that it converts Statin (\"NonUser\", \"User\"), Education (\"Primary\", \"LowerSecond\", \"HigherSecond\", \"Univ\"), and CVD (\"Absent\", \"Present\") to labeled factors in prevend.samp, fits the full confounder-adjusted model of RFFT on Statin, Age, Education, and CVD, and returns the tidy coefficient table with 95% confidence intervals. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it fits RFFT on Statin, Age, Education, and CVD, with Statin, Education, and CVD as labeled categories, and shows the coefficients with 95% confidence intervals. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -343,11 +343,11 @@ prevend.samp |>
 
 ###
 
-After adjusting simultaneously for `Age` (`-0.92` per year), `Education` (up to `+33.12` for `"Univ"`), and `CVD` (`-7.57` points when `"Present"`, $p = 0.0388$), `StatinUser` is associated with `+4.69` *higher* `RFFT` points ($p = 0.0559$, 95% CI `-0.12` to `9.50`). Even so, unmeasured or unexamined variables—*residual confounders*—can persist in any observational cohort, which is why only randomized trials eliminate confounding on average.
+After adjusting for age, education, and cardiovascular disease, statin users score 4.69 points *higher* (p = 0.0559). Unmeasured *residual confounders* can remain in any observational study, and only randomized trials remove confounding on average.
 
 ### Exercise 7
 
-Multiple regression relies on linearity, constant residual variance, normality of residuals, and independent cases. Contrast residual behavior in our four-predictor `prevend.samp` cognitive model against the California developmental disability model $E(\text{expenditures}) = \beta_0 + \beta_{\text{ethnicity}}(\text{ethnicity}) + \beta_{\text{age}}(\text{age})$ on `"Hispanic"` and `"White not Hispanic"` consumers in `dds.discr`. Replace the code in that chunk so that it divides each model's fitted values into three equal-sized bins (`1` = lowest, `3` = highest) and summarizes `n`, `mean_fitted`, `mean_resid`, and `sd_resid` by `dataset` and `bin`. Render.
+Replace the code in that chunk so that it compares the residuals of that model with those of a model of `expenditures` on `ethnicity` and `age` for `Hispanic` and `White not Hispanic` consumers in `dds.discr`, within each third of the fitted values. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -355,7 +355,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: confounding-adjustment-and-categorical-predictors-7
 #| echo: false
 learnr2::question(
-  "Multiple regression relies on linearity, constant residual variance, normality of residuals, and independent cases. Contrast residual behavior in our four-predictor prevend.samp cognitive model against the California developmental disability model E(expenditures) = beta_0 + beta_ethnicity(ethnicity) + beta_age(age) on \"Hispanic\" and \"White not Hispanic\" consumers in dds.discr. Replace the code in that chunk so that it divides each model's fitted values into three equal-sized bins (1 = lowest, 3 = highest) and summarizes n, mean_fitted, mean_resid, and sd_resid by dataset and bin. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it compares the residuals of that model with those of a model of expenditures on ethnicity and age for Hispanic and White not Hispanic consumers in dds.discr, within each third of the fitted values. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -398,11 +398,11 @@ bind_rows(
 
 ###
 
-Across fitted tertiles of the `PREVEND` model, `mean_resid` stays close to zero (`0.61`, `-1.53`, and `0.92`) and `sd_resid` stays nearly constant (`18.9`, `21.2`, and `21.6`). In the `DDS` model, `mean_resid` swings from `-\$2,263` and `-\$4,061` to `+\$6,324` while `sd_resid` quadruples from `\$3,128` to `\$12,686`, proving a single linear age model severely misfits age-cohort support jumps.
+In the PREVEND model, the mean residual stays near zero and the spread stays nearly constant across the thirds. In the DDS model, the residual standard deviation quadruples, from \$3,128 to \$12,686, so a straight line in age misfits the data.
 
 ### Exercise 8
 
-Visualize that diagnostic contrast directly. Replace the code in that chunk so that it plots residuals (`.resid`) against predicted values (`.fitted`) with a dashed horizontal reference line at `0`, faceted side-by-side with free scales for `"PREVEND: RFFT Score"` and `"California DDS: Expenditures ($)"`. Render.
+Replace the code in that chunk with plots of residuals against fitted values for both models, side by side with their own scales, and a dashed line at 0. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -410,7 +410,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: confounding-adjustment-and-categorical-predictors-8
 #| echo: false
 learnr2::question(
-  "Visualize that diagnostic contrast directly. Replace the code in that chunk so that it plots residuals (.resid) against predicted values (.fitted) with a dashed horizontal reference line at 0, faceted side-by-side with free scales for \"PREVEND: RFFT Score\" and \"California DDS: Expenditures ($)\". Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with plots of residuals against fitted values for both models, side by side with their own scales, and a dashed line at 0. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -450,11 +450,11 @@ bind_rows(
 
 ###
 
-Because a multiple regression cannot be drawn on a single 2D predictor-versus-outcome scatterplot once three or more predictors enter, residual-versus-fitted plots are indispensable: random cloud scatter confirms linearity and homoscedasticity in `prevend.samp`, whereas distinct diagonal bands reveal step-function age cohorts in `dds.discr`.
+A model with several predictors cannot be drawn on one scatterplot, so residual plots are the main check. The PREVEND residuals form a random cloud, while the DDS residuals fall in diagonal bands.
 
 ### Exercise 9
 
-Summarize how progressive confounder adjustment changes both the `Statin` point estimate and overall explanatory power in `prevend.samp`. Replace the code in that chunk so that it builds a three-row comparison table across `"Unadjusted (Statin)"`, `"Age-adjusted (+ Age)"`, and `"Fully adjusted (+ Age, Education, CVD)"`, reporting the `Statin` slope `estimate`, `conf.low`, `conf.high`, `p.value`, model `r.squared`, and `adj.r.squared`. Render.
+Replace the code in that chunk so that it compares the `Statin` slope, its 95% confidence interval and p-value, and the R² and adjusted R², for the unadjusted, age-adjusted, and fully adjusted models. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -462,7 +462,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: confounding-adjustment-and-categorical-predictors-9
 #| echo: false
 learnr2::question(
-  "Summarize how progressive confounder adjustment changes both the Statin point estimate and overall explanatory power in prevend.samp. Replace the code in that chunk so that it builds a three-row comparison table across \"Unadjusted (Statin)\", \"Age-adjusted (+ Age)\", and \"Fully adjusted (+ Age, Education, CVD)\", reporting the Statin slope estimate, conf.low, conf.high, p.value, model r.squared, and adj.r.squared. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it compares the Statin slope, its 95% confidence interval and p-value, and the R² and adjusted R², for the unadjusted, age-adjusted, and fully adjusted models. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -500,11 +500,11 @@ list(
 
 ###
 
-Across the three stages, the estimated `Statin` effect moves by nearly 15 `RFFT` points—from `-10.05` (`-15.7` to `-4.40`) to `+0.85` (`-4.25` to `5.95`) to `+4.69` (`-0.12` to `9.50`)—while adjusted $R^2$ climbs from `0.0219` to `0.282` to `0.429` (`43.5%` unadjusted $R^2$).
+As adjustment grows, the `Statin` estimate moves by nearly 15 points, from -10.05 to +4.69. Adjusted $R^2$ climbs from 0.0219 to 0.429.
 
 ### Exercise 10
 
-Create an exploratory scatterplot reproducing the confounding geometry of `prevend.samp` from Figure 7.1 alongside the age-adjusted parallel regression lines. Replace the code in that chunk so that it fits `RFFT` on `Statin` (labeled `"Non-user"` vs. `"Statin user"`) and `Age`, plots `RFFT` against `Age` colored by statin group with vertical dashed decade lines at ages `40`, `50`, `60`, `70`, and `80`, and overlays the fitted parallel lines. Render.
+Replace the code in that chunk with a scatterplot of `RFFT` against `Age`, colored by statin use, with dashed lines at each decade from 40 to 80 and the parallel fitted lines from the age-adjusted model. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -512,7 +512,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: confounding-adjustment-and-categorical-predictors-10
 #| echo: false
 learnr2::question(
-  "Create an exploratory scatterplot reproducing the confounding geometry of prevend.samp from Figure 7.1 alongside the age-adjusted parallel regression lines. Replace the code in that chunk so that it fits RFFT on Statin (labeled \"Non-user\" vs. \"Statin user\") and Age, plots RFFT against Age colored by statin group with vertical dashed decade lines at ages 40, 50, 60, 70, and 80, and overlays the fitted parallel lines. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a scatterplot of RFFT against Age, colored by statin use, with dashed lines at each decade from 40 to 80 and the parallel fitted lines from the age-adjusted model. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -543,11 +543,11 @@ prevend.samp |>
 
 ###
 
-Within any narrow decade slice—such as ages `50` to `60` or `60` to `70`—statin users and non-users mix evenly from top to bottom, causing the two age-adjusted lines (`137.88 - 1.27 Age` and `138.73 - 1.27 Age`) to lie almost on top of each other.
+Within any decade, statin users and non-users mix evenly from top to bottom. So the two age-adjusted lines lie almost on top of each other.
 
 ### Exercise 11
 
-Improve the `prevend.samp` confounding plot for publication. Use a colorblind-safe palette (`"#0072B2"` for `"Non-user"` and `"#D55E00"` for `"Statin user"`), add clear axis and legend titles, an informative title, a subtitle contrasting the unadjusted `-10.1`-point gap ($p = 0.0005$) with the age-adjusted `+0.85`-point difference ($p = 0.743$), and a source caption citing Joosten et al. (2014) and `openintro::prevend.samp` ($n = 500$). Use a minimal theme. Render.
+Improve the plot. Use colorblind-safe colors, and add a title, a subtitle comparing the unadjusted and age-adjusted statin differences, axis and legend labels, a caption, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -555,7 +555,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: confounding-adjustment-and-categorical-predictors-11
 #| echo: false
 learnr2::question(
-  "Improve the prevend.samp confounding plot for publication. Use a colorblind-safe palette (\"#0072B2\" for \"Non-user\" and \"#D55E00\" for \"Statin user\"), add clear axis and legend titles, an informative title, a subtitle contrasting the unadjusted -10.1-point gap (p = 0.0005) with the age-adjusted +0.85-point difference (p = 0.743), and a source caption citing Joosten et al. (2014) and openintro::prevend.samp (n = 500). Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Use colorblind-safe colors, and add a title, a subtitle comparing the unadjusted and age-adjusted statin differences, axis and legend labels, a caption, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -596,9 +596,34 @@ prevend.samp |>
 
 ###
 
-Remember too that `prevend.samp` is cross-sectional rather than longitudinal: older participants belong to earlier birth cohorts with lower rates of university education, so the `-1.27`-point-per-year slope reflects between-person age differences rather than repeated within-person cognitive tracking.
+`prevend.samp` is cross-sectional, not longitudinal. So the slope of -1.27 points per year compares different people of different ages, not the same people followed over time.
 
 ### Exercise 12
+
+Describe what this graphic shows.
+
+```{r}
+#| label: confounding-adjustment-and-categorical-predictors-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic plots `RFFT` score against age for 500 PREVEND participants, colored by statin use, with two parallel fitted lines that fall with age. The lines almost overlap: adjusting for age shifts the statin difference from -10.1 points to +0.85 points.
+
+###
+
+Older participants belong to earlier birth cohorts, which had lower rates of university education. So part of the age slope may reflect education rather than aging.
+
+### Exercise 13
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -609,7 +634,7 @@ Analyze confounding adjustment and multi-level predictors in PREVEND
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: confounding-adjustment-and-categorical-predictors-12
+#| label: confounding-adjustment-and-categorical-predictors-13
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Analyze confounding adjustment and multi-level predictors in PREVEND In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -627,15 +652,15 @@ learnr2::question(
 
 ###
 
-Up to this point every model assumed that each predictor's slope remains identical regardless of the values of other predictors. Next we relax that parallel-slopes assumption with statistical interactions and build an explanatory model from candidate ecological predictors.
+Every model so far assumes that each predictor's slope is the same at all values of the other predictors. Such models are called *additive*, and with one categorical predictor they draw parallel lines.
 
 ## Interactions and Explanatory Model Selection
 
-A statistical *interaction* occurs when the association between an explanatory variable and the response depends on the value of another predictor. After testing an age-by-diabetes interaction for total cholesterol in `nhanes.samp.adult.500`, this section walks through the four-step explanatory modeling workflow—data exploration, initial model fitting, adjusted-$R^2$ comparison, and residual assessment—on fragmented Australian forest habitats in `forest.birds`.
+A statistical *interaction* occurs when the association between an explanatory variable and the response depends on the value of another predictor. This section tests one for cholesterol in `nhanes.samp.adult.500`, then builds an explanatory model for bird abundance in `forest.birds`.
 
 ### Exercise 1
 
-Start a new chunk in `analysis.qmd` that filters `nhanes.samp.adult.500` to adults with non-missing `TotChol` (total cholesterol in mmol/L), `Age`, and `Diabetes`, fits the additive parallel-slopes regression $E(\text{TotChol}) = \beta_0 + \beta_1(\text{Age}) + \beta_2(\text{Diabetes})$, and displays its tidy coefficients with 95% confidence intervals. Render.
+Start a new chunk that fits `TotChol`, total cholesterol, on `Age` and `Diabetes` for adults in `nhanes.samp.adult.500` with complete records, and shows the coefficients with 95% confidence intervals. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -643,7 +668,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: interactions-and-explanatory-model-selection-1
 #| echo: false
 learnr2::question(
-  "Start a new chunk in analysis.qmd that filters nhanes.samp.adult.500 to adults with non-missing TotChol (total cholesterol in mmol/L), Age, and Diabetes, fits the additive parallel-slopes regression E(TotChol) = beta_0 + beta_1(Age) + beta_2(Diabetes), and displays its tidy coefficients with 95% confidence intervals. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Start a new chunk that fits TotChol, total cholesterol, on Age and Diabetes for adults in nhanes.samp.adult.500 with complete records, and shows the coefficients with 95% confidence intervals. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -662,11 +687,11 @@ nhanes.samp.adult.500 |>
 
 ###
 
-Across the 473 complete adult records, the additive model forces identical age slopes of `+0.00749` mmol/L per year ($p = 0.0137$) for both groups, shifting diabetic adults uniformly downward by `-0.318` mmol/L (`4.48` vs. `4.80` intercept, $p = 0.0487$).
+This *additive* model forces the same age slope, +0.00749 mmol/L per year, on both groups. It only shifts diabetic adults down by 0.318 mmol/L.
 
 ### Exercise 2
 
-Extend the cholesterol regression with an `Age` $\times$ `Diabetes` interaction term so the age slope can differ between diabetic (`"Yes"`) and non-diabetic (`"No"`) adults. Replace the code in that chunk so that it fits `TotChol` on `Age`, `Diabetes`, and their interaction on the complete cases of `nhanes.samp.adult.500` and displays the tidy coefficients with 95% confidence intervals. Render.
+Replace the code in that chunk so that the model also includes an interaction between `Age` and `Diabetes`, letting the age slope differ between the groups. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -674,7 +699,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: interactions-and-explanatory-model-selection-2
 #| echo: false
 learnr2::question(
-  "Extend the cholesterol regression with an Age by Diabetes interaction term so the age slope can differ between diabetic (\"Yes\") and non-diabetic (\"No\") adults. Replace the code in that chunk so that it fits TotChol on Age, Diabetes, and their interaction on the complete cases of nhanes.samp.adult.500 and displays the tidy coefficients with 95% confidence intervals. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that the model also includes an interaction between Age and Diabetes, letting the age slope differ between the groups. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -693,19 +718,44 @@ nhanes.samp.adult.500 |>
 
 ###
 
-The interaction term `Age:DiabetesYes` equals `-0.0335` mmol/L per year ($t = -2.73$, $p = 0.00665$, 95% CI `-0.0576` to `-0.00934`), providing strong statistical evidence that the age-cholesterol relationship differs by diabetes status.
+The interaction term is -0.0335 mmol/L per year (p = 0.00665). That is strong evidence that the relationship between age and cholesterol differs by diabetes status.
 
 ### Exercise 3
 
-Derive the group-specific linear equations implied by the interaction model alongside its overall fit and residual tail asymmetry. Replace the code in that chunk so that it outputs a two-row summary for `"Non-diabetic (No)"` and `"Diabetic (Yes)"` containing sample count `n`, group `intercept`, group `age_slope`, overall model `r.squared`, `adj.r.squared`, and counts of residuals below `-2` (`resid_below_neg2`) and above `+2` (`resid_above_pos2`) within each group. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, what is a statistical interaction?
 
 ```{r}
 #| label: interactions-and-explanatory-model-selection-3
 #| echo: false
 learnr2::question(
-  "Derive the group-specific linear equations implied by the interaction model alongside its overall fit and residual tail asymmetry. Replace the code in that chunk so that it outputs a two-row summary for \"Non-diabetic (No)\" and \"Diabetic (Yes)\" containing sample count n, group intercept, group age_slope, overall model r.squared, adj.r.squared, and counts of residuals below -2 (resid_below_neg2) and above +2 (resid_above_pos2) within each group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, what is a statistical interaction?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+An interaction means that the association between one predictor and the response depends on the value of another predictor. Here the slope of cholesterol on age is different for diabetic and non-diabetic adults.
+
+###
+
+Without an interaction, a model with one numerical and one categorical predictor draws parallel lines, one per group. An interaction lets those lines have different slopes.
+
+### Exercise 4
+
+Replace the code in that chunk so that it shows the intercept and age slope that the interaction model implies for each `Diabetes` group, along with the model's R² and the count of residuals beyond ±2 in each group. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: interactions-and-explanatory-model-selection-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows the intercept and age slope that the interaction model implies for each Diabetes group, along with the model's R² and the count of residuals beyond ±2 in each group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -714,7 +764,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-3-answer
+#| label: interactions-and-explanatory-model-selection-4-answer
 #| echo: true
 nhanes_clean <- nhanes.samp.adult.500 |>
   filter(!is.na(TotChol), !is.na(Age), !is.na(Diabetes))
@@ -741,19 +791,19 @@ augment(m_int) |>
 
 ###
 
-For the 420 non-diabetics, predicted cholesterol rises with age (`4.70 + 0.00964 Age`), whereas for the 53 diabetics it *falls* with age (`6.41 - 0.0238 Age`)—likely reflecting aggressive statin prescribing among older diabetic patients. Despite the significant interaction, $R^2$ is only `0.0323` and large positive residuals (`16` total above `+2` vs. `8` below `-2`) show right-tail underprediction.
+For non-diabetics, predicted cholesterol rises with age, while for diabetics it *falls*, likely because many older diabetic patients take statins. Even so, $R^2$ is only 0.0323.
 
-### Exercise 4
+### Exercise 5
 
-Plot the crossing cholesterol trajectories in `nhanes.samp.adult.500`. Replace the code in that chunk so that it plots `TotChol` against `Age` colored by `Diabetes` for complete cases and overlays separate ordinary least squares lines without confidence ribbons (`se = FALSE`) for each group. Render.
+Replace the code in that chunk with a scatterplot of `TotChol` against `Age`, colored by `Diabetes`, with a separate least squares line for each group and no confidence bands. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-4
+#| label: interactions-and-explanatory-model-selection-5
 #| echo: false
 learnr2::question(
-  "Plot the crossing cholesterol trajectories in nhanes.samp.adult.500. Replace the code in that chunk so that it plots TotChol against Age colored by Diabetes for complete cases and overlays separate ordinary least squares lines without confidence ribbons (se = FALSE) for each group. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a scatterplot of TotChol against Age, colored by Diabetes, with a separate least squares line for each group and no confidence bands. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -764,7 +814,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-4-answer
+#| label: interactions-and-explanatory-model-selection-5-answer
 #| echo: true
 #| fig-alt: "Scatterplot of total cholesterol (2 to 10 mmol/L) against age (21 to 80 years) for 473 US adults in nhanes.samp.adult.500 colored by Diabetes status, with two crossing linear trend lines. Non-diabetic adults follow a gently rising line from roughly 4.9 to 5.5 mmol/L across adulthood, whereas diabetic adults follow a downward-sloping line dropping from roughly 5.7 mmol/L at age 30 to 4.5 mmol/L at age 80."
 nhanes.samp.adult.500 |>
@@ -776,19 +826,19 @@ nhanes.samp.adult.500 |>
 
 ###
 
-Fitting a single interaction model on all `473` adults reproduces these exact subgroup lines while pooling the residual variance estimate ($\hat{\sigma} = 1.06$ mmol/L) and providing a formal $t$-test ($p = 0.00665$) that separate subset regressions cannot supply directly.
+The two lines cross, so diabetic adults have lower predicted cholesterol at older ages. One interaction model on all 473 adults gives these same lines, plus a formal test that their slopes differ.
 
-### Exercise 5
+### Exercise 6
 
-Turn now to *explanatory model selection* on `forest.birds`, Loyn's 1987 study of bird `abundance` across `56` fragmented forest patches in southeastern Victoria, Australia. Step 1 of model selection is exploring distributions and taming severe skewness before fitting models. Replace the code in that chunk so that it creates natural-log versions of `patch.area` (`log_area`), `distance.nearest.patch` (`log_dist_nearest`), `distance.larger.patch` (`log_dist_larger`), and `years.isolation` (`log_yrs_isolation`), and summarizes `mean`, `median`, `sd`, `min`, and `max` across `abundance`, `altitude`, the four raw skewed predictors, and their four log-transformed counterparts. Render.
+Replace the code in that chunk so that it summarizes `abundance`, `altitude`, and the natural logs of `patch.area`, `distance.nearest.patch`, `distance.larger.patch`, and `years.isolation` in `forest.birds`, alongside the raw versions of those four. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-5
+#| label: interactions-and-explanatory-model-selection-6
 #| echo: false
 learnr2::question(
-  "Turn now to explanatory model selection on forest.birds, Loyn's 1987 study of bird abundance across 56 fragmented forest patches in southeastern Victoria, Australia. Step 1 of model selection is exploring distributions and taming severe skewness before fitting models. Replace the code in that chunk so that it creates natural-log versions of patch.area (log_area), distance.nearest.patch (log_dist_nearest), distance.larger.patch (log_dist_larger), and years.isolation (log_yrs_isolation), and summarizes mean, median, sd, min, and max across abundance, altitude, the four raw skewed predictors, and their four log-transformed counterparts. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it summarizes abundance, altitude, and the natural logs of patch.area, distance.nearest.patch, distance.larger.patch, and years.isolation in forest.birds, alongside the raw versions of those four. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -797,7 +847,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-5-answer
+#| label: interactions-and-explanatory-model-selection-6-answer
 #| echo: true
 forest.birds |>
   mutate(
@@ -826,19 +876,19 @@ forest.birds |>
 
 ###
 
-Bird `abundance` (`mean = 19.5`, `median = 21.0`, range `1.5` to `39.6`) and `altitude` (`mean = 146`, `median = 140` m) are already reasonably symmetric, whereas raw `patch.area` spans four orders of magnitude (`0.1` to `1,771` hectares, `mean = 69.3` vs. `median = 7.5`) until natural log transformation aligns its `mean` (`2.15`) and `median` (`2.01`).
+Exploring distributions and taming skew is the first step of model selection. Raw `patch.area` spans 0.1 to 1,771 hectares, but its natural log has a mean, 2.15, close to its median, 2.01.
 
-### Exercise 6
+### Exercise 7
 
-Examine pairwise linear associations among `abundance` and the five numerical predictors (`log_area`, `log_dist_nearest`, `log_dist_larger`, `altitude`, and `log_yrs_isolation`) to spot strong candidates and redundant collinear pairs. Replace the code in that chunk so that it computes the pairwise correlation matrix rounded to 2 decimal places as a tibble with a `variable` column. Render.
+Replace the code in that chunk with the correlation matrix of `abundance`, `altitude`, and the four logged predictors. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-6
+#| label: interactions-and-explanatory-model-selection-7
 #| echo: false
 learnr2::question(
-  "Examine pairwise linear associations among abundance and the five numerical predictors (log_area, log_dist_nearest, log_dist_larger, altitude, and log_yrs_isolation) to spot strong candidates and redundant collinear pairs. Replace the code in that chunk so that it computes the pairwise correlation matrix rounded to 2 decimal places as a tibble with a variable column. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk with the correlation matrix of abundance, altitude, and the four logged predictors. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -847,7 +897,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-6-answer
+#| label: interactions-and-explanatory-model-selection-7-answer
 #| echo: true
 forest.birds |>
   transmute(
@@ -865,19 +915,19 @@ forest.birds |>
 
 ###
 
-`abundance` correlates strongly with `log_area` (`0.74`) and moderately with `log_yrs_isolation` (`-0.48`) and `altitude` (`0.39`), whereas `log_dist_nearest` (`0.13`) and `log_dist_larger` (`0.12`) barely correlate with `abundance` while correlating strongly with each other (`0.60`).
+`abundance` correlates strongly with log area (0.74). The two log distances barely correlate with `abundance` but correlate with each other (0.60), so they are partly redundant.
 
-### Exercise 7
+### Exercise 8
 
-Step 2 of explanatory selection fits an initial model with the promising predictors identified during exploration: `log_area`, `altitude`, `log_yrs_isolation`, and the five-level factor `grazing.intensity` (`"light"`, `"less than average"`, `"average"`, `"moderately heavy"`, `"heavy"`). Replace the code in that chunk so that it fits this initial regression on `forest.birds` and returns its tidy coefficient table. Render.
+Replace the code in that chunk so that it fits `abundance` on log area, `altitude`, log years of isolation, and `grazing.intensity`, and shows the coefficients. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-7
+#| label: interactions-and-explanatory-model-selection-8
 #| echo: false
 learnr2::question(
-  "Step 2 of explanatory selection fits an initial model with the promising predictors identified during exploration: log_area, altitude, log_yrs_isolation, and the five-level factor grazing.intensity (\"light\", \"less than average\", \"average\", \"moderately heavy\", \"heavy\"). Replace the code in that chunk so that it fits this initial regression on forest.birds and returns its tidy coefficient table. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it fits abundance on log area, altitude, log years of isolation, and grazing.intensity, and shows the coefficients. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -886,7 +936,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-7-answer
+#| label: interactions-and-explanatory-model-selection-8-answer
 #| echo: true
 forest.birds |>
   mutate(
@@ -899,19 +949,19 @@ forest.birds |>
 
 ###
 
-Once `log_area` (`+3.12`, $p = 1.31 \times 10^{-6}$) and `grazing.intensity` are controlled for, `altitude` ($p = 0.713$) and `log_yrs_isolation` ($p = 0.946$) contribute virtually nothing, and among the four grazing indicators relative to `"light"` only `"heavy"` grazing (`-11.74`, $p = 0.00936$) differs meaningfully from zero.
+Once log area and grazing are in the model, `altitude` (p = 0.713) and log years of isolation (p = 0.946) add almost nothing. Of the grazing levels, only `heavy` differs clearly from `light`.
 
-### Exercise 8
+### Exercise 9
 
-Step 3 compares candidate models by adjusted $R^2$ while respecting the sample-size rule of thumb of at least 10 observations per estimated parameter (at most `5` parameters for `n = 56` patches). Replace the code in that chunk so that it defines `grazing_binary` (`"heavy"` vs. `"not heavy"`, with `"not heavy"` as reference) and compares `n_params`, `r.squared`, `adj.r.squared`, and `sigma` across six models: (1) initial 4-predictor, (2) working `log_area + grazing.intensity`, (3) working plus both log-distances, (4) collapsed `log_area + grazing_binary`, (5) interaction `log_area * grazing_binary`, and (6) the full 6-predictor model. Render.
+Replace the code in that chunk so that it compares the number of parameters, R², adjusted R², and residual standard deviation of six models: the initial four-predictor model, log area with grazing intensity, that model plus both log distances, log area with whether grazing is heavy, those two with their interaction, and all six predictors. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-8
+#| label: interactions-and-explanatory-model-selection-9
 #| echo: false
 learnr2::question(
-  "Step 3 compares candidate models by adjusted R^2 while respecting the sample-size rule of thumb of at least 10 observations per estimated parameter (at most 5 parameters for n = 56 patches). Replace the code in that chunk so that it defines grazing_binary (\"heavy\" vs. \"not heavy\", with \"not heavy\" as reference) and compares n_params, r.squared, adj.r.squared, and sigma across six models: (1) initial 4-predictor, (2) working log_area + grazing.intensity, (3) working plus both log-distances, (4) collapsed log_area + grazing_binary, (5) interaction log_area * grazing_binary, and (6) the full 6-predictor model. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it compares the number of parameters, R², adjusted R², and residual standard deviation of six models: the initial four-predictor model, log area with grazing intensity, that model plus both log distances, log area with whether grazing is heavy, those two with their interaction, and all six predictors. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -920,7 +970,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-8-answer
+#| label: interactions-and-explanatory-model-selection-9-answer
 #| echo: true
 fb <- forest.birds |>
   mutate(
@@ -949,19 +999,19 @@ list(
 
 ###
 
-Dropping `altitude` and `log_yrs_isolation` raises adjusted $R^2$ from `0.688` to `0.700`, and collapsing the four non-heavy grazing levels into `grazing_binary` achieves the highest adjusted $R^2$ (`0.714`, $R^2 = 0.724$) and lowest residual error (`sigma = 5.74` birds) with just `3` parameters (`18.7` patches per parameter), easily outperforming the over-parameterized 10-parameter full model (`adj.r.squared = 0.676`).
+The model with log area and heavy grazing has the highest adjusted $R^2$, 0.714, with just 3 parameters. A rule of thumb asks for at least 10 observations per parameter, so 56 patches support at most 5.
 
-### Exercise 9
+### Exercise 10
 
-Step 4 inspects the final selected model `abundance ~ log_area + grazing_binary` and checks where its residuals are most and least accurate. Replace the code in that chunk so that it fits the final model and outputs its tidy coefficient table with 95% confidence intervals alongside the residual standard deviation in `"not heavy"` patches (`sd_resid_not_heavy`) and `"heavy"` patches (`sd_resid_heavy`). Render.
+Replace the code in that chunk so that it fits the final model, `abundance` on log area and heavy grazing, and shows its coefficients with 95% confidence intervals and the residual standard deviation in heavy and other patches. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-9
+#| label: interactions-and-explanatory-model-selection-10
 #| echo: false
 learnr2::question(
-  "Step 4 inspects the final selected model abundance ~ log_area + grazing_binary and checks where its residuals are most and least accurate. Replace the code in that chunk so that it fits the final model and outputs its tidy coefficient table with 95% confidence intervals alongside the residual standard deviation in \"not heavy\" patches (sd_resid_not_heavy) and \"heavy\" patches (sd_resid_heavy). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it fits the final model, abundance on log area and heavy grazing, and shows its coefficients with 95% confidence intervals and the residual standard deviation in heavy and other patches. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -970,7 +1020,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-9-answer
+#| label: interactions-and-explanatory-model-selection-10-answer
 #| echo: true
 fb <- forest.birds |>
   mutate(
@@ -992,19 +1042,19 @@ tidy(m_final, conf.int = TRUE) |>
 
 ###
 
-Holding grazing regime fixed, each 1-unit increase in `log_area` (multiplying patch area by $e \approx 2.72$) predicts `+3.18` additional birds (95% CI `2.27` to `4.09`), while heavy grazing lowers mean abundance by `-11.58` birds (95% CI `-15.56` to `-7.59`). Residual spread is substantially smaller in the 13 heavily grazed patches (`SD = 3.53`) than in the 43 lightly-to-moderately grazed patches (`SD = 6.17`, where residuals span `-16.0` to `+11.8`), suggesting unmeasured habitat features matter most when livestock grazing is not severe.
+Holding grazing fixed, each 1-unit increase in log area predicts 3.18 more birds, and heavy grazing lowers abundance by 11.58 birds. Residuals spread less in heavily grazed patches.
 
-### Exercise 10
+### Exercise 11
 
-Create an exploratory scatterplot of the final `forest.birds` explanatory model. Replace the code in that chunk so that it plots `abundance` against `log_area` colored by `grazing_binary` (`"Light to moderately heavy"` vs. `"Heavy grazing"`) and overlays the parallel fitted regression lines from `abundance ~ log_area + grazing_binary`. Render.
+Replace the code in that chunk with a scatterplot of `abundance` against log area, colored by heavy grazing, with the parallel fitted lines from the final model. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-10
+#| label: interactions-and-explanatory-model-selection-11
 #| echo: false
 learnr2::question(
-  "Create an exploratory scatterplot of the final forest.birds explanatory model. Replace the code in that chunk so that it plots abundance against log_area colored by grazing_binary (\"Light to moderately heavy\" vs. \"Heavy grazing\") and overlays the parallel fitted regression lines from abundance ~ log_area + grazing_binary. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a scatterplot of abundance against log area, colored by heavy grazing, with the parallel fitted lines from the final model. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1015,7 +1065,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-10-answer
+#| label: interactions-and-explanatory-model-selection-11-answer
 #| echo: true
 #| fig-alt: "Scatterplot of forest bird abundance (1.5 to 39.6 birds) against log patch area (-2.3 to 7.5 log hectares) for 56 Australian forest patches colored by Light to moderately heavy versus Heavy grazing, with two parallel upward-sloping lines. Both lines climb at +3.18 birds per log-hectare, with the Heavy grazing line shifted 11.6 birds below the Light to moderately heavy line."
 fb_plot <- forest.birds |>
@@ -1035,19 +1085,19 @@ augment(lm(abundance ~ log_area + grazing_binary, data = fb_plot)) |>
 
 ###
 
-Heavily grazed patches cluster tightly near the lower line (`3.80 + 3.18 log_area`) except for one outlier around `14` birds, while patches without heavy grazing follow the upper line (`15.37 + 3.18 log_area`) with wider vertical scatter at intermediate log areas (`0` to `4`, or `1` to `55` hectares).
+Heavily grazed patches cluster near the lower line, while other patches follow the upper line with wider scatter. The two lines are 11.58 birds apart at every patch size.
 
-### Exercise 11
+### Exercise 12
 
-Improve the `forest.birds` explanatory model plot for publication. Add shaded 95% confidence ribbons around both parallel fitted lines from `abundance ~ log_area + grazing_binary`, apply a colorblind-safe palette (`"#0072B2"` for `"Light to moderately heavy"` and `"#D55E00"` for `"Heavy grazing"`), and include clear axis and legend labels, a descriptive title, a subtitle stating the variance explained ($R^2 = 72.4\%$, adjusted $R^2 = 0.714$) and `-11.6`-bird heavy-grazing drop, and a caption citing Loyn (1987) and `openintro::forest.birds` ($n = 56$ patches). Use a minimal theme. Render.
+Improve the plot. Add 95% confidence bands around both lines and use colorblind-safe colors. Add a title, a subtitle stating the main finding, axis and legend labels, a caption, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-11
+#| label: interactions-and-explanatory-model-selection-12
 #| echo: false
 learnr2::question(
-  "Improve the forest.birds explanatory model plot for publication. Add shaded 95% confidence ribbons around both parallel fitted lines from abundance ~ log_area + grazing_binary, apply a colorblind-safe palette (\"#0072B2\" for \"Light to moderately heavy\" and \"#D55E00\" for \"Heavy grazing\"), and include clear axis and legend labels, a descriptive title, a subtitle stating the variance explained (R^2 = 72.4%, adjusted R^2 = 0.714) and -11.6-bird heavy-grazing drop, and a caption citing Loyn (1987) and openintro::forest.birds (n = 56 patches). Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add 95% confidence bands around both lines and use colorblind-safe colors. Add a title, a subtitle stating the main finding, axis and legend labels, a caption, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1058,7 +1108,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-11-answer
+#| label: interactions-and-explanatory-model-selection-12-answer
 #| echo: true
 #| fig-alt: "Polished scatterplot with 95% confidence ribbons of mean bird abundance per 20-minute count versus log habitat patch area (log hectares) across 56 Victorian forest patches, colored in blue for Light to moderately heavy grazing and vermilion for Heavy grazing. Both parallel regression trajectories climb by 3.18 birds per log-hectare while heavy grazing depresses predicted bird abundance by 11.6 birds across patch sizes, explaining 72.4% of overall variance."
 fb_plot <- forest.birds |>
@@ -1098,9 +1148,34 @@ fb_plot |>
 
 ###
 
-Had `grazing.intensity` been forced into the regression as a continuous `1`-to-`5` integer, the model would have assumed equal bird losses from `"light"` to `"less than average"` and from `"moderately heavy"` to `"heavy"`, obscuring the sharp ecological threshold where intense livestock grazing strips understory bird habitat.
+Treating `grazing.intensity` as a 1-to-5 number would assume equal bird losses between each pair of levels. That would hide the sharp threshold at heavy grazing.
 
-### Exercise 12
+### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: interactions-and-explanatory-model-selection-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic plots bird abundance against log patch area for 56 forest patches, with parallel fitted lines for heavily grazed and other patches. Abundance rises with patch area, heavily grazed patches have about 11.6 fewer birds, and the model explains 72.4% of the variance.
+
+###
+
+Log area is the strongest single predictor of abundance, with a correlation of 0.74. Heavy grazing adds information that area alone does not.
+
+### Exercise 14
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -1111,7 +1186,7 @@ Model NHANES cholesterol interactions and forest bird abundance
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: interactions-and-explanatory-model-selection-12
+#| label: interactions-and-explanatory-model-selection-14
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Model NHANES cholesterol interactions and forest bird abundance In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -1130,13 +1205,13 @@ d42b881 (HEAD -> main, origin/main) Model NHANES cholesterol interactions and fo
 
 ###
 
-Whether adjusting for confounders in clinical epidemiology or selecting explanatory habitat features in ecology, multiple regression always pairs domain-guided variable specification with critical residual diagnostics.
+Model selection for explanation favors a few interpretable predictors, chosen with subject knowledge, over every variable available.
 
 ## Summary
 
-This tutorial covered [Chapter 7: Multiple Linear Regression](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_multiple_linear_regression_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You have learned how to adjust for confounding variables in observational studies, evaluate multiple regression models with residual diagnostics and adjusted $R^2$, incorporate multi-level categorical predictors and statistical interactions, and select parsimonious explanatory models.
+This tutorial covered [Chapter 7: Multiple Linear Regression](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_multiple_linear_regression_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You learned how to adjust for confounding, use categorical predictors and interactions, check a model's residuals, and choose a simple explanatory model.
 
-For the clinical cohort study behind `prevend.samp`, read Joosten et al.'s 2014 *PLOS ONE* article "[Statin Use and Cognitive Function: Population-Based Observational Study with Long-Term Follow-Up](https://doi.org/10.1371/journal.pone.0115755)". For deeper guidance on confounder adjustment, interaction specification, and sample-size limits per parameter in biomedical regression, consult Frank Harrell's [*Regression Modeling Strategies*](https://hbiostat.org/rmsc/).
+For the cohort study behind `prevend.samp`, read Joosten et al.'s 2014 *PLOS ONE* article "[Statin Use and Cognitive Function: Population-Based Observational Study with Long-Term Follow-Up](https://doi.org/10.1371/journal.pone.0115755)." For more on confounder adjustment, interactions, and sample size per parameter, see Frank Harrell's [*Regression Modeling Strategies*](https://hbiostat.org/rmsc/).
 
 Many sentences in this tutorial come from the chapter, used under the book's [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
 
@@ -1162,7 +1237,7 @@ Your answer should look like `https://github.com/your-github-username/multiple-r
 
 ###
 
-Your completed report spans confounding adjustment in the Dutch PREVEND cohort, residual diagnostics on California DDS support expenditures, age-by-diabetes cholesterol interactions in NHANES, and explanatory habitat modeling for Victorian forest birds.
+The statin example shows why an observational association needs adjustment: the unadjusted gap of -10.05 points was mostly an age effect.
 
 ### Exercise 2
 
@@ -1190,7 +1265,7 @@ Your answer should look like `https://your-github-username.github.io/multiple-re
 
 ###
 
-Multiple linear regression unifies confounding adjustment, one-way ANOVA, interaction testing, and parsimonious explanatory modeling within a single least-squares framework.
+Confounding adjustment, one-way ANOVA, and interaction tests are all special cases of a single least squares framework, multiple linear regression.
 
 ## Your Answers
 

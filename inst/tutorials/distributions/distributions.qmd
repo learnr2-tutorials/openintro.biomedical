@@ -30,7 +30,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 3: Distributions of Random Variables](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_distributions_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You will learn how to compute expectations, variances, and correlations for discrete and paired random variables, model biomedical counts and waiting times with the binomial, Poisson, geometric, negative binomial, and hypergeometric distributions, and evaluate normal approximations and quantile-quantile diagnostics on clinical data.
+This tutorial covers [Chapter 3: Distributions of Random Variables](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_distributions_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You will compute probabilities under discrete and normal models, and check whether real clinical measurements follow a normal distribution. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -68,7 +68,7 @@ analysis_files
 
 ###
 
-A *random variable* assigns a numerical summary—such as the number of lung cancer patients out of 20 who respond to an experimental therapy—to each outcome of a random phenomenon, and its *probability distribution* assigns probabilities summing to `1.00` across all possible values.
+A *random variable* assigns a number, such as the count of patients out of 20 who respond to a therapy, to each outcome of a random process. Its *probability distribution* gives the probability of each value, and those probabilities sum to 1.
 
 ### Exercise 2
 
@@ -97,15 +97,15 @@ library(scales)
 
 ###
 
-Base R provides probability density, cumulative probability, quantile, and simulation tools for every named distribution in Chapter 3, while **openintro** supplies clinical datasets including `nhanes.samp.adult.500` and `thermometry` for testing whether real physiological measurements follow a normal model.
+Base R computes probabilities, quantiles, and random draws for every distribution in Chapter 3. **openintro** supplies the clinical datasets, `nhanes.samp.adult.500` and `thermometry`, used here to test whether real measurements follow a normal model.
 
 ## Discrete Distributions and Correlated Random Variables
 
-A discrete random variable $X$ has expected value $E(X) = \sum x_i P(X = x_i)$ and variance $\text{Var}(X) = \sum (x_i - \mu)^2 P(X = x_i)$. This section applies discrete expectation, correlated joint distributions, and the binomial, Poisson, geometric, negative binomial, and hypergeometric models to clinical trials, health insurance plans, emergency admissions, and laboratory assays.
+The expected value of a discrete random variable weights each value by its probability. This section computes means, variances, and probabilities for discrete models of health insurance costs, clinical trials, and hospital admissions.
 
 ### Exercise 1
 
-Consider the Harvard University HMO health plan from Example 3.3, which charges a \$79 monthly premium (\$948 per year) plus a \$20 co-payment per clinic or physical therapy visit. Over 10 years, an employee had `1`, `3`, `4`, and `8` annual visits with probabilities `0.30`, `0.40`, `0.20`, and `0.10`. Add a chunk to `analysis.qmd` that builds this four-row distribution, calculates annual `cost` for each visit count, and summarizes the expected annual cost `mean_cost`, variance `var_cost`, and standard deviation `sd_cost`. Render.
+In Example 3.3, a Harvard University HMO plan charges a \$79 monthly premium and a \$20 co-payment per visit. An employee makes 1, 3, 4, or 8 visits a year, with probabilities 0.30, 0.40, 0.20, and 0.10. Add a chunk to `analysis.qmd` that calculates the mean, variance, and standard deviation of the annual cost. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -113,7 +113,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-distributions-and-correlated-random-variables-1
 #| echo: false
 learnr2::question(
-  "Consider the Harvard University HMO health plan from Example 3.3, which charges a $79 monthly premium ($948 per year) plus a $20 co-payment per clinic or physical therapy visit. Over 10 years, an employee had 1, 3, 4, and 8 annual visits with probabilities 0.30, 0.40, 0.20, and 0.10. Add a chunk to analysis.qmd that builds this four-row distribution, calculates annual cost for each visit count, and summarizes the expected annual cost mean_cost, variance var_cost, and standard deviation sd_cost. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In Example 3.3, a Harvard University HMO plan charges a $79 monthly premium and a $20 co-payment per visit. An employee makes 1, 3, 4, or 8 visits a year, with probabilities 0.30, 0.40, 0.20, and 0.10. Add a chunk to analysis.qmd that calculates the mean, variance, and standard deviation of the annual cost. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -138,11 +138,11 @@ tibble(
 
 ###
 
-Annual HMO costs take values \$968, \$1,008, \$1,028, and \$1,108, yielding an expected annual cost of $\mu = \$1,010.00$, variance $\sigma^2 = 1,556$, and standard deviation $\sigma = \$39.45$. Adding the fixed \$948 annual premium shifts the mean up by \$948 without changing the variance or standard deviation of visit co-payments at all.
+The expected annual cost is \$1,010, with a standard deviation of \$39.45. The fixed \$948 premium raises the mean but adds nothing to the variance, which comes only from the co-payments.
 
 ### Exercise 2
 
-In Section 3.6, the employee ($X \in \{968, 1008, 1028, 1108\}$) shares expenses with a domestic partner ($Y \in \{968, 988\}$) whose joint probabilities `p_xy` across the four employee rows (`968` then `988` in each row) are `0.18`, `0.12`, `0.15`, `0.25`, `0.04`, `0.16`, `0.03`, and `0.07`. Replace the code in that chunk so that it stores this eight-row joint distribution and computes each row's marginal employee probability `p_x`, marginal partner probability `p_y`, independence product `indep_prod = p_x * p_y`, and conditional probability `p_y_given_x = p_xy / p_x`. Render.
+In Section 3.6, the employee's partner has an annual cost of \$968 or \$988. For employee costs of \$968, \$1,008, \$1,028, and \$1,108, the joint probabilities, partner's \$968 first, are 0.18 and 0.12, 0.15 and 0.25, 0.04 and 0.16, and 0.03 and 0.07. Replace the code in that chunk with this joint distribution. For each row, add both marginal probabilities, their product, and the partner's conditional probability given the employee's cost. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -150,7 +150,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-distributions-and-correlated-random-variables-2
 #| echo: false
 learnr2::question(
-  "In Section 3.6, the employee (X in {968, 1008, 1028, 1108}) shares expenses with a domestic partner (Y in {968, 988}) whose joint probabilities p_xy across the four employee rows (968 then 988 in each row) are 0.18, 0.12, 0.15, 0.25, 0.04, 0.16, 0.03, and 0.07. Replace the code in that chunk so that it stores this eight-row joint distribution and computes each row's marginal employee probability p_x, marginal partner probability p_y, independence product indep_prod = p_x * p_y, and conditional probability p_y_given_x = p_xy / p_x. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In Section 3.6, the employee's partner has an annual cost of $968 or $988. For employee costs of $968, $1,008, $1,028, and $1,108, the joint probabilities, partner's $968 first, are 0.18 and 0.12, 0.15 and 0.25, 0.04 and 0.16, and 0.03 and 0.07. Replace the code in that chunk with this joint distribution. For each row, add both marginal probabilities, their product, and the partner's conditional probability given the employee's cost. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -176,11 +176,11 @@ tibble(
 
 ###
 
-Marginally, the partner spends \$968 with probability `0.40` and \$988 with probability `0.60`, yet given $X = \$968$ those conditional probabilities flip to `0.60` and `0.40` (`p_xy = 0.18` versus `indep_prod = 0.12`). Because knowing $X$ alters the distribution of $Y$, the couple's annual health expenses are dependent random variables.
+Overall, the partner spends \$968 with probability 0.40, but when the employee spends \$968, that probability rises to 0.60. Knowing one cost changes the distribution of the other, so the couple's costs are dependent random variables.
 
 ### Exercise 3
 
-Replace the code in that chunk so that it summarizes the couple's eight-row joint HMO distribution with `mean_x`, `sd_x`, `mean_y`, `sd_y`, exact correlation `rho`, expected combined cost `mean_total = mean_x + mean_y`, combined standard deviation assuming independence `sd_indep`, and true combined standard deviation accounting for correlation `sd_corr`. Render.
+Replace the code in that chunk so that it calculates each person's mean and standard deviation, the correlation between their costs, and the couple's combined mean and standard deviation, both assuming independence and allowing for the correlation. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -188,7 +188,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-distributions-and-correlated-random-variables-3
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it summarizes the couple's eight-row joint HMO distribution with mean_x, sd_x, mean_y, sd_y, exact correlation rho, expected combined cost mean_total = mean_x + mean_y, combined standard deviation assuming independence sd_indep, and true combined standard deviation accounting for correlation sd_corr. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it calculates each person's mean and standard deviation, the correlation between their costs, and the couple's combined mean and standard deviation, both assuming independence and allowing for the correlation. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -220,11 +220,11 @@ tibble(
 
 ###
 
-Linearity of expectation keeps the couple's expected combined cost at $\$1,010 + \$980 = \$1,990$ regardless of dependence, whereas positive correlation ($\rho = 0.217$, reflecting shared illnesses such as household flu transmission) inflates the combined standard deviation from \$40.64 under independence to \$42.65.
+The positive correlation, 0.217, raises the combined standard deviation from \$40.64 under independence to \$42.65. Correlation changes the variance of a sum, but not its mean.
 
 ### Exercise 4
 
-In Example 3.21, the May 2015 Medical College Admission Test (MCAT) scored four sections (`"Chem/Phys"`, `"Critical Analysis"`, `"Living Systems"`, and `"Behavior"`) with means of `125` each and standard deviations `3.0`, `3.0`, `3.0`, and `3.1`, while the reported total score had mean `500` and standard deviation `10.6`. Replace the code in that chunk so that it computes `total_mean`, the independent sum variance `var_indep` and standard deviation `sd_indep`, the observed total variance `var_observed = 10.6^2`, and the excess covariance contribution `extra_cov_sum = var_observed - var_indep`. Render.
+In Example 3.21, the four sections of the May 2015 MCAT each have mean 125, with standard deviations 3.0, 3.0, 3.0, and 3.1. The total score has standard deviation 10.6. Replace the code in that chunk so that it compares the variance of the total under independence with the observed variance. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -232,7 +232,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-distributions-and-correlated-random-variables-4
 #| echo: false
 learnr2::question(
-  "In Example 3.21, the May 2015 Medical College Admission Test (MCAT) scored four sections (\"Chem/Phys\", \"Critical Analysis\", \"Living Systems\", and \"Behavior\") with means of 125 each and standard deviations 3.0, 3.0, 3.0, and 3.1, while the reported total score had mean 500 and standard deviation 10.6. Replace the code in that chunk so that it computes total_mean, the independent sum variance var_indep and standard deviation sd_indep, the observed total variance var_observed = 10.6^2, and the excess covariance contribution extra_cov_sum = var_observed - var_indep. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In Example 3.21, the four sections of the May 2015 MCAT each have mean 125, with standard deviations 3.0, 3.0, 3.0, and 3.1. The total score has standard deviation 10.6. Replace the code in that chunk so that it compares the variance of the total under independence with the observed variance. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -260,11 +260,11 @@ tibble(
 
 ###
 
-If the four MCAT sections were independent, total variance would be only `36.61` (`sd_indep = 6.05`), less than one-third of the observed variance `112.36` (`sd_observed = 10.6`). The extra `75.75` variance units come from strong positive correlations across sections because examinees who prepare well for one scientific domain tend to score well on the others.
+If the four sections were independent, the total's variance would be 36.61, less than a third of the observed 112.36. The extra variance comes from positive correlations: examinees who do well on one section tend to do well on the others.
 
 ### Exercise 5
 
-Turn to Section 3.2's binomial model $X \sim \text{Bin}(n, p)$ for two Chapter 3 studies: the advanced lung cancer trial (`n = 20`, response probability `p = 0.20`, benchmark count `k = 4`) and Stanley Milgram's obedience experiment (`n = 8`, refusal probability `p = 0.35`, benchmark count `k = 3`). Replace the code in that chunk so that it creates a two-row table and computes `expected = n * p`, `sd`, the exact probability of `k` successes `prob_exact_k`, the cumulative probability of at most `k` successes `prob_at_most_k`, and (for the 20-patient lung cancer trial) the upper-tail probability of `12` or more responders `prob_12_plus`. Render.
+Section 3.2 applies the binomial model to a lung cancer trial of 20 patients, each responding with probability 0.20, and to Milgram's obedience experiment, with 8 people, each refusing with probability 0.35. Replace the code in that chunk so that it calculates each study's mean, standard deviation, and probabilities of exactly and of at most 4 responders or 3 refusers. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -272,7 +272,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-distributions-and-correlated-random-variables-5
 #| echo: false
 learnr2::question(
-  "Turn to Section 3.2's binomial model X ~ Bin(n, p) for two Chapter 3 studies: the advanced lung cancer trial (n = 20, response probability p = 0.20, benchmark count k = 4) and Stanley Milgram's obedience experiment (n = 8, refusal probability p = 0.35, benchmark count k = 3). Replace the code in that chunk so that it creates a two-row table and computes expected = n * p, sd, the exact probability of k successes prob_exact_k, the cumulative probability of at most k successes prob_at_most_k, and (for the 20-patient lung cancer trial) the upper-tail probability of 12 or more responders prob_12_plus. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Section 3.2 applies the binomial model to a lung cancer trial of 20 patients, each responding with probability 0.20, and to Milgram's obedience experiment, with 8 people, each refusing with probability 0.35. Replace the code in that chunk so that it calculates each study's mean, standard deviation, and probabilities of exactly and of at most 4 responders or 3 refusers. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -304,11 +304,11 @@ tibble(
 
 ###
 
-In the 20-patient lung cancer study ($\mu = 4$, $\sigma = 1.79$), observing `12` or more responders under a 20% baseline response rate has exact probability `0.000102` (about 1 in 9,800), whereas in Milgram's 8-person sample ($\mu = 2.8$, $\sigma = 1.35$), exactly `3` refusers occurs with probability `0.279` and at most `3` occurs with probability `0.706`.
+The trial expects 4 responders, with a standard deviation of 1.79. If each patient responded with probability 0.20, the trial would see 12 or more responders with probability 0.000102, about once in 9,800 trials.
 
 ### Exercise 6
 
-In Section 3.4, New York City hospitals admit an average of $\lambda = 4.4$ patients per day for acute myocardial infarction (AMI). Replace the code in that chunk so that it models NYC AMI hospitalizations under a Poisson distribution across a `"Single day (1 day)"` (`days = 1`) and a `"Full week (7 days)"` (`days = 7`), computing `rate_lambda = 4.4 * days`, `sd_events`, the probability of exactly `2` admissions `prob_exact_2`, the probability of at most `2` admissions `prob_at_most_2`, and the probability of at least `3` admissions `prob_at_least_3`. Render.
+In Section 3.4, New York City hospitals admit an average of 4.4 patients a day for acute myocardial infarction (AMI). Replace the code in that chunk so that it uses a Poisson model to calculate, for one day and for one week, the mean, the standard deviation, and the probabilities of exactly 2, at most 2, and at least 3 admissions. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -316,7 +316,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-distributions-and-correlated-random-variables-6
 #| echo: false
 learnr2::question(
-  "In Section 3.4, New York City hospitals admit an average of lambda = 4.4 patients per day for acute myocardial infarction (AMI). Replace the code in that chunk so that it models NYC AMI hospitalizations under a Poisson distribution across a \"Single day (1 day)\" (days = 1) and a \"Full week (7 days)\" (days = 7), computing rate_lambda = 4.4 * days, sd_events, the probability of exactly 2 admissions prob_exact_2, the probability of at most 2 admissions prob_at_most_2, and the probability of at least 3 admissions prob_at_least_3. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In Section 3.4, New York City hospitals admit an average of 4.4 patients a day for acute myocardial infarction (AMI). Replace the code in that chunk so that it uses a Poisson model to calculate, for one day and for one week, the mean, the standard deviation, and the probabilities of exactly 2, at most 2, and at least 3 admissions. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -342,11 +342,11 @@ tibble(
 
 ###
 
-On a single day ($\lambda = 4.4$, $\sigma = 2.10$), seeing `2` or fewer AMI admissions is fairly plausible (`0.185`), whereas across a 7-day week ($\lambda t = 30.8$, $\sigma = 5.55$) seeing `2` or fewer admissions drops to $2.13 \times 10^{-11}$, making at least `3` weekly admissions virtually certain.
+On a single day, 2 or fewer AMI admissions has probability 0.185. Over a week, with a mean of 30.8, the same count is almost impossible.
 
 ### Exercise 7
 
-Section 3.5 generalizes waiting times from the geometric distribution ($r = 1$st success on trial $k$) to the negative binomial distribution ($r$th success on trial $k$), noting that R parameterizes both by the number of failures $k - r$ preceding the $r$th success. Replace the code in that chunk so that it compares Milgram's waiting time until the `1`st refuser ($r = 1$, `p = 0.35`, `target_trial = 3`) with a laboratory assistant's attempts to obtain `4` successful plant RNA extractions ($r = 4$, `p = 0.80`, `target_trial = 5`), computing `mean_trials`, `sd_trials`, exact probability on `target_trial`, and cumulative probability within `target_trial` attempts. Render.
+Replace the code in that chunk so that it compares two waiting times from Section 3.5: until the first Milgram refuser, each with probability 0.35, and until 4 successful RNA extractions, each with probability 0.80. For each, calculate the mean, the standard deviation, and the chances of finishing exactly on, and by, trial 3 or attempt 5. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -354,7 +354,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-distributions-and-correlated-random-variables-7
 #| echo: false
 learnr2::question(
-  "Section 3.5 generalizes waiting times from the geometric distribution (r = 1st success on trial k) to the negative binomial distribution (rth success on trial k), noting that R parameterizes both by the number of failures k - r preceding the rth success. Replace the code in that chunk so that it compares Milgram's waiting time until the 1st refuser (r = 1, p = 0.35, target_trial = 3) with a laboratory assistant's attempts to obtain 4 successful plant RNA extractions (r = 4, p = 0.80, target_trial = 5), computing mean_trials = r / p, sd_trials, exact probability on target_trial, and cumulative probability within target_trial attempts. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it compares two waiting times from Section 3.5: until the first Milgram refuser, each with probability 0.35, and until 4 successful RNA extractions, each with probability 0.80. For each, calculate the mean, the standard deviation, and the chances of finishing exactly on, and by, trial 3 or attempt 5. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -381,11 +381,11 @@ tibble(
 
 ###
 
-Waiting for the first Milgram refuser requires `2.86` participants on average (`0.148` chance on trial `3` and `0.725` within `3` trials), while achieving `4` successful RNA extractions at `p = 0.80` averages `5.00` attempts, with probability `0.328` of finishing on attempt `5` (`1` failure) and `0.737` of finishing within `5` attempts.
+The geometric distribution waits for the first success, and the negative binomial waits for a later one. The first refuser takes 2.86 participants on average, while 4 successful extractions take 5.00 attempts.
 
 ### Exercise 8
 
-When individuals are sampled *without replacement* from a finite population of size $N$ containing $m$ successes, counts follow a hypergeometric distribution rather than a binomial distribution. Replace the code in that chunk so that it compares exact hypergeometric and binomial probabilities (`prob_hyper` versus `prob_binom`) and standard deviations (`sd_hyper` versus `sd_binom`) across three Chapter 3 scenarios: `1` marked deer in a recapture sample of `n = 3` from `N = 9` deer with `m = 4` marked, exactly `6` smokers in `n = 10` patients from a clinic list of `N = 120` with `m = 30` smokers, and at least `2` smokers in that same clinic sample. Render.
+Replace the code in that chunk so that it compares hypergeometric and binomial probabilities and standard deviations in three cases: 1 marked deer in a sample of 3 from 9 deer, 4 of them marked, and exactly 6 and at least 2 smokers in a sample of 10 from a clinic of 120 patients, 30 of them smokers. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -393,7 +393,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-distributions-and-correlated-random-variables-8
 #| echo: false
 learnr2::question(
-  "When individuals are sampled without replacement from a finite population of size N containing m successes, counts follow a hypergeometric distribution rather than a binomial distribution. Replace the code in that chunk so that it compares exact hypergeometric and binomial probabilities (prob_hyper versus prob_binom) and standard deviations (sd_hyper versus sd_binom) across three Chapter 3 scenarios: 1 marked deer in a recapture sample of n = 3 from N = 9 deer with m = 4 marked, exactly 6 smokers in n = 10 patients from a clinic list of N = 120 with m = 30 smokers, and at least 2 smokers in that same clinic sample. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it compares hypergeometric and binomial probabilities and standard deviations in three cases: 1 marked deer in a sample of 3 from 9 deer, 4 of them marked, and exactly 6 and at least 2 smokers in a sample of 10 from a clinic of 120 patients, 30 of them smokers. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -430,11 +430,11 @@ tibble(
 
 ###
 
-When a large fraction of the population is sampled (`3` of `9` deer), sampling without replacement noticeably concentrates outcomes around the mean (`prob_hyper = 0.476` vs. `prob_binom = 0.412`, and `sd_hyper = 0.745` vs. `0.861`), whereas when `n / N` is under 10% (`10` of `120` clinic patients), hypergeometric (`0.768`, `sd = 1.32`) and binomial (`0.756`, `sd = 1.37`) results are nearly indistinguishable.
+Sampling 3 of 9 deer *without replacement* gives a hypergeometric count with less spread than the binomial, a standard deviation of 0.745 against 0.861. When the sample is under 10% of the population, the two models nearly agree.
 
 ### Exercise 9
 
-Reproduce Figure 3.18's simulation of one year (`365` days) of New York City daily AMI hospitalizations (`lambda = 4.4`) with random seed `1`. Replace the code in that chunk so that it simulates `365` Poisson counts, then summarizes the simulated sample mean `sim_mean`, sample variance `sim_var`, sample standard deviation `sim_sd`, and maximum daily count `max_adm` alongside the theoretical Poisson mean and variance of `4.4`. Render.
+Figure 3.18 simulates a year of daily AMI admissions in New York City. Replace the code in that chunk so that, with seed 1, it simulates 365 days from a Poisson model with mean 4.4 and reports the sample mean, variance, standard deviation, and maximum. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -442,7 +442,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-distributions-and-correlated-random-variables-9
 #| echo: false
 learnr2::question(
-  "Reproduce Figure 3.18's simulation of one year (365 days) of New York City daily AMI hospitalizations (lambda = 4.4) with random seed 1. Replace the code in that chunk so that it simulates 365 Poisson counts, then summarizes the simulated sample mean sim_mean, sample variance sim_var, sample standard deviation sim_sd, and maximum daily count max_adm alongside the theoretical Poisson mean and variance of 4.4. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Figure 3.18 simulates a year of daily AMI admissions in New York City. Replace the code in that chunk so that, with seed 1, it simulates 365 days from a Poisson model with mean 4.4 and reports the sample mean, variance, standard deviation, and maximum. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -469,11 +469,11 @@ tibble(
 
 ###
 
-Across 365 simulated days, daily AMI admissions average `4.39` with sample variance `4.01` (`sim_sd = 2.00`) and peak at `11` admissions on a single day, closely tracking the defining Poisson property that the mean and variance both equal $\lambda = 4.4$.
+The simulated days average 4.39 admissions, with a variance of 4.01. A Poisson distribution has a variance equal to its mean, here 4.4.
 
 ### Exercise 10
 
-Replace the code in that chunk so that it plots a side-by-side bar chart comparing the binomial probability mass function for the 20-patient lung cancer trial (`n = 20`, `p = 0.20`) and a Poisson probability mass function with the same expected count (`lambda = 4.0`) across counts `0` through `14`. Render.
+Replace the code in that chunk with a bar chart that sets, side by side, the binomial probabilities for the 20-patient lung cancer trial and the Poisson probabilities for the same mean of 4, for counts 0 through 14. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -481,7 +481,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: discrete-distributions-and-correlated-random-variables-10
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it plots a side-by-side bar chart comparing the binomial probability mass function for the 20-patient lung cancer trial (n = 20, p = 0.20) and a Poisson probability mass function with the same expected count (lambda = 4.0) across counts 0 through 14. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a bar chart that sets, side by side, the binomial probabilities for the 20-patient lung cancer trial and the Poisson probabilities for the same mean of 4, for counts 0 through 14. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -507,11 +507,11 @@ tibble(k = 0:14) |>
 
 ###
 
-Although both models share expected count $\mu = 4.0$, the binomial variance $np(1-p) = 3.20$ is smaller than the Poisson variance $\lambda = 4.00$, giving the binomial distribution a taller peak at `k = 4` (`0.218` vs. `0.195`) and a lighter upper tail.
+Both models have a mean of 4, but the binomial variance, 3.20, is smaller than the Poisson variance, 4.00. So the binomial has a taller peak and a lighter right tail.
 
 ### Exercise 11
 
-Improve the discrete probability comparison plot so it contrasts all three count regimes with expected value `4` across `k = 0` to `14`: sampling `20` patients without replacement from a 60-patient clinic cohort with `12` responders (`Hypergeometric (N = 60)`), `20` independent trial patients at `p = 0.20` (`Binomial (n = 20, p = 0.20)`), and rare-event arrivals (`Poisson (lambda = 4)`). Format y-axis probabilities as percentages, set even integer x-axis breaks, use a colorblind-safe palette and minimal theme, and add an informative title, subtitle citing the three exact standard deviations (`1.47`, `1.79`, and `2.00`), axis and legend titles, and caption. Render.
+Improve the plot, and add a third model with mean 4: a hypergeometric for drawing 20 patients from a clinic of 60 with 12 responders. Show probabilities as percentages, use a colorblind-safe palette, and add a title, axis and legend titles, a subtitle that states the main finding, and a caption. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -519,7 +519,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: discrete-distributions-and-correlated-random-variables-11
 #| echo: false
 learnr2::question(
-  "Improve the discrete probability comparison plot so it contrasts all three count regimes with expected value 4 across k = 0 to 14: sampling 20 patients without replacement from a 60-patient clinic cohort with 12 responders (Hypergeometric (N = 60)), 20 independent trial patients at p = 0.20 (Binomial (n = 20, p = 0.20)), and rare-event arrivals (Poisson (lambda = 4)). Format y-axis probabilities as percentages, set even integer x-axis breaks, use a colorblind-safe palette and minimal theme, and add an informative title, subtitle citing the three exact standard deviations (1.47, 1.79, and 2.00), axis and legend titles, and caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot, and add a third model with mean 4: a hypergeometric for drawing 20 patients from a clinic of 60 with 12 responders. Show probabilities as percentages, use a colorblind-safe palette, and add a title, axis and legend titles, a subtitle that states the main finding, and a caption. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -559,11 +559,36 @@ tibble(k = 0:14) |>
 
 ###
 
-Depleting a finite pool without replacement shrinks variance via the finite-population factor $(N - n)/(N - 1)$, independent trials add the $(1 - p)$ Bernoulli factor, and unbounded rare-event arrivals produce the widest tail under the Poisson model.
+The three models share a mean of 4 but have standard deviations of 1.47, 1.79, and 2.00. Drawing from a finite pool without replacement gives the least spread, and rare events with no upper limit give the most.
 
 ### Exercise 12
 
-Commit your changes to `analysis.qmd` with a descriptive message such as `"Complete discrete and correlated random variable analysis"` and push to GitHub:
+Describe what this graphic shows.
+
+```{r}
+#| label: discrete-distributions-and-correlated-random-variables-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The plot compares three count distributions that all have a mean of 4: hypergeometric, binomial, and Poisson. The hypergeometric is the tallest and narrowest, and the Poisson the flattest and widest.
+
+###
+
+A Poisson model needs only a rate, which makes it a natural model for counts of rare events, such as hospital admissions, that have no fixed number of trials.
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
 
 ```default
 Complete discrete and correlated random variable analysis
@@ -572,10 +597,10 @@ Complete discrete and correlated random variable analysis
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: discrete-distributions-and-correlated-random-variables-12
+#| label: discrete-distributions-and-correlated-random-variables-13
 #| echo: false
 learnr2::question(
-  "Commit your changes to analysis.qmd with a descriptive message such as \"Complete discrete and correlated random variable analysis\" and push to GitHub: Complete discrete and correlated random variable analysis In the bash Terminal, run git log --oneline -3. CP/CR.",
+  "Commit analysis.qmd with the message below, and push. Complete discrete and correlated random variable analysis In the bash Terminal, run git log --oneline -3. CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -591,15 +616,15 @@ a4c91e2 Complete discrete and correlated random variable analysis
 
 ###
 
-Committing after completing a major modeling section creates a clean checkpoint before starting continuous normal distributions and clinical data diagnostics.
+Every distribution in this section is discrete: it gives probabilities to whole-number counts. A continuous distribution, such as the normal, gives probabilities to ranges of values instead.
 
 ## Normal Models, Binomial Approximation, and Normality Checks
 
-A continuous normal distribution $N(\mu, \sigma)$ is symmetric and unimodal, with observations standardized via $Z = (x - \mu) / \sigma$ so that roughly 68%, 95%, and 99.7% fall within 1, 2, and 3 standard deviations of $\mu$. This section applies normal probabilities, continuity-corrected binomial approximations, and normal quantile-quantile diagnostics to Chapter 3 benchmarks, `nhanes.samp.adult.500`, and `thermometry`.
+A normal distribution is symmetric and unimodal, with about 68%, 95%, and 99.7% of observations within 1, 2, and 3 standard deviations of the mean. This section computes normal probabilities and checks whether clinical measurements in `nhanes.samp.adult.500` and `thermometry` follow a normal model.
 
 ### Exercise 1
 
-Guided Practice 3.9 models systolic blood pressure (SBP) in the United States as $N(115, 17.5)$ mm Hg for adults aged 18–39 and $N(136, 40)$ mm Hg for adults aged 60 and older, with hypertension defined as `140` mm Hg or higher. Start a new chunk in `analysis.qmd` that creates a two-row table for `"Adults 18-39"` and `"Adults 60+"` and computes the Z-score of `125` mm Hg (`z_at_125`), the Z-score of the `140` mm Hg hypertension cutoff (`z_hypertension`), and the upper-tail normal probability of hypertension (`prob_hypertension`). Render.
+Guided Practice 3.9 models systolic blood pressure as normal, with mean 115 and standard deviation 17.5 mm Hg for adults aged 18 to 39, and mean 136 and standard deviation 40 for adults 60 and older. Start a new chunk in `analysis.qmd` that calculates, for each group, the Z-scores of 125 and 140 mm Hg and the probability of hypertension, 140 mm Hg or higher. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -607,7 +632,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-models-binomial-approximation-and-normality-checks-1
 #| echo: false
 learnr2::question(
-  "Guided Practice 3.9 models systolic blood pressure (SBP) in the United States as N(115, 17.5) mm Hg for adults aged 18-39 and N(136, 40) mm Hg for adults aged 60 and older, with hypertension defined as 140 mm Hg or higher. Start a new chunk in analysis.qmd that creates a two-row table for \"Adults 18-39\" and \"Adults 60+\" and computes the Z-score of 125 mm Hg (z_at_125), the Z-score of the 140 mm Hg hypertension cutoff (z_hypertension), and the upper-tail normal probability of hypertension (prob_hypertension). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Guided Practice 3.9 models systolic blood pressure as normal, with mean 115 and standard deviation 17.5 mm Hg for adults aged 18 to 39, and mean 136 and standard deviation 40 for adults 60 and older. Start a new chunk in analysis.qmd that calculates, for each group, the Z-scores of 125 and 140 mm Hg and the probability of hypertension, 140 mm Hg or higher. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -632,11 +657,11 @@ tibble(
 
 ###
 
-An SBP of `140` mm Hg sits `1.43` standard deviations above the mean for adults aged 18–39 (`prob_hypertension = 0.0766`, or 7.7%) but only `0.10` standard deviations above the mean for adults aged 60+ (`prob_hypertension = 0.460`, or 46.0%), illustrating how Z-scores contextualize the same clinical threshold across distinct reference populations.
+The hypertension cutoff of 140 mm Hg is 1.43 standard deviations above the mean for younger adults, but only 0.10 for older ones. A Z-score places the same value within each population.
 
 ### Exercise 2
 
-Examples 3.12 and 3.13 model US adult male height as $N(70, 3.3)$ inches alongside the older-adult SBP model $N(136, 40)$ mm Hg. Replace the code in that chunk so that it returns a single-row summary containing the probability a US man stands between `69` and `74` inches (`prob_male_69_to_74`), the `40`th and `97.5`th percentiles of male height (`male_p40` and `male_p975`), and the probability an adult aged 60+ has SBP between `130` and `145` mm Hg (`prob_sbp_130_to_145`). Render.
+Examples 3.12 and 3.13 model US adult male height as normal, with mean 70 and standard deviation 3.3 inches. Replace the code in that chunk so that it calculates the probability that a man is 69 to 74 inches tall, the 40th and 97.5th percentiles of height, and the probability that an adult 60 or older has systolic blood pressure of 130 to 145 mm Hg. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -644,7 +669,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-models-binomial-approximation-and-normality-checks-2
 #| echo: false
 learnr2::question(
-  "Examples 3.12 and 3.13 model US adult male height as N(70, 3.3) inches alongside the older-adult SBP model N(136, 40) mm Hg. Replace the code in that chunk so that it returns a single-row summary containing the probability a US man stands between 69 and 74 inches (prob_male_69_to_74), the 40th and 97.5th percentiles of male height (male_p40 and male_p975), and the probability an adult aged 60+ has SBP between 130 and 145 mm Hg (prob_sbp_130_to_145). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Examples 3.12 and 3.13 model US adult male height as normal, with mean 70 and standard deviation 3.3 inches. Replace the code in that chunk so that it calculates the probability that a man is 69 to 74 inches tall, the 40th and 97.5th percentiles of height, and the probability that an adult 60 or older has systolic blood pressure of 130 to 145 mm Hg. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -665,11 +690,11 @@ tibble(
 
 ###
 
-Subtracting cumulative lower-tail areas shows that `50.6%` of US adult men fall between `69` and `74` inches and `14.9%` of adults aged 60+ have SBP between `130` and `145` mm Hg, while inverse quantiles place the `40`th and `97.5`th male height percentiles at `69.2` and `76.5` inches.
+A range's probability is the area below its top minus the area below its bottom: 50.6% of men are 69 to 74 inches tall. A percentile goes the other way, from a probability to a value.
 
 ### Exercise 3
 
-In Example 3.14, a community health survey samples `400` residents against a `20%` national smoking rate ($np = 80$ and $n(1-p) = 320$, both well above `10`, so $\mu = 80$ and $\sigma = 8$). Replace the code in that chunk so that it compares `exact_binom`, unadjusted normal probability `normal_unadj`, and continuity-corrected normal probability `normal_cc` (expanding discrete cutoffs by `0.5` outward) for two events: the wide left tail `X <= 59` smokers and the narrow range `69 <= X <= 71` smokers. Render.
+In Example 3.14, a survey samples 400 residents, each of whom smokes with probability 0.20. Replace the code in that chunk so that it compares the exact binomial probability with the normal approximation, with and without a continuity correction, for 59 or fewer smokers and for 69 to 71 smokers. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -677,7 +702,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-models-binomial-approximation-and-normality-checks-3
 #| echo: false
 learnr2::question(
-  "In Example 3.14, a community health survey samples 400 residents against a 20% national smoking rate (np = 80 and n * (1 - p) = 320, both well above 10, so mu = 80 and sigma = 8). Replace the code in that chunk so that it compares exact_binom, unadjusted normal probability normal_unadj, and continuity-corrected normal probability normal_cc (expanding discrete cutoffs by 0.5 outward) for two events: the wide left tail X <= 59 smokers and the narrow range 69 <= X <= 71 smokers. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In Example 3.14, a survey samples 400 residents, each of whom smokes with probability 0.20. Replace the code in that chunk so that it compares the exact binomial probability with the normal approximation, with and without a continuity correction, for 59 or fewer smokers and for 69 to 71 smokers. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -712,11 +737,11 @@ tibble(
 
 ###
 
-Over a wide tail (`X <= 59`), the unadjusted normal approximation (`0.00433`) already matches the exact binomial probability (`0.00411`), whereas on the narrow three-count interval `69` to `71`, omitting the `0.5`-unit continuity correction misses a third of the probability (`0.0457` vs. `0.0703` exact) while `[68.5, 71.5]` recovers `0.0687`.
+For a narrow range, such as 69 to 71 smokers, the plain normal approximation misses about a third of the probability. Widening each end by 0.5, the *continuity correction*, gives 0.0687, close to the exact 0.0703.
 
 ### Exercise 4
 
-Now inspect real clinical measurements in `nhanes.samp.adult.500` across four biomarkers: `"Male Height (cm)"` (`Height` among `Gender == "male"`), `"Total Cholesterol (mmol/L)"` (`TotChol`), `"Systolic BP (mm Hg)"` (`BPSysAve`), and `"BMI (kg/m^2)"` (`BMI`). Replace the code in that chunk so that it stacks the non-missing values for those four biomarkers and summarizes `n`, `mean`, `sd`, `median`, `iqr`, and `mean_minus_median = mean - median` for each. Render.
+Replace the code in that chunk so that it summarizes four measurements in `nhanes.samp.adult.500`: `Height` for men, `TotChol`, `BPSysAve`, and `BMI`. For each, calculate the count, mean, standard deviation, median, and interquartile range, and how far the mean sits from the median. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -724,7 +749,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-models-binomial-approximation-and-normality-checks-4
 #| echo: false
 learnr2::question(
-  "Now inspect real clinical measurements in nhanes.samp.adult.500 across four biomarkers: \"Male Height (cm)\" (Height among Gender == \"male\"), \"Total Cholesterol (mmol/L)\" (TotChol), \"Systolic BP (mm Hg)\" (BPSysAve), and \"BMI (kg/m^2)\" (BMI). Replace the code in that chunk so that it stacks the non-missing values for those four biomarkers and summarizes n, mean, sd, median, iqr, and mean_minus_median = mean - median for each. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it summarizes four measurements in nhanes.samp.adult.500: Height for men, TotChol, BPSysAve, and BMI. For each, calculate the count, mean, standard deviation, median, and interquartile range, and how far the mean sits from the median. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -762,11 +787,11 @@ bind_rows(
 
 ###
 
-In `nhanes.samp.adult.500`, male height (`n = 234`, mean `176.2` cm, SD `7.40` cm) and total cholesterol (`n = 473`, mean `5.14` mmol/L, median `5.02` mmol/L) have means close to their medians, whereas systolic blood pressure (`mean = 121.8` vs. `median = 120`) and BMI (`mean = 29.4` vs. `median = 28.2`) show positive `mean - median` gaps driven by high clinical values.
+Male height and total cholesterol have means close to their medians. Systolic blood pressure and BMI have means above their medians, 29.4 against 28.2 for BMI, because a few high values pull the mean up.
 
 ### Exercise 5
 
-Test Section 3.3.3's 68–95–99.7 empirical rule on those same four `nhanes.samp.adult.500` biomarkers. Replace the code in that chunk so that it standardizes each biomarker into sample Z-scores `z` and computes the empirical proportions within 1, 2, and 3 standard deviations (`within_1sd`, `within_2sd`, `within_3sd`), the upper-tail outlier rate `prop_above_2sd` (`z > 2`, compared with `0.0228` under normality), and `max_z`. Render.
+Replace the code in that chunk so that it tests the 68-95-99.7 rule on the same four measurements. Convert each to Z-scores, and calculate the shares within 1, 2, and 3 standard deviations, the share above 2, and the largest Z-score. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -774,7 +799,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-models-binomial-approximation-and-normality-checks-5
 #| echo: false
 learnr2::question(
-  "Test Section 3.3.3's 68-95-99.7 empirical rule on those same four nhanes.samp.adult.500 biomarkers. Replace the code in that chunk so that it standardizes each biomarker into sample Z-scores z and computes the empirical proportions within 1, 2, and 3 standard deviations (within_1sd, within_2sd, within_3sd), the upper-tail outlier rate prop_above_2sd (z > 2, compared with 0.0228 under normality), and max_z. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it tests the 68-95-99.7 rule on the same four measurements. Convert each to Z-scores, and calculate the shares within 1, 2, and 3 standard deviations, the share above 2, and the largest Z-score. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -812,11 +837,11 @@ bind_rows(
 
 ###
 
-Male height matches the 68–95–99.7 rule remarkably closely (`67.9%`, `95.7%`, and `100%`, with `2.14%` above `Z = 2` and `max_z = 2.63`), whereas right-skewed BMI reaches `max_z = 5.76` (which has under a 1-in-100-million probability under a normal distribution) and systolic BP puts `3.55%` of adults above `Z = 2`.
+Male height follows the rule closely, with 67.9% within 1 standard deviation and 95.7% within 2. BMI, which is right skewed, reaches a Z-score of 5.76, a value a normal distribution almost never produces.
 
 ### Exercise 6
 
-Compare empirical percentiles directly against normal model percentiles ($\bar{x} + z_q s$) for `"Male Height (cm)"` and `"Systolic BP (mm Hg)"` in `nhanes.samp.adult.500` across probabilities `0.10`, `0.25`, `0.50`, `0.75`, `0.90`, and `0.95`. Replace the code in that chunk so that it computes `empirical_q`, `normal_q`, and `gap = empirical_q - normal_q` for both biomarkers. Render.
+Replace the code in that chunk so that, for male `Height` and `BPSysAve`, it compares the 10th, 25th, 50th, 75th, 90th, and 95th percentiles of the data with those of a normal model that has the same mean and standard deviation. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -824,7 +849,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-models-binomial-approximation-and-normality-checks-6
 #| echo: false
 learnr2::question(
-  "Compare empirical percentiles directly against normal model percentiles (mean + z_q * sd) for \"Male Height (cm)\" and \"Systolic BP (mm Hg)\" in nhanes.samp.adult.500 across probabilities 0.10, 0.25, 0.50, 0.75, 0.90, and 0.95. Replace the code in that chunk so that it computes empirical_q, normal_q, and gap = empirical_q - normal_q for both biomarkers. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that, for male Height and BPSysAve, it compares the 10th, 25th, 50th, 75th, 90th, and 95th percentiles of the data with those of a normal model that has the same mean and standard deviation. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -856,11 +881,11 @@ bind_rows(
 
 ###
 
-Every male height percentile stays within `1.04` cm of the fitted normal model, whereas systolic blood pressure sits `1.77` to `2.13` mm Hg *below* the normal curve at the median and 75th percentile before surging `2.74` mm Hg *above* it at the 95th percentile (`151.0` vs. `148.3` mm Hg).
+Every male height percentile is within 1.04 cm of the normal model. Systolic blood pressure sits below the normal model in the middle and above it at the 95th percentile, 151.0 against 148.3 mm Hg.
 
 ### Exercise 7
 
-Check normality on `thermometry` (Mackowiak et al.'s study of `130` healthy adults' oral body temperatures in degrees Fahrenheit and heart rates). Replace the code in that chunk so that it converts `thermometry` to a tibble and summarizes `n`, `mean_temp`, `sd_temp`, the proportions within 1 and 2 SDs (`within_1sd`, `within_2sd`), and the empirical versus normal-model proportions of healthy adults with `body.temp` of `98.6` degrees F or higher (`emp_prop_98_6` and `norm_prop_98_6`). Render.
+`thermometry` holds the oral body temperatures and heart rates of 130 healthy adults, from a study by Mackowiak and colleagues. Replace the code in that chunk so that it summarizes `body.temp`: the count, mean, standard deviation, shares within 1 and 2 standard deviations, and the share at 98.6 degrees F or above, both observed and under a normal model. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -868,7 +893,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-models-binomial-approximation-and-normality-checks-7
 #| echo: false
 learnr2::question(
-  "Check normality on thermometry (Mackowiak et al.'s study of 130 healthy adults' oral body temperatures in degrees Fahrenheit and heart rates). Replace the code in that chunk so that it converts thermometry to a tibble and summarizes n, mean_temp, sd_temp, the proportions within 1 and 2 SDs (within_1sd, within_2sd), and the empirical versus normal-model proportions of healthy adults with body.temp of 98.6 degrees F or higher (emp_prop_98_6 and norm_prop_98_6). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "thermometry holds the oral body temperatures and heart rates of 130 healthy adults, from a study by Mackowiak and colleagues. Replace the code in that chunk so that it summarizes body.temp: the count, mean, standard deviation, shares within 1 and 2 standard deviations, and the share at 98.6 degrees F or above, both observed and under a normal model. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -893,11 +918,11 @@ as_tibble(thermometry) |>
 
 ###
 
-Healthy adult oral temperature in `thermometry` is nearly normal around `mean_temp = 98.25` degrees F (`sd_temp = 0.733`), with `69.2%` within 1 SD and `94.6%` within 2 SDs, and because the true mean lies below Carl Wunderlich's classic `98.6` benchmark, only `31.6%` (normal model) to `37.7%` (empirical, boosted by rounding at `98.6`) reach `98.6` degrees F or above.
+Healthy adults in `thermometry` average 98.25 degrees F, below Carl Wunderlich's classic benchmark of 98.6. Only 37.7% of them reach 98.6 or above, a share that rounding at 98.6 pushes up.
 
 ### Exercise 8
 
-Example 3.15 warns that small samples drawn from a true normal distribution can still show noisy tails on a normal probability plot. Replace the code in that chunk so that, with random seed `42`, it simulates standard normal samples of sizes `n = 40`, `n = 100`, and `n = 400`, pairs sorted draws against theoretical normal plotting quantiles, and summarizes `sample_mean`, `sample_sd`, quantile-quantile correlation `qq_corr`, and maximum absolute quantile deviation `max_abs_dev` for each `n`. Render.
+Replace the code in that chunk so that, with seed 42, it simulates standard normal samples of 40, 100, and 400. For each sample, compare the sorted draws with the matching normal quantiles: report the mean, the standard deviation, their correlation, and the largest gap between them. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -905,7 +930,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-models-binomial-approximation-and-normality-checks-8
 #| echo: false
 learnr2::question(
-  "Example 3.15 warns that small samples drawn from a true normal distribution can still show noisy tails on a normal probability plot. Replace the code in that chunk so that, with random seed 42, it simulates standard normal samples of sizes n = 40, n = 100, and n = 400, pairs sorted draws against theoretical normal plotting quantiles, and summarizes sample_mean, sample_sd, quantile-quantile correlation qq_corr, and maximum absolute quantile deviation max_abs_dev for each n. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that, with seed 42, it simulates standard normal samples of 40, 100, and 400. For each sample, compare the sorted draws with the matching normal quantiles: report the mean, the standard deviation, their correlation, and the largest gap between them. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -935,11 +960,11 @@ tibble(n = c(40, 100, 400)) |>
 
 ###
 
-Even when every observation is genuinely standard normal, at `n = 40` the sample SD (`1.22`) and worst tail wiggle (`max_abs_dev = 0.880`) look noticeably rough, whereas increasing `n` to `100` and `400` tightens `qq_corr` from `0.989` to `0.995` and `0.998` and cuts `max_abs_dev` down to `0.323`.
+Example 3.15 warns that small samples from a normal distribution can still look rough in the tails. Here the largest gap is 0.880 at a sample of 40, but only 0.323 at 400.
 
 ### Exercise 9
 
-Connect Section 3.6's difference-variance formula $\text{Var}(X - Y) = \text{Var}(X) + \text{Var}(Y) - 2\sigma_X\sigma_Y\rho_{X,Y}$ to cardiovascular physiology in `nhanes.samp.adult.500`: *pulse pressure* is the difference `BPSysAve - BPDiaAve`. Replace the code in that chunk so that it filters `nhanes.samp.adult.500` to adults with non-missing `BPSysAve` and `BPDiaAve`, computes `pulse_pressure = BPSysAve - BPDiaAve`, and summarizes `n`, `sd_sys`, `sd_dia`, correlation `cor_bp`, naive independent-difference SD `sd_diff_indep`, correlated formula SD `sd_diff_formula`, and empirical `sd_pulse_actual`. Render.
+*Pulse pressure* is systolic minus diastolic blood pressure. Replace the code in that chunk so that, for adults in `nhanes.samp.adult.500` with both `BPSysAve` and `BPDiaAve`, it calculates their correlation and the standard deviation of pulse pressure three ways: assuming independence, from the formula that allows for correlation, and directly. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -947,7 +972,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-models-binomial-approximation-and-normality-checks-9
 #| echo: false
 learnr2::question(
-  "Connect Section 3.6's difference-variance formula Var(X - Y) = Var(X) + Var(Y) - 2 * sigma_X * sigma_Y * rho_XY to cardiovascular physiology in nhanes.samp.adult.500: pulse pressure is the difference BPSysAve - BPDiaAve. Replace the code in that chunk so that it filters nhanes.samp.adult.500 to adults with non-missing BPSysAve and BPDiaAve, computes pulse_pressure = BPSysAve - BPDiaAve, and summarizes n, sd_sys, sd_dia, correlation cor_bp, naive independent-difference SD sd_diff_indep, correlated formula SD sd_diff_formula, and empirical sd_pulse_actual. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Pulse pressure is systolic minus diastolic blood pressure. Replace the code in that chunk so that, for adults in nhanes.samp.adult.500 with both BPSysAve and BPDiaAve, it calculates their correlation and the standard deviation of pulse pressure three ways: assuming independence, from the formula that allows for correlation, and directly. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -976,19 +1001,44 @@ nhanes.samp.adult.500 |>
 
 ###
 
-Across `479` adults, systolic and diastolic blood pressures are positively correlated (`cor_bp = 0.277`), which reduces the standard deviation of pulse pressure from the naive independent value `19.7` mm Hg down to `16.9` mm Hg—an exact match between `sd_diff_formula` and `sd_pulse_actual`.
+Systolic and diastolic pressure are positively correlated, 0.277, so the standard deviation of pulse pressure is 16.9 mm Hg, not the 19.7 that independence would give. For a difference, a positive correlation reduces the variance.
 
 ### Exercise 10
 
-Use Section 3.3.6's first visual normality check on `nhanes.samp.adult.500`: replace the code in that chunk so that it plots a density histogram of non-missing `BPSysAve` overlaid with its best-fitting normal curve (using the sample mean and sample SD of `BPSysAve`). Render.
-
-Take a screenshot of the plot in your rendered page and paste it below.
+In your own words, how does a positive correlation between two variables change the variance of their difference?
 
 ```{r}
 #| label: normal-models-binomial-approximation-and-normality-checks-10
 #| echo: false
 learnr2::question(
-  "Use Section 3.3.6's first visual normality check on nhanes.samp.adult.500: replace the code in that chunk so that it plots a density histogram of non-missing BPSysAve overlaid with its best-fitting normal curve (using the sample mean and sample SD of BPSysAve). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "In your own words, how does a positive correlation between two variables change the variance of their difference?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+A positive correlation makes the difference less variable. Systolic and diastolic pressure rise and fall together, so pulse pressure varies less than it would if they were independent.
+
+###
+
+For a sum, the effect reverses. A positive correlation adds variance, as it did for the couple's combined health costs.
+
+### Exercise 11
+
+Replace the code in that chunk with a density histogram of `BPSysAve` in `nhanes.samp.adult.500`, overlaid with a normal curve that has the same mean and standard deviation. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: normal-models-binomial-approximation-and-normality-checks-11
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a density histogram of BPSysAve in nhanes.samp.adult.500, overlaid with a normal curve that has the same mean and standard deviation. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -999,7 +1049,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: normal-models-binomial-approximation-and-normality-checks-10-answer
+#| label: normal-models-binomial-approximation-and-normality-checks-11-answer
 #| echo: true
 #| fig-alt: "Density histogram of systolic blood pressure (BPSysAve) for 479 adults in nhanes.samp.adult.500 with a fitted normal curve centered at 121.8 mm Hg (SD = 16.1). Histogram bars peak higher than the normal curve between 110 and 125 mm Hg and trail out to a right tail reaching above 180 mm Hg."
 sbp_df <- nhanes.samp.adult.500 |>
@@ -1017,19 +1067,19 @@ ggplot(sbp_df, aes(x = BPSysAve)) +
 
 ###
 
-Overlaying the normal density curve ($N(121.8, 16.1)$) reveals moderate right skew in adult systolic blood pressure: observations pile up slightly left of the mean between `110` and `125` mm Hg while hypertensive readings stretch beyond `175` mm Hg in the upper tail.
+The bars rise above the normal curve between 110 and 125 mm Hg, and a right tail stretches past 175. Adult systolic blood pressure is moderately right skewed.
 
-### Exercise 11
+### Exercise 12
 
-Build a polished 2-by-2 faceted normal probability (Q-Q) plot comparing standardized Z-scores across all four `nhanes.samp.adult.500` clinical biomarkers (`"Male Height (cm)"`, `"Total Cholesterol (mmol/L)"`, `"Systolic BP (mm Hg)"`, and `"BMI (kg/m^2)"`), overlaying each panel's reference line. Use a minimal theme and add a clear title, a subtitle contrasting symmetric male height against right-skewed metabolic and cardiovascular biomarkers, informative axis titles, and a source caption. Render.
+Replace the code in that chunk with a normal probability (Q-Q) plot of the Z-scores of all four measurements, one panel each, with a reference line in each panel. Add a title, axis labels, a subtitle that states the main finding, and a caption. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: normal-models-binomial-approximation-and-normality-checks-11
+#| label: normal-models-binomial-approximation-and-normality-checks-12
 #| echo: false
 learnr2::question(
-  "Build a polished 2-by-2 faceted normal probability (Q-Q) plot comparing standardized Z-scores across all four nhanes.samp.adult.500 clinical biomarkers (\"Male Height (cm)\", \"Total Cholesterol (mmol/L)\", \"Systolic BP (mm Hg)\", and \"BMI (kg/m^2)\"), overlaying each panel's reference line. Use a minimal theme and add a clear title, a subtitle contrasting symmetric male height against right-skewed metabolic and cardiovascular biomarkers, informative axis titles, and a source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a normal probability (Q-Q) plot of the Z-scores of all four measurements, one panel each, with a reference line in each panel. Add a title, axis labels, a subtitle that states the main finding, and a caption. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1040,7 +1090,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: normal-models-binomial-approximation-and-normality-checks-11-answer
+#| label: normal-models-binomial-approximation-and-normality-checks-12-answer
 #| echo: true
 #| fig-alt: "Two-by-two faceted normal Q-Q plot of standardized Z-scores for Male Height, Total Cholesterol, Systolic BP, and BMI in nhanes.samp.adult.500 against orange reference lines. Male Height tracks the diagonal line tightly from -2.5 to +2.6, whereas Total Cholesterol, Systolic BP, and especially BMI curve upward in the right tail up to Z = 5.76."
 bind_rows(
@@ -1078,11 +1128,36 @@ bind_rows(
 
 ###
 
-Upward curvature at both ends of a Q-Q plot—shallow flattening on the left and steep upward spikes on the right (`Z = 3.80` for systolic BP and `Z = 5.76` for BMI)—is the classic signature of right skewness, warning against using raw normal tail probabilities for individual clinical cutoffs on skewed biomarkers.
+Points that curve upward at the right end of a Q-Q plot, as BMI's do up to a Z-score of 5.76, are the sign of right skew. For such measurements, normal tail probabilities are a poor guide to clinical cutoffs.
 
-### Exercise 12
+### Exercise 13
 
-Commit your changes to `analysis.qmd` with a descriptive message such as `"Complete normal models and NHANES normality assessment"` and push to GitHub:
+Describe what this graphic shows.
+
+```{r}
+#| label: normal-models-binomial-approximation-and-normality-checks-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The plot shows normal Q-Q plots for four NHANES measurements. Male height follows its reference line closely, while cholesterol, systolic blood pressure, and especially BMI curve upward in the right tail.
+
+###
+
+Points along the reference line mean the data match a normal model. A histogram with a fitted curve and a Q-Q plot are the two standard checks, and the Q-Q plot shows the tails more clearly.
+
+### Exercise 14
+
+Commit `analysis.qmd` with the message below, and push.
 
 ```default
 Complete normal models and NHANES normality assessment
@@ -1091,10 +1166,10 @@ Complete normal models and NHANES normality assessment
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: normal-models-binomial-approximation-and-normality-checks-12
+#| label: normal-models-binomial-approximation-and-normality-checks-14
 #| echo: false
 learnr2::question(
-  "Commit your changes to analysis.qmd with a descriptive message such as \"Complete normal models and NHANES normality assessment\" and push to GitHub: Complete normal models and NHANES normality assessment In the bash Terminal, run git log --oneline -3. CP/CR.",
+  "Commit analysis.qmd with the message below, and push. Complete normal models and NHANES normality assessment In the bash Terminal, run git log --oneline -3. CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -1110,13 +1185,13 @@ a4c91e2 Complete discrete and correlated random variable analysis
 
 ###
 
-Recording a separate commit for each analytical section preserves a clear, reproducible history of both your discrete probability calculations and your empirical NHANES diagnostics.
+Checking normality comes before using a normal model. Male height passes the checks in this section, while BMI, with its long right tail, does not.
 
 ## Summary
 
-This tutorial covered [Chapter 3: Distributions of Random Variables](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_distributions_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You have learned how to compute expectations, variances, and correlations for single and paired discrete random variables, calculate probabilities under the binomial, Poisson, geometric, negative binomial, and hypergeometric models, apply Z-scores and continuity-corrected normal approximations, and assess normality visually with density histograms and Q-Q plots.
+This tutorial covered [Chapter 3: Distributions of Random Variables](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_distributions_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You computed probabilities under discrete and normal models, and checked real clinical measurements for normality with histograms and Q-Q plots.
 
-For the clinical study behind `thermometry` re-evaluating the 98.6°F normal temperature benchmark, read Mackowiak, Wasserman, and Levine's 1992 *JAMA* article "[A Critical Appraisal of 98.6°F, the Upper Limit of the Normal Body Temperature, and Other Legacies of Carl Reinhold August Wunderlich](https://doi.org/10.1001/jama.1992.03490120092034)". To explore survey design and laboratory protocols behind `nhanes.samp.adult.500`, visit the CDC's [National Health and Nutrition Examination Survey (NHANES)](https://www.cdc.gov/nchs/nhanes/index.htm) portal.
+The study behind `thermometry` is Mackowiak, Wasserman, and Levine's 1992 *JAMA* article, "[A Critical Appraisal of 98.6°F, the Upper Limit of the Normal Body Temperature, and Other Legacies of Carl Reinhold August Wunderlich](https://doi.org/10.1001/jama.1992.03490120092034)." The CDC describes the survey behind `nhanes.samp.adult.500` on its [National Health and Nutrition Examination Survey (NHANES)](https://www.cdc.gov/nchs/nhanes/index.htm) site.
 
 Many sentences in this tutorial come from the chapter, used under the book's [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
 
@@ -1142,7 +1217,7 @@ Your answer should look like `https://github.com/your-github-username/distributi
 
 ###
 
-Probability models bridge Chapter 2's event rules and Chapter 4's statistical inference by turning entire clinical studies into well-behaved random variables with known means, variances, and tail probabilities.
+A probability model turns a whole study, such as a 20-patient trial, into one random variable with a known mean, variance, and tail probabilities.
 
 ### Exercise 2
 
@@ -1170,7 +1245,7 @@ Your answer should look like `https://your-github-username.github.io/distributio
 
 ###
 
-Even when individual clinical measurements such as BMI or systolic blood pressure are skewed, Chapter 4's Central Limit Theorem will show why sample means and sample proportions still converge toward normal sampling distributions as sample size grows.
+Even when a measurement such as BMI is skewed, the mean of a large sample of it is close to normal. This result, the Central Limit Theorem, is why the normal model matters so much in inference.
 
 ## Your Answers
 

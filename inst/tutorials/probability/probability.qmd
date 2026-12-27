@@ -30,7 +30,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 2: Probability](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_probability_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You will learn how probability quantifies uncertainty across genetic inheritance and clinical measurements, how disjoint events, complements, and independence govern multi-step biological processes, and how conditional probability and Bayes' theorem determine the predictive value of medical screening tests.
+This tutorial covers [Chapter 2: Probability](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_probability_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You will learn how probability rules describe genetic inheritance and clinical measurements, and how conditional probability and Bayes' theorem give the predictive value of a screening test. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -68,7 +68,7 @@ analysis_files
 
 ###
 
-Probability assigns a precise level of uncertainty to phenomena that happen randomly—such as inheriting disease alleles—or appear random because their underlying causes are not completely understood, such as developing breast cancer in one's forties.
+Probability assigns a precise level of uncertainty to phenomena that happen randomly, such as inheriting disease alleles. It also applies to phenomena that only appear random because their causes are not completely understood, such as developing breast cancer in one's forties.
 
 ### Exercise 2
 
@@ -97,7 +97,7 @@ library(scales)
 
 ###
 
-**openintro** supplies `nhanes.samp.adult.500` and `smallpox` for examining adult health traits and historical inoculation outcomes alongside Mendelian inheritance and clinical screening models.
+**openintro** supplies `nhanes.samp.adult.500`, a sample of US adult health records, and `smallpox`, records from a historical smallpox outbreak.
 
 ### Exercise 3
 
@@ -133,11 +133,11 @@ Format:
 
 ###
 
-Because `nhanes.samp.adult.500` draws 500 participants age 21 or older at random from a weighted sample constructed to represent the US population, sample proportions in this dataset estimate population-level probabilities of clinical traits.
+`nhanes.samp.adult.500` holds 500 adults, age 21 or older, drawn at random from a sample built to represent the US population. So its proportions estimate population probabilities.
 
 ## Defining Probability, Inheritance, and Independence
 
-Whether tracking mutated *CFTR* alleles in cystic fibrosis, adult heights and blood pressure in `nhanes.samp.adult.500`, or false alarms in workplace drug testing, probability problems rely on four foundational tools: probability distributions, the General Addition Rule, complements, and multiplication under independence.
+Probability problems rely on a few tools: probability distributions, the General Addition Rule, complements, and multiplication under independence. This section applies them to genetic inheritance, adult health records, and workplace drug testing.
 
 ### Exercise 1
 
@@ -165,11 +165,11 @@ nhanes.samp.adult.500
 
 ###
 
-The *probability* of an outcome is the proportion of times that outcome would occur if a random phenomenon could be observed an infinite number of times. Across these 500 sampled US adults and 76 clinical variables, empirical proportions approximate those underlying population probabilities.
+The *probability* of an outcome is the proportion of times the outcome would occur if we observed a random phenomenon an infinite number of times. Proportions in these 500 adults approximate such population probabilities.
 
 ### Exercise 2
 
-Cystic fibrosis (CF) is an autosomal recessive disorder caused by mutations in the *CFTR* gene on chromosome 7: a child develops CF only when inheriting two mutated copies (`"-"` rather than wild-type `"+"`). Replace the code in that chunk so that it enumerates all four equally likely parental allele combinations (`paternal` and `maternal` each `"+"` or `"-"`) for two unaffected carrier parents, classifies each outcome into `"Affected (-/-)"`, `"Unaffected carrier (+/-)"`, or `"Unaffected non-carrier (+/+)"`, and reports the outcome count and exact probability for each class. Render.
+For a child of two cystic fibrosis carriers, each parent passes on `+` or `-` with equal chance. Replace the code in that chunk so that it shows the probability that the child is affected (`-/-`), a carrier, or a non-carrier. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -177,7 +177,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: defining-probability-inheritance-and-independence-2
 #| echo: false
 learnr2::question(
-  "Cystic fibrosis (CF) is an autosomal recessive disorder caused by mutations in the CFTR gene on chromosome 7: a child develops CF only when inheriting two mutated copies (\"-\" rather than wild-type \"+\"). Replace the code in that chunk so that it enumerates all four equally likely parental allele combinations (paternal and maternal each \"+\" or \"-\") for two unaffected carrier parents, classifies each outcome into \"Affected (-/-)\", \"Unaffected carrier (+/-)\", or \"Unaffected non-carrier (+/+)\", and reports the outcome count and exact probability for each class. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "For a child of two cystic fibrosis carriers, each parent passes on + or - with equal chance. Replace the code in that chunk so that it shows the probability that the child is affected (-/-), a carrier, or a non-carrier. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -205,11 +205,11 @@ expand_grid(
 
 ###
 
-This table satisfies all three rules of a *probability distribution*: the three classes are *disjoint* (mutually exclusive), every probability lies between 0 and 1, and the probabilities sum to `1.00`. By the *Addition Rule of disjoint outcomes*, an unaffected carrier child arises from two mutually exclusive allele paths (`+/-` or `-/+`), giving probability `0.25 + 0.25 = 0.50`, whereas `Affected (-/-)` has probability `0.25`.
+The three outcomes are *disjoint*, and their probabilities sum to 1, so this table is a *probability distribution*. By the *Addition Rule*, a carrier child arises from two disjoint paths, `+/-` or `-/+`, so its probability is 0.25 + 0.25 = 0.50.
 
 ### Exercise 3
 
-Replace the code in that chunk so that, with random seed `21`, it simulates `10,000` independent births to two cystic fibrosis carrier parents, computes the running cumulative proportion of affected (`-/-`) children after each birth alongside its absolute error from `0.25`, and prints the results at `10`, `100`, `1,000`, and `10,000` births. Render.
+Replace the code in that chunk so that, with seed 21, it simulates 10,000 births to two carrier parents and tracks the running proportion of affected children. Show that proportion, and its distance from 0.25, at 10, 100, 1,000, and 10,000 births. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -217,7 +217,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: defining-probability-inheritance-and-independence-3
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that, with random seed 21, it simulates 10,000 independent births to two cystic fibrosis carrier parents, computes the running cumulative proportion of affected (-/-) children after each birth alongside its absolute error from 0.25, and prints the results at 10, 100, 1,000, and 10,000 births. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that, with seed 21, it simulates 10,000 births to two carrier parents and tracks the running proportion of affected children. Show that proportion, and its distance from 0.25, at 10, 100, 1,000, and 10,000 births. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -245,11 +245,11 @@ tibble(
 
 ###
 
-Under the *Law of Large Numbers*, as more observations are collected, the sample proportion $\hat{p}_n$ converges to the true probability $p$: here $\hat{p}_n$ moves from `0.100` at 10 births (`0.150` away from `0.25`) to `0.310` at 100 births, `0.278` at 1,000 births, and `0.251` at 10,000 births (`0.0008` error).
+This is the *Law of Large Numbers*: as more observations are collected, the sample proportion converges to the true probability. Here it moves from 0.100 at 10 births to 0.251 at 10,000 births.
 
 ### Exercise 4
 
-Replace the code in that chunk so that, with random seed `21`, it simulates `10,000` independent births to two cystic fibrosis carrier parents and plots a line of the running proportion of affected children against birth number on a base-10 logarithmic horizontal scale, with a dashed horizontal reference line at `0.25`. Render.
+Replace the code in that chunk with a line plot of the running proportion of affected children, from the same simulation, against birth number on a log scale. Add a dashed line at 0.25. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -257,7 +257,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: defining-probability-inheritance-and-independence-4
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that, with random seed 21, it simulates 10,000 independent births to two cystic fibrosis carrier parents and plots a line of the running proportion of affected children against birth number on a base-10 logarithmic horizontal scale, with a dashed horizontal reference line at 0.25. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a line plot of the running proportion of affected children, from the same simulation, against birth number on a log scale. Add a dashed line at 0.25. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -289,11 +289,11 @@ tibble(
 
 ###
 
-Even though $\hat{p}_n$ occasionally veers away from `0.25` in early stages, large deviations become progressively less likely as $n$ grows into the thousands.
+The running proportion veers away from 0.25 among the first births. Large deviations become less and less likely as the number of births grows into the thousands.
 
 ### Exercise 5
 
-Clinical conditions are rarely disjoint because patients can have comorbidities simultaneously. Replace the code in that chunk so that it removes rows with missing `Diabetes`, `BPSysAve`, or `BPDiaAve` in `nhanes.samp.adult.500`, defines `hypertension` as `BPSysAve` at least `140` mm Hg or `BPDiaAve` at least `90` mm Hg, and summarizes the complete-case count alongside the empirical probabilities of diabetes, hypertension, both conditions together, the naive sum of the two separate probabilities, and having at least one condition via the General Addition Rule. Render.
+Replace the code in that chunk so that, for adults with complete records, it shows the probabilities of diabetes, of hypertension (`BPSysAve` at least 140 or `BPDiaAve` at least 90), of both, and of at least one. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -301,7 +301,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: defining-probability-inheritance-and-independence-5
 #| echo: false
 learnr2::question(
-  "Clinical conditions are rarely disjoint because patients can have comorbidities simultaneously. Replace the code in that chunk so that it removes rows with missing Diabetes, BPSysAve, or BPDiaAve in nhanes.samp.adult.500, defines hypertension as BPSysAve at least 140 mm Hg or BPDiaAve at least 90 mm Hg, and summarizes the complete-case count alongside the empirical probabilities of diabetes, hypertension, both conditions together, the naive sum of the two separate probabilities, and having at least one condition via the General Addition Rule. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that, for adults with complete records, it shows the probabilities of diabetes, of hypertension (BPSysAve at least 140 or BPDiaAve at least 90), of both, and of at least one. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -330,11 +330,11 @@ nhanes.samp.adult.500 |>
 
 ###
 
-Among the `479` adults with complete records, adding $P(\text{diabetes}) = 0.119$ and $P(\text{hypertension}) = 0.146$ gives `0.265`, which double-counts the `3.34%` of adults who have both conditions. Subtracting $P(A \text{ and } B) = 0.0334$ via the *General Addition Rule* $P(A \text{ or } B) = P(A) + P(B) - P(A \text{ and } B)$ yields the exact inclusive union proportion `0.232` (`23.2%`).
+Adding the probabilities of diabetes and hypertension double-counts the 3.34% of adults who have both. The *General Addition Rule* subtracts that overlap: $P(A \text{ or } B) = P(A) + P(B) - P(A \text{ and } B)$.
 
 ### Exercise 6
 
-Adult height varies over a continuous range, where probabilities correspond to intervals rather than single exact numbers. Replace the code in that chunk so that it drops missing `Height` values in `nhanes.samp.adult.500` and summarizes the non-missing sample size, the proportion of adults with `Height` between `180` and `185` cm inclusive, the proportion outside that range, the proportion with `Height` exactly equal to `180` cm, and the proportion whose `Height` rounded to the nearest whole centimeter equals `180` cm. Render.
+Replace the code in that chunk so that it shows, for adults with a recorded `Height`, the proportion between 180 and 185 cm, the proportion outside that range, the proportion exactly 180 cm, and the proportion who round to 180 cm. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -342,7 +342,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: defining-probability-inheritance-and-independence-6
 #| echo: false
 learnr2::question(
-  "Adult height varies over a continuous range, where probabilities correspond to intervals rather than single exact numbers. Replace the code in that chunk so that it drops missing Height values in nhanes.samp.adult.500 and summarizes the non-missing sample size, the proportion of adults with Height between 180 and 185 cm inclusive, the proportion outside that range, the proportion with Height exactly equal to 180 cm, and the proportion whose Height rounded to the nearest whole centimeter equals 180 cm. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it shows, for adults with a recorded Height, the proportion between 180 and 185 cm, the proportion outside that range, the proportion exactly 180 cm, and the proportion who round to 180 cm. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -366,11 +366,11 @@ nhanes.samp.adult.500 |>
 
 ###
 
-Across `498` adults, `8.63%` fall between `180` and `185` cm, and its *complement* $A^c$ accounts for the remaining `91.4%` ($0.0863 + 0.9137 = 1$). Under a *continuous probability distribution*, an exact point has zero area under the density curve (`0` adults equal `180.0` cm here), whereas rounding to `180` cm captures the `179.5` to `180.5` cm interval (`2.41%` of adults).
+No adult is exactly 180.0 cm tall, because under a *continuous distribution* a single point has probability zero. Rounding to 180 cm captures the interval from 179.5 to 180.5 cm, which holds 2.41% of adults.
 
 ### Exercise 7
 
-Replace the code in that chunk so that it plots a density-scaled histogram (bin width `2.5` cm) of non-missing `Height` in `nhanes.samp.adult.500`, overlays a smooth kernel density curve, and marks `180` cm and `185` cm with vertical dashed lines. Render.
+Replace the code in that chunk with a histogram of `Height`, scaled as a density with bins 2.5 cm wide, overlaid with a smooth density curve and dashed lines at 180 and 185 cm. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -378,7 +378,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: defining-probability-inheritance-and-independence-7
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it plots a density-scaled histogram (bin width 2.5 cm) of non-missing Height in nhanes.samp.adult.500, overlays a smooth kernel density curve, and marks 180 cm and 185 cm with vertical dashed lines. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a histogram of Height, scaled as a density with bins 2.5 cm wide, overlaid with a smooth density curve and dashed lines at 180 and 185 cm. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -408,11 +408,11 @@ nhanes.samp.adult.500 |>
 
 ###
 
-Because total area under a *probability density function* equals `1`, the area trapped between `180` cm and `185` cm directly represents the probability of sampling an adult in that height interval.
+The total area under a *probability density function* is 1. So the area between 180 and 185 cm is the probability that a randomly sampled adult's height falls in that interval.
 
 ### Exercise 8
 
-In the ABO blood group system, alleles `IA` and `IB` are codominant, so two Group AB parents (`IA`/`IB`) pass either `IA` or `IB` independently with probability `0.5` each. Replace the code in that chunk so that it enumerates all four parental allele combinations for one child (`"Group A"` for `IA`/`IA`, `"Group B"` for `IB`/`IB`, and `"Group AB"` otherwise) and computes for each blood group the single-child probability, the probability that two independent children both have that blood group, and the probability that neither of two children has that blood group. Render.
+Replace the code in that chunk so that, for a child of two Group AB parents, it shows the probability of each blood group, of two children both having it, and of neither having it. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -420,7 +420,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: defining-probability-inheritance-and-independence-8
 #| echo: false
 learnr2::question(
-  "In the ABO blood group system, alleles IA and IB are codominant, so two Group AB parents (IA/IB) pass either IA or IB independently with probability 0.5 each. Replace the code in that chunk so that it enumerates all four parental allele combinations for one child (\"Group A\" for IA/IA, \"Group B\" for IB/IB, and \"Group AB\" otherwise) and computes for each blood group the single-child probability, the probability that two independent children both have that blood group, and the probability that neither of two children has that blood group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that, for a child of two Group AB parents, it shows the probability of each blood group, of two children both having it, and of neither having it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -452,11 +452,11 @@ expand_grid(
 
 ###
 
-Because allele transmission is *independent* across parents and across siblings, the *Multiplication Rule for independent processes* $P(A \text{ and } B) = P(A)P(B)$ gives `0.5 * 0.5 = 0.25` for one Group A child, `0.25^2 = 0.0625` for two Group A children, and `(1 - 0.25)^2 = 0.5625` (`56.2%`) that neither child has Group A blood.
+Each parent passes on `IA` or `IB` independently, so by the *Multiplication Rule for independent processes*, one Group A child has probability 0.5 × 0.5 = 0.25. Neither of two children has Group A with probability $(1 - 0.25)^2 = 0.5625$.
 
 ### Exercise 9
 
-The Multiplication Rule also tests whether two clinical traits are independent by checking whether $P(A)P(B)$ matches $P(A \text{ and } B)$. Replace the code in that chunk so that, among adults in `nhanes.samp.adult.500` with non-missing `Gender`, `BPSysAve`, and `BPDiaAve`, it summarizes $P(\text{hypertension})$, $P(\text{male})$, their product under independence, the observed joint proportion $P(\text{hypertension and male})$, and the hypertension proportions within males and within females. Render.
+Replace the code in that chunk so that it checks whether hypertension, defined as before, is independent of being male: compare the product of their probabilities with the observed joint probability, and show the hypertension rate for each `Gender`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -464,7 +464,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: defining-probability-inheritance-and-independence-9
 #| echo: false
 learnr2::question(
-  "The Multiplication Rule also tests whether two clinical traits are independent by checking whether P(A)P(B) matches P(A and B). Replace the code in that chunk so that, among adults in nhanes.samp.adult.500 with non-missing Gender, BPSysAve, and BPDiaAve, it summarizes P(hypertension), P(male), their product under independence, the observed joint proportion P(hypertension and male), and the hypertension proportions within males and within females. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it checks whether hypertension, defined as before, is independent of being male: compare the product of their probabilities with the observed joint probability, and show the hypertension rate for each Gender. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -494,11 +494,11 @@ nhanes.samp.adult.500 |>
 
 ###
 
-Across all adult ages combined (`n = 479`), male (`14.0%`) and female (`15.1%`) hypertension rates are fairly close, so `observed_joint` (`0.0668`) sits near `expected_joint` (`0.0696`). In younger adults aged 25 to 40—where overall hypertension is `15%` (`expected_joint = 0.075`) while male hypertension reaches `18%` (`observed_joint = 0.090`)—that mismatch signals strong sex dependence.
+Two events are independent when $P(A)P(B)$ equals $P(A \text{ and } B)$. Here the product, 0.0696, is close to the observed 0.0668, because the hypertension rates of men and women are similar.
 
 ### Exercise 10
 
-Combining complements with independence reveals how tiny per-person error rates compound across large groups. Replace the code in that chunk so that, for cohorts of `10`, `50`, `100`, `150`, and `200` drug-free employees, it computes the probability of at least one false-positive result under a single workplace drug test (`1.2%` false-positive rate) versus a two-stage protocol requiring an independent confirmatory re-test (`0.8%` false-positive rate). Render.
+Replace the code in that chunk so that it shows the probability of at least one false positive among 10, 50, 100, 150, and 200 drug-free employees, under one test (1.2% false positives) and under a test plus an independent re-test (0.8%). Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -506,7 +506,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: defining-probability-inheritance-and-independence-10
 #| echo: false
 learnr2::question(
-  "Combining complements with independence reveals how tiny per-person error rates compound across large groups. Replace the code in that chunk so that, for cohorts of 10, 50, 100, 150, and 200 drug-free employees, it computes the probability of at least one false-positive result under a single workplace drug test (1.2% false-positive rate) versus a two-stage protocol requiring an independent confirmatory re-test (0.8% false-positive rate). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it shows the probability of at least one false positive among 10, 50, 100, 150, and 200 drug-free employees, under one test (1.2% false positives) and under a test plus an independent re-test (0.8%). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -526,11 +526,11 @@ tibble(employees = c(10, 50, 100, 150, 200)) |>
 
 ###
 
-For `150` drug-free employees, the complement of at least one false alarm is `150` clean tests (`0.988^150 = 0.164`), leaving an `83.6%` chance of falsely accusing at least one worker! Adding an independent `0.8%` confirmatory assay drops the per-worker false-positive rate to `0.012 * 0.008 = 0.000096` and cuts the `150`-worker false-alarm probability to just `1.43%`.
+The *complement* of at least one false alarm among 150 workers is 150 clean tests, so the probability is $1 - 0.988^{150}$, or 83.6%. A confirmatory re-test cuts that probability to 1.43%.
 
 ### Exercise 11
 
-Replace the code in that chunk with a polished plot comparing the probability of at least one false positive across cohort sizes from `1` to `200` drug-free employees for `"Single test (1.2% FP)"` versus `"Two-stage re-test (0.0096% FP)"`. Mark `150` employees with a vertical dotted reference line and highlighted points, format the y-axis as percentages from `0%` to `100%`, use a clean minimal theme with distinct colors, and include a descriptive title, a subtitle stating the `150`-employee comparison, human-readable axis and legend labels, and a source caption. Render.
+Replace the code in that chunk with a line for each protocol showing the probability of at least one false positive for 1 to 200 employees, marking 150. Add a title, a subtitle stating the main finding, a caption, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -538,7 +538,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: defining-probability-inheritance-and-independence-11
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk with a polished plot comparing the probability of at least one false positive across cohort sizes from 1 to 200 drug-free employees for \"Single test (1.2% FP)\" versus \"Two-stage re-test (0.0096% FP)\". Mark 150 employees with a vertical dotted reference line and highlighted points, format the y-axis as percentages from 0% to 100%, use a clean minimal theme with distinct colors, and include a descriptive title, a subtitle stating the 150-employee comparison, human-readable axis and legend labels, and a source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a line for each protocol showing the probability of at least one false positive for 1 to 200 employees, marking 150. Add a title, a subtitle stating the main finding, a caption, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -581,11 +581,36 @@ screening_curves |>
 
 ###
 
-Whenever hundreds of healthy individuals undergo routine screening—whether in workplace toxicology or multi-panel lab testing—single-test false alarms are almost guaranteed unless positive screens trigger an independent confirmatory assay.
+When hundreds of healthy people are screened, a single test almost guarantees false alarms. An independent confirmatory test is what keeps that risk small.
 
 ### Exercise 12
 
-Commit and push all your changes with a descriptive commit message such as:
+Describe what this graphic shows.
+
+```{r}
+#| label: defining-probability-inheritance-and-independence-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the probability of at least one false positive as the number of drug-free employees grows from 1 to 200. With a single test it climbs to 83.6% at 150 workers, while with a confirmatory re-test it stays near 1.4%.
+
+###
+
+A two-stage protocol works because a worker is falsely accused only if both independent tests err. That happens with probability 0.012 × 0.008 = 0.000096.
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
 
 ```default
 Complete probability rules and false-positive screening analysis
@@ -594,10 +619,10 @@ Complete probability rules and false-positive screening analysis
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: defining-probability-inheritance-and-independence-12
+#| label: defining-probability-inheritance-and-independence-13
 #| echo: false
 learnr2::question(
-  "Commit and push all your changes with a descriptive commit message such as: Complete probability rules and false-positive screening analysis In the bash Terminal, run git log --oneline -3. CP/CR.",
+  "Commit analysis.qmd with the message below, and push. Complete probability rules and false-positive screening analysis In the bash Terminal, run git log --oneline -3. CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -612,15 +637,15 @@ a3d8f12 Complete probability rules and false-positive screening analysis
 
 ###
 
-Your repository now preserves a reproducible visual demonstration of why confirmatory re-testing is essential in mass screening programs.
+The Multiplication Rule applies only to independent events. Before multiplying probabilities, check that knowing one event tells you nothing about the other.
 
 ## Conditional Probability and Diagnostic Screening
 
-Knowing a patient's age, exposure history, or screening test result updates clinical probabilities. This section distinguishes marginal, joint, and conditional probabilities in `smallpox` and `nhanes.samp.adult.500`, then applies the Law of Total Probability and Bayes' theorem to mammography, prenatal cfDNA testing, and pleiotropic *KIT* genetics.
+Knowing a patient's age, exposure, or test result updates the probability of disease. This section moves from joint and conditional probabilities to Bayes' theorem in medical screening.
 
 ### Exercise 1
 
-During the 1721 Boston smallpox outbreak, `6,224` exposed residents recorded in `smallpox` either received variolation (`inoculated == "yes"`) or did not (`"no"`), and either `"lived"` or `"died"`. Add a new chunk to `analysis.qmd` that counts residents in every combination of `inoculated` and `result` in `smallpox` and computes each cell's joint probability out of the `6,224` residents. Render.
+Start a new chunk that counts the residents in `smallpox`, from the 1721 Boston outbreak, in each combination of `inoculated` and `result`, with each count's share of all residents. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -628,7 +653,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: conditional-probability-and-diagnostic-screening-1
 #| echo: false
 learnr2::question(
-  "During the 1721 Boston smallpox outbreak, 6,224 exposed residents recorded in smallpox either received variolation (inoculated == \"yes\") or did not (\"no\"), and either \"lived\" or \"died\". Add a new chunk to analysis.qmd that counts residents in every combination of inoculated and result in smallpox and computes each cell's joint probability out of the 6,224 residents. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Start a new chunk that counts the residents in smallpox, from the 1721 Boston outbreak, in each combination of inoculated and result, with each count's share of all residents. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -646,11 +671,11 @@ smallpox |>
 
 ###
 
-Each of these four proportions is a *joint probability* $P(A \text{ and } B)$ measured relative to all `6,224` exposed Boston residents: `82.5%` were uninoculated and lived, `13.6%` were uninoculated and died, `3.82%` were inoculated and lived, and `0.0964%` (`6` residents) were inoculated and died.
+Each share is a *joint probability*, measured against all 6,224 exposed residents. Only 6 residents, or 0.0964%, were inoculated and died.
 
 ### Exercise 2
 
-Comparing raw joint death proportions (`0.0964%` versus `13.6%`) is misleading because far fewer residents were inoculated. Replace the code in that chunk so that, for each `inoculated` group in `smallpox`, it summarizes the resident count, deaths, conditional probability of dying given inoculation status $P(\text{died} \mid \text{inoculated})$, marginal inoculation share, and joint death probability. Render.
+Replace the code in that chunk so that it shows, for each `inoculated` group, the residents, the deaths, the probability of dying given that group, the group's share of all residents, and its joint probability of dying. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -658,7 +683,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: conditional-probability-and-diagnostic-screening-2
 #| echo: false
 learnr2::question(
-  "Comparing raw joint death proportions (0.0964% versus 13.6%) is misleading because far fewer residents were inoculated. Replace the code in that chunk so that, for each inoculated group in smallpox, it summarizes the resident count, deaths, conditional probability of dying given inoculation status P(died | inoculated), marginal inoculation share, and joint death probability. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it shows, for each inoculated group, the residents, the deaths, the probability of dying given that group, the group's share of all residents, and its joint probability of dying. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -684,11 +709,11 @@ smallpox |>
 
 ###
 
-Dividing each group's joint death probability by its *marginal* share $P(B)$ yields the *conditional probability* $P(A \mid B) = P(A \text{ and } B) / P(B)$: case fatality was `2.46%` (`6 / 244`) among inoculated residents compared with `14.1%` (`844 / 5,980`) among uninoculated residents, nearly a sixfold reduction in mortality risk.
+Dividing a joint probability by the group's *marginal* share gives the *conditional probability*, $P(A \mid B)$. Inoculated residents died at a rate of 2.46%, against 14.1% for the uninoculated.
 
 ### Exercise 3
 
-Conditioning in opposite directions answers very different clinical questions: $P(\text{diabetes} \mid \text{age group})$ is not $P(\text{age group} \mid \text{diabetes})$. Replace the code in that chunk so that it groups adults in `nhanes.samp.adult.500` into ordered age brackets `"21 to 44"`, `"45 to 64"`, and `"65 and older"` and computes for each bracket the adult count, diabetes count, conditional diabetes prevalence $P(\text{diabetes} \mid \text{age})$, marginal age share $P(\text{age})$, joint probability $P(\text{diabetes and age})$, and reverse conditional share among diabetic adults $P(\text{age} \mid \text{diabetes})$. Render.
+Replace the code in that chunk so that, for the age brackets 21 to 44, 45 to 64, and 65 and older, it shows the probability of diabetes given age and the probability of age given diabetes. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -696,7 +721,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: conditional-probability-and-diagnostic-screening-3
 #| echo: false
 learnr2::question(
-  "Conditioning in opposite directions answers very different clinical questions: P(diabetes | age group) is not P(age group | diabetes). Replace the code in that chunk so that it groups adults in nhanes.samp.adult.500 into ordered age brackets \"21 to 44\", \"45 to 64\", and \"65 and older\" and computes for each bracket the adult count, diabetes count, conditional diabetes prevalence P(diabetes | age), marginal age share P(age), joint probability P(diabetes and age), and reverse conditional share among diabetic adults P(age | diabetes). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that, for the age brackets 21 to 44, 45 to 64, and 65 and older, it shows the probability of diabetes given age and the probability of age given diabetes. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -733,11 +758,11 @@ nhanes.samp.adult.500 |>
 
 ###
 
-Whereas overall diabetes prevalence is `11.4%` (`57 / 500`), $P(\text{diabetes} \mid \text{age})$ rises nearly eightfold from `3.06%` in ages 21 to 44 to `12.6%` in ages 45 to 64 and `23.9%` in adults 65 and older. Conversely, among all diabetic adults, `42.1%` (`24 / 57`) are aged 45 to 64 and `47.4%` (`27 / 57`) are 65 or older—confirming that $P(A \mid B)$ and $P(B \mid A)$ have different denominators and distinct meanings.
+$P(\text{diabetes} \mid \text{age})$ and $P(\text{age} \mid \text{diabetes})$ have different denominators and answer different questions. Diabetes affects 23.9% of adults 65 and older, while 47.4% of diabetic adults are in that bracket.
 
 ### Exercise 4
 
-Replace the code in that chunk so that it creates a standardized segmented bar plot of `Diabetes` proportions across the three ordered age brackets (`"21 to 44"`, `"45 to 64"`, `"65 and older"`) in `nhanes.samp.adult.500`. Render.
+Replace the code in that chunk with a bar plot of `Diabetes` for each age bracket, with bars showing proportions rather than counts. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -745,7 +770,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: conditional-probability-and-diagnostic-screening-4
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it creates a standardized segmented bar plot of Diabetes proportions across the three ordered age brackets (\"21 to 44\", \"45 to 64\", \"65 and older\") in nhanes.samp.adult.500. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a bar plot of Diabetes for each age bracket, with bars showing proportions rather than counts. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -775,11 +800,11 @@ nhanes.samp.adult.500 |>
 
 ###
 
-Within each bar, the conditional probabilities $P(\text{Yes} \mid \text{age})$ and $P(\text{No} \mid \text{age})$ sum to `1.00`, visually demonstrating that diabetes status and age are far from independent.
+Within each bar, the conditional probabilities of Yes and No sum to 1. The share of Yes grows with age, so diabetes status and age are far from independent.
 
 ### Exercise 5
 
-In diagnostic medicine, clinicians know a test's *sensitivity* $P(T^+ \mid D)$ and *specificity* $P(T^- \mid D^c)$, yet patients need the *positive predictive value* (PPV), $P(D \mid T^+)$. Replace the code in that chunk so that it builds the chapter's hypothetical screening cohort of `100,000` women over age 40—with breast cancer *prevalence* `0.0035`, false-negative rate `0.11` (sensitivity `0.89`), and false-positive rate `0.07` (specificity `0.93`)—and reports expected counts of true positives, false positives, false negatives, true negatives, total positive mammograms, PPV, and negative predictive value (NPV). Render.
+Replace the code in that chunk so that it shows the expected true and false positives and negatives, and the positive and negative predictive values, among 100,000 women over 40 screened by mammogram. Use prevalence 0.0035, sensitivity 0.89, and specificity 0.93. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -787,7 +812,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: conditional-probability-and-diagnostic-screening-5
 #| echo: false
 learnr2::question(
-  "In diagnostic medicine, clinicians know a test's sensitivity P(T+ | D) and specificity P(T- | Dc), yet patients need the positive predictive value (PPV), P(D | T+). Replace the code in that chunk so that it builds the chapter's hypothetical screening cohort of 100,000 women over age 40—with breast cancer prevalence 0.0035, false-negative rate 0.11 (sensitivity 0.89), and false-positive rate 0.07 (specificity 0.93)—and reports expected counts of true positives, false positives, false negatives, true negatives, total positive mammograms, PPV, and negative predictive value (NPV). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it shows the expected true and false positives and negatives, and the positive and negative predictive values, among 100,000 women over 40 screened by mammogram. Use prevalence 0.0035, sensitivity 0.89, and specificity 0.93. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -820,11 +845,11 @@ tibble(
 
 ###
 
-Out of `100,000` screened women, the `99,650` cancer-free women generate `6,975.5` false positives that vastly outnumber the `311.5` true positives among the `350` women with cancer, leaving a positive mammogram with a *positive predictive value* of only `311.5 / 7,287 = 0.0427` (`4.27%`). Meanwhile, `92,674.5` of `92,713` negative screens are true negatives (`NPV = 99.96%`).
+*Sensitivity* is $P(T^+ \mid D)$, but a patient needs the *positive predictive value*, $P(D \mid T^+)$. False positives among the cancer-free women swamp the true positives, so a positive mammogram means only a 4.27% chance of cancer.
 
 ### Exercise 6
 
-*Bayes' theorem* expresses PPV algebraically as $\text{sensitivity} \times \text{prevalence}$ divided by total positive probability $[\text{sensitivity} \times \text{prevalence}] + [(1 - \text{specificity}) \times (1 - \text{prevalence})]$. Replace the code in that chunk so that it evaluates cell-free fetal DNA (cfDNA) screening for trisomy 21 (`sensitivity = 0.98`, `specificity = 0.995`) across four pre-test prevalence levels: `"1 in 1,500"`, `"1 in 800 (overall)"`, `"1 in 250"`, and `"1 in 50"`, reporting PPV and NPV for each risk tier. Render.
+Replace the code in that chunk so that it gives the positive and negative predictive values of cfDNA screening for trisomy 21 (sensitivity 0.98, specificity 0.995) at prevalences of 1 in 1,500, 1 in 800, 1 in 250, and 1 in 50. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -832,7 +857,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: conditional-probability-and-diagnostic-screening-6
 #| echo: false
 learnr2::question(
-  "Bayes' theorem expresses PPV algebraically as sensitivity * prevalence divided by total positive probability [sensitivity * prevalence] + [(1 - specificity) * (1 - prevalence)]. Replace the code in that chunk so that it evaluates cell-free fetal DNA (cfDNA) screening for trisomy 21 (sensitivity = 0.98, specificity = 0.995) across four pre-test prevalence levels: \"1 in 1,500\", \"1 in 800 (overall)\", \"1 in 250\", and \"1 in 50\", reporting PPV and NPV for each risk tier. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it gives the positive and negative predictive values of cfDNA screening for trisomy 21 (sensitivity 0.98, specificity 0.995) at prevalences of 1 in 1,500, 1 in 800, 1 in 250, and 1 in 50. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -859,19 +884,44 @@ tibble(
 
 ###
 
-Even with `98%` sensitivity and `99.5%` specificity, cfDNA has a PPV of `19.7%` at the overall birth prevalence of `1 in 800` (`NPV = 99.9975%`), so invasive diagnostic confirmation (such as amniocentesis) remains necessary before clinical action. As maternal-age prior risk rises from `1 in 1,500` to `1 in 50`, the exact same test's PPV jumps from `11.6%` to `80.0%`.
+*Bayes' theorem* computes the positive predictive value from sensitivity, specificity, and prevalence. The same test has a positive predictive value of 11.6% at a prevalence of 1 in 1,500, but 80.0% at 1 in 50.
 
 ### Exercise 7
 
-When a positive screening mammogram triggers an independent follow-up diagnostic ultrasound, the first test's posterior probability (`PPV`) becomes the patient's updated pre-test prior entering the second test. Replace the code in that chunk so that, starting from `prior_prevalence = 0.0035`, it computes `after_mammogram_ppv` (`0.89` sensitivity, `0.93` specificity) and feeds that updated probability into Bayes' theorem for a positive follow-up ultrasound (`0.92` sensitivity, `0.90` specificity) to obtain `after_ultrasound_ppv`. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, what is the positive predictive value of a screening test?
 
 ```{r}
 #| label: conditional-probability-and-diagnostic-screening-7
 #| echo: false
 learnr2::question(
-  "When a positive screening mammogram triggers an independent follow-up diagnostic ultrasound, the first test's posterior probability (PPV) becomes the patient's updated pre-test prior entering the second test. Replace the code in that chunk so that, starting from prior_prevalence = 0.0035, it computes after_mammogram_ppv (0.89 sensitivity, 0.93 specificity) and feeds that updated probability into Bayes' theorem for a positive follow-up ultrasound (0.92 sensitivity, 0.90 specificity) to obtain after_ultrasound_ppv. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, what is the positive predictive value of a screening test?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The positive predictive value is the probability that a person who tests positive actually has the disease. It depends on prevalence as well as on the test: the same cfDNA test gives 11.6% at a prevalence of 1 in 1,500 and 80.0% at 1 in 50.
+
+###
+
+The *negative predictive value* is the matching probability that a person who tests negative is free of the disease. For a rare disease, it is usually very close to 1.
+
+### Exercise 8
+
+Replace the code in that chunk so that it shows the probability of cancer before testing, after a positive mammogram, and after a positive follow-up ultrasound (sensitivity 0.92, specificity 0.90). Start from prevalence 0.0035 and the same mammogram values as before. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: conditional-probability-and-diagnostic-screening-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows the probability of cancer before testing, after a positive mammogram, and after a positive follow-up ultrasound (sensitivity 0.92, specificity 0.90). Start from prevalence 0.0035 and the same mammogram values as before. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -880,7 +930,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: conditional-probability-and-diagnostic-screening-7-answer
+#| label: conditional-probability-and-diagnostic-screening-8-answer
 #| echo: true
 tibble(
   prior_prevalence = 0.0035,
@@ -900,19 +950,19 @@ tibble(
 
 ###
 
-Sequential Bayesian updating raises cancer probability from `0.35%` pre-test to `4.27%` after an abnormal mammogram and `29.1%` after a concordant positive ultrasound—justifying a tissue biopsy for definitive diagnosis.
+After a positive test, its positive predictive value becomes the prior for the next test. The probability of cancer rises from 0.35% to 4.27% after the mammogram, and to 29.1% after the ultrasound.
 
-### Exercise 8
+### Exercise 9
 
-Bayes' theorem extends naturally from two disease states to $k$ disjoint partitions. In white cats carrying the dominant *KIT* allele, `60%` have zero blue eyes (`19%` deaf), `30%` have one blue eye (`40%` deaf), and `10%` have two blue eyes (`73%` deaf). Replace the code in that chunk so that it uses the General Multiplication Rule $P(D \text{ and } B_i) = P(D \mid B_i)P(B_i)$ to compute each eye-color group's joint probability of deafness, sums them to obtain overall deafness prevalence $P(D)$, and computes the posterior eye-color probabilities given deafness $P(B_i \mid D)$. Render.
+In white cats with the *KIT* allele, 60%, 30%, and 10% have zero, one, and two blue eyes, and 19%, 40%, and 73% of each group are deaf. Replace the code in that chunk so that it shows the probability of deafness and of each eye color given deafness. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: conditional-probability-and-diagnostic-screening-8
+#| label: conditional-probability-and-diagnostic-screening-9
 #| echo: false
 learnr2::question(
-  "Bayes' theorem extends naturally from two disease states to k disjoint partitions. In white cats carrying the dominant KIT allele, 60% have zero blue eyes (19% deaf), 30% have one blue eye (40% deaf), and 10% have two blue eyes (73% deaf). Replace the code in that chunk so that it uses the General Multiplication Rule P(D and Bi) = P(D | Bi)P(Bi) to compute each eye-color group's joint probability of deafness, sums them to obtain overall deafness prevalence P(D), and computes the posterior eye-color probabilities given deafness P(Bi | D). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In white cats with the KIT allele, 60%, 30%, and 10% have zero, one, and two blue eyes, and 19%, 40%, and 73% of each group are deaf. Replace the code in that chunk so that it shows the probability of deafness and of each eye color given deafness. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -921,7 +971,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: conditional-probability-and-diagnostic-screening-8-answer
+#| label: conditional-probability-and-diagnostic-screening-9-answer
 #| echo: true
 tibble(
   blue_eyes = c("0 blue eyes", "1 blue eye", "2 blue eyes"),
@@ -937,19 +987,19 @@ tibble(
 
 ###
 
-Partitioning deafness across the three mutually exclusive eye-color phenotypes yields overall deafness prevalence $P(D) = 0.114 + 0.120 + 0.073 = 0.307$ (`30.7%`). Given that a white cat is deaf, the posterior probability of two blue eyes more than doubles from its `10.0%` baseline to `0.073 / 0.307 = 0.238` (`23.8%`), while one blue eye accounts for `39.1%` and zero blue eyes for `37.1%`.
+Summing the joint probabilities over the three disjoint eye-color groups gives the overall probability of deafness, 0.307. Given that a cat is deaf, the probability of two blue eyes rises from 10.0% to 23.8%.
 
-### Exercise 9
+### Exercise 10
 
-In the chapter's extended *KIT* example, blindness risk depends jointly on hearing and eye color: deaf white cats develop blindness with probability `0.40` if they have one blue eye and `0.20` if they have zero or two blue eyes, whereas non-deaf white cats develop blindness with probability `0.10` regardless of eye color. Replace the code in that chunk so that it expands all six combinations of eye color and hearing status (`"Deaf"` versus `"Not deaf"`), computes each branch's joint probability of blindness, and summarizes `p_deaf`, `p_blind_given_deaf`, overall `p_blind`, and `p_two_blue_given_blind`. Render.
+Deaf white cats go blind with probability 0.40 if they have one blue eye and 0.20 otherwise, while hearing cats go blind with probability 0.10. Replace the code in that chunk so that it shows the probabilities of deafness, of blindness given deafness, of blindness, and of two blue eyes given blindness. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: conditional-probability-and-diagnostic-screening-9
+#| label: conditional-probability-and-diagnostic-screening-10
 #| echo: false
 learnr2::question(
-  "In the chapter's extended KIT example, blindness risk depends jointly on hearing and eye color: deaf white cats develop blindness with probability 0.40 if they have one blue eye and 0.20 if they have zero or two blue eyes, whereas non-deaf white cats develop blindness with probability 0.10 regardless of eye color. Replace the code in that chunk so that it expands all six combinations of eye color and hearing status (\"Deaf\" versus \"Not deaf\"), computes each branch's joint probability of blindness, and summarizes p_deaf, p_blind_given_deaf, overall p_blind, and p_two_blue_given_blind. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Deaf white cats go blind with probability 0.40 if they have one blue eye and 0.20 otherwise, while hearing cats go blind with probability 0.10. Replace the code in that chunk so that it shows the probabilities of deafness, of blindness given deafness, of blindness, and of two blue eyes given blindness. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -958,7 +1008,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: conditional-probability-and-diagnostic-screening-9-answer
+#| label: conditional-probability-and-diagnostic-screening-10-answer
 #| echo: true
 expand_grid(
   tibble(
@@ -987,19 +1037,19 @@ expand_grid(
 
 ###
 
-Representing a probability tree as a six-row tidy branch table eliminates algebraic slips: blindness occurs in `27.8%` of deaf white cats and `15.5%` of all white cats, and summing the two `"2 blue eyes"` branches (`0.0146 + 0.0027 = 0.0173`) divided by `0.1547` gives $P(\text{2 blue eyes} \mid \text{blind}) = 0.112$ (`11.2%`).
+A probability tree with six branches, three eye colors times two hearing states, organizes this calculation. Blindness occurs in 15.5% of all white cats, and 11.2% of blind cats have two blue eyes.
 
-### Exercise 10
+### Exercise 11
 
-Replace the code in that chunk so that it computes and plots PPV curves across pre-test disease prevalences from `0.001` to `0.25` (step `0.001`) for three diagnostic assays: `"Mammogram (89% sens, 93% spec)"`, `"Rapid Antigen (85% sens, 98% spec)"`, and `"cfDNA Prenatal (98% sens, 99.5% spec)"`. Render.
+Replace the code in that chunk with a plot of the positive predictive value against prevalence, from 0.001 to 0.25, for a mammogram (89% sensitivity, 93% specificity), a rapid antigen test (85%, 98%), and cfDNA (98%, 99.5%). Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: conditional-probability-and-diagnostic-screening-10
+#| label: conditional-probability-and-diagnostic-screening-11
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it computes and plots PPV curves across pre-test disease prevalences from 0.001 to 0.25 (step 0.001) for three diagnostic assays: \"Mammogram (89% sens, 93% spec)\", \"Rapid Antigen (85% sens, 98% spec)\", and \"cfDNA Prenatal (98% sens, 99.5% spec)\". Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a plot of the positive predictive value against prevalence, from 0.001 to 0.25, for a mammogram (89% sensitivity, 93% specificity), a rapid antigen test (85%, 98%), and cfDNA (98%, 99.5%). Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1010,7 +1060,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: conditional-probability-and-diagnostic-screening-10-answer
+#| label: conditional-probability-and-diagnostic-screening-11-answer
 #| echo: true
 #| fig-alt: "Line chart of positive predictive value versus disease prevalence from 0.001 to 0.25 for three diagnostic tests: cfDNA Prenatal (98% sensitivity, 99.5% specificity), Rapid Antigen (85% sensitivity, 98% specificity), and Mammogram (89% sensitivity, 93% specificity). All three curves start near zero at tiny prevalences, but cfDNA rises past 80% by 2% prevalence whereas Mammogram remains below 50% until prevalence approaches 8%."
 expand_grid(
@@ -1034,19 +1084,19 @@ expand_grid(
 
 ###
 
-Notice that `"Rapid Antigen (85% sens, 98% spec)"` outperforms `"Mammogram (89% sens, 93% spec)"` at every prevalence despite lower sensitivity, because cutting the false-positive rate $1 - \text{specificity}$ from `7%` to `2%` removes more than two-thirds of the denominator's false alarms.
+The rapid antigen test beats the mammogram at every prevalence, despite its lower sensitivity. Its false-positive rate is 2% instead of 7%, which removes most of the false alarms.
 
-### Exercise 11
+### Exercise 12
 
-Polish that plot for publication: format both axes as percentages (`0%` to `100%` on the y-axis), apply a colorblind-safe palette and minimal theme, highlight the chapter's two benchmark clinical operating points—mammogram screening at `0.35%` prevalence (`PPV = 4.3%`) and trisomy 21 cfDNA screening at `1/800` (`0.125%`) prevalence (`PPV = 19.7%`)—with plotted points, and add a clear title, subtitle summarizing the specificity-prevalence tradeoff, axis and legend titles, and source caption. Render.
+Improve the plot. Show both axes as percentages, and mark the mammogram at 0.35% prevalence and cfDNA at 1 in 800 with points. Add a title, a subtitle stating the main finding, axis and legend labels, a caption, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: conditional-probability-and-diagnostic-screening-11
+#| label: conditional-probability-and-diagnostic-screening-12
 #| echo: false
 learnr2::question(
-  "Polish that plot for publication: format both axes as percentages (0% to 100% on the y-axis), apply a colorblind-safe palette and minimal theme, highlight the chapter's two benchmark clinical operating points—mammogram screening at 0.35% prevalence (PPV = 4.3%) and trisomy 21 cfDNA screening at 1/800 (0.125%) prevalence (PPV = 19.7%)—with plotted points, and add a clear title, subtitle summarizing the specificity-prevalence tradeoff, axis and legend titles, and source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Show both axes as percentages, and mark the mammogram at 0.35% prevalence and cfDNA at 1 in 800 with points. Add a title, a subtitle stating the main finding, axis and legend labels, a caption, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1057,7 +1107,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: conditional-probability-and-diagnostic-screening-11-answer
+#| label: conditional-probability-and-diagnostic-screening-12-answer
 #| echo: true
 #| fig-alt: "Publication-styled line chart of positive predictive value (0% to 100%) against pre-test disease prevalence (0.1% to 25%) for Mammogram (89% sensitivity, 93% specificity), Rapid Antigen (85% sensitivity, 98% specificity), and cfDNA Prenatal (98% sensitivity, 99.5% specificity), with benchmark points marking Mammogram at 0.35% prevalence (4.3% PPV) and cfDNA at 0.125% prevalence (19.7% PPV). High specificity drives steep PPV gains as prevalence rises, reaching 98.5% for cfDNA versus 80.9% for Mammogram at 25% prevalence."
 ppv_curves <- expand_grid(
@@ -1106,11 +1156,36 @@ ppv_curves |>
 
 ###
 
-Counseling patients on positive screening tests always requires pairing assay performance with pre-test prevalence: screening low-risk populations yields mostly false alarms unless specificity is exceptionally close to `100%` or positive results undergo confirmatory follow-up.
+Reading a positive screen requires both the test's accuracy and the pre-test prevalence. In low-risk groups, most positives are false alarms unless specificity is very close to 100%.
 
-### Exercise 12
+### Exercise 13
 
-Commit and push all your changes with a descriptive commit message such as:
+Describe what this graphic shows.
+
+```{r}
+#| label: conditional-probability-and-diagnostic-screening-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the positive predictive value of three tests as prevalence rises from 0.1% to 25%. Every curve climbs with prevalence, and cfDNA, with 99.5% specificity, climbs fastest. The two points mark a mammogram at 0.35% prevalence and cfDNA at 1 in 800.
+
+###
+
+Prevalence is the probability of disease before the test, so it is the *prior* in Bayes' theorem. A test used in a higher-risk group starts from a larger prior and gives a larger positive predictive value.
+
+### Exercise 14
+
+Commit `analysis.qmd` with the message below, and push.
 
 ```default
 Complete conditional probability and Bayes screening analysis
@@ -1119,10 +1194,10 @@ Complete conditional probability and Bayes screening analysis
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: conditional-probability-and-diagnostic-screening-12
+#| label: conditional-probability-and-diagnostic-screening-14
 #| echo: false
 learnr2::question(
-  "Commit and push all your changes with a descriptive commit message such as: Complete conditional probability and Bayes screening analysis In the bash Terminal, run git log --oneline -3. CP/CR.",
+  "Commit analysis.qmd with the message below, and push. Complete conditional probability and Bayes screening analysis In the bash Terminal, run git log --oneline -3. CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -1138,13 +1213,13 @@ a3d8f12 Complete probability rules and false-positive screening analysis
 
 ###
 
-Your `analysis.qmd` now pairs a workplace false-positive screening curve with a multi-assay Bayesian predictive value comparison grounded in Chapter 2's biomedical benchmarks.
+Maternal age raises the prior risk of trisomy 21. So the same cfDNA test has a higher positive predictive value for older mothers.
 
 ## Summary
 
-This tutorial covered [Chapter 2: Probability](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_probability_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You have learned how the Law of Large Numbers connects long-run proportions to probability, how disjoint events, the General Addition Rule, complements, and independence model Mendelian inheritance and false-positive accumulation, and how conditional probability and Bayes' theorem quantify positive and negative predictive values in clinical diagnosis.
+This tutorial covered [Chapter 2: Probability](https://github.com/dave-harrington/oi_biostat_text/tree/master/ch_probability_oi_biostat) from [*Introductory Statistics for the Life and Biomedical Sciences*](https://www.openintro.org/book/biostat/) (1st edition) by Julie Vu and David Harrington. You learned how the Law of Large Numbers links long-run proportions to probability, how addition, complements, and independence model inheritance and false positives, and how Bayes' theorem gives the predictive value of a diagnostic test.
 
-For a concise clinical primer on sensitivity, specificity, and predictive values, read Douglas G. Altman and J. Martin Bland's classic *BMJ* Statistics Notes [Diagnostic tests 1: Sensitivity and specificity](https://doi.org/10.1136/bmj.308.6943.1552) and [Diagnostic tests 2: Predictive values](https://doi.org/10.1136/bmj.309.6947.102). For deeper methodology on evaluating medical biomarkers and screening tests, consult Margaret Sullivan Pepe's [*The Statistical Evaluation of Medical Tests for Classification and Prediction*](https://academic.oup.com/book/51763) and [Chapter 1: Data visualization](https://r4ds.hadley.nz/data-visualize.html) of *R for Data Science*.
+For a short clinical primer, read Douglas G. Altman and J. Martin Bland's *BMJ* Statistics Notes [Diagnostic tests 1: Sensitivity and specificity](https://doi.org/10.1136/bmj.308.6943.1552) and [Diagnostic tests 2: Predictive values](https://doi.org/10.1136/bmj.309.6947.102). For more depth, see Margaret Sullivan Pepe's [*The Statistical Evaluation of Medical Tests for Classification and Prediction*](https://academic.oup.com/book/51763) and [Chapter 1: Data visualization](https://r4ds.hadley.nz/data-visualize.html) of *R for Data Science*.
 
 Many sentences in this tutorial come from the chapter, used under the book's [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
 
@@ -1170,7 +1245,7 @@ Your answer should look like `https://github.com/your-github-username/probabilit
 
 ###
 
-Your rendered report brings together cumulative false-positive risk across group screening cohorts and Bayesian positive predictive value curves across pre-test disease prevalences.
+The Law of Large Numbers is why a long-run proportion, like the 0.251 from 10,000 simulated births, can stand in for a probability.
 
 ### Exercise 2
 
@@ -1198,7 +1273,7 @@ Your answer should look like `https://your-github-username.github.io/probability
 
 ###
 
-Probability rules built here—especially distributions of discrete counts and continuous densities—form the direct mathematical foundation for random variables in Chapter 3 and statistical inference in Chapters 4 through 8.
+Conditional probabilities are not symmetric. The chance of a positive test given disease, the sensitivity, is not the chance of disease given a positive test, the positive predictive value.
 
 ## Your Answers
 
