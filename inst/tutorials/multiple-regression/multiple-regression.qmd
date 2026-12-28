@@ -1175,34 +1175,6 @@ The graphic plots bird abundance against log patch area for 56 forest patches, w
 
 Log area is the strongest single predictor of abundance, with a correlation of 0.74. Heavy grazing adds information that area alone does not.
 
-### Exercise 14
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Model NHANES cholesterol interactions and forest bird abundance
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: interactions-and-explanatory-model-selection-14
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Model NHANES cholesterol interactions and forest bird abundance In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-d42b881 (HEAD -> main, origin/main) Model NHANES cholesterol interactions and forest bird abundance
-9c4a11e Analyze confounding adjustment and multi-level predictors in PREVEND
-18c4d90 Initial commit
-```
-
 ###
 
 Model selection for explanation favors a few interpretable predictors, chosen with subject knowledge, over every variable available.

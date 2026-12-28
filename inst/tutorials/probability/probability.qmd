@@ -1183,34 +1183,6 @@ The graphic shows the positive predictive value of three tests as prevalence ris
 
 Prevalence is the probability of disease before the test, so it is the *prior* in Bayes' theorem. A test used in a higher-risk group starts from a larger prior and gives a larger positive predictive value.
 
-### Exercise 14
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Complete conditional probability and Bayes screening analysis
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: conditional-probability-and-diagnostic-screening-14
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Complete conditional probability and Bayes screening analysis In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-e94b210 Complete conditional probability and Bayes screening analysis
-a3d8f12 Complete probability rules and false-positive screening analysis
-7c2e904 Initial setup with .gitignore and analysis.qmd
-```
-
 ###
 
 Maternal age raises the prior risk of trisomy 21. So the same cfDNA test has a higher positive predictive value for older mothers.

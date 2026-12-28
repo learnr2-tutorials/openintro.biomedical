@@ -1155,34 +1155,6 @@ The plot shows normal Q-Q plots for four NHANES measurements. Male height follow
 
 Points along the reference line mean the data match a normal model. A histogram with a fitted curve and a Q-Q plot are the two standard checks, and the Q-Q plot shows the tails more clearly.
 
-### Exercise 14
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Complete normal models and NHANES normality assessment
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: normal-models-binomial-approximation-and-normality-checks-14
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Complete normal models and NHANES normality assessment In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-f92b8d1 Complete normal models and NHANES normality assessment
-a4c91e2 Complete discrete and correlated random variable analysis
-7b10d3f Load tidyverse, openintro, and scales
-```
-
 ###
 
 Checking normality comes before using a normal model. Male height passes the checks in this section, while BMI, with its long right tail, does not.

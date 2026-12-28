@@ -1108,34 +1108,6 @@ The forest plot shows odds ratios with 95% intervals for four studies. Mammograp
 
 An interval that crosses the dashed line at 1 is consistent with no association. Of the four studies, only the mammogram trial's interval does.
 
-### Exercise 13
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Add contingency tables, Fisher exact tests, and odds-ratio forest plot
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: contingency-tables-exact-tests-and-case-control-odds-ratios-13
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Add contingency tables, Fisher exact tests, and odds-ratio forest plot In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-c92e81b Add contingency tables, Fisher exact tests, and odds-ratio forest plot
-a4c91e2 Add one- and two-proportion inference and sample-size curve
-7d20b15 Load tidyverse, openintro, broom, and scales
-```
-
 ###
 
 Each method in this section starts from the same comparison of observed and expected counts. The chi-square test sums the squared gaps, and Fisher's exact test computes the probability of each table directly.

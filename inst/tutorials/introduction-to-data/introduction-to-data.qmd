@@ -1093,34 +1093,6 @@ The graphic compares each gene's cold response in perennial `ka` plants with its
 
 A log scale makes increases and decreases symmetric: a doubling is 1 and a halving is -1. Without it, a few huge ratios would crowd every other gene into a corner of the plot.
 
-### Exercise 14
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Analyze DDS confounding and arenosa cold-response fold changes
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: observational-studies-confounding-and-log-transformations-14
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Analyze DDS confounding and arenosa cold-response fold changes In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-c92b41a Analyze DDS confounding and arenosa cold-response fold changes
-a4c91e2 Summarize LEAP relative risk and frog maternal investment
-8b10f3d Load tidyverse, openintro, and scales
-```
-
 ###
 
 `dds.discr` is a sample of 1,000 consumers. Some of its ethnic groups, such as `Native Hawaiian` with 3 consumers, are far too small to generalize from.

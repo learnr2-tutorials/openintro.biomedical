@@ -1093,34 +1093,6 @@ The plot shows the strength gain of each of 595 participants by ACTN3 genotype, 
 
 A significant ANOVA says only that some means differ. The pairwise tests showed that the difference lies between the two homozygous genotypes, `CC` and `TT`.
 
-### Exercise 14
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Add clinical trial power planning and FAMuSS ANOVA
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: power-sample-size-and-analysis-of-variance-14
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Add clinical trial power planning and FAMuSS ANOVA In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-9f38b41 Add clinical trial power planning and FAMuSS ANOVA
-c4a91e2 Complete paired and independent t-inference analyses
-7b10d3f Load tidyverse, openintro, broom, and scales
-```
-
 ###
 
 Power planning and ANOVA both guard against errors: power against missing a real effect, and a single F-test against the false positives of many separate tests.
