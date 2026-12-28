@@ -264,7 +264,7 @@ If the four sections were independent, the total's variance would be 36.61, less
 
 ### Exercise 5
 
-Section 3.2 applies the binomial model to a lung cancer trial of 20 patients, each responding with probability 0.20, and to Milgram's obedience experiment, with 8 people, each refusing with probability 0.35. Replace the code in that chunk so that it calculates each study's mean, standard deviation, and probabilities of exactly and of at most 4 responders or 3 refusers. Render.
+Section 3.2 applies the binomial model to a lung cancer trial of 20 patients, each responding with probability 0.20, and to Milgram's obedience experiment, with 8 people, each refusing with probability 0.35. Replace the code in that chunk so that it calculates each study's mean, standard deviation, and probabilities of exactly and of at most 4 responders or 3 refusers. For the trial, add the probability of 12 or more responders. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -272,7 +272,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-distributions-and-correlated-random-variables-5
 #| echo: false
 learnr2::question(
-  "Section 3.2 applies the binomial model to a lung cancer trial of 20 patients, each responding with probability 0.20, and to Milgram's obedience experiment, with 8 people, each refusing with probability 0.35. Replace the code in that chunk so that it calculates each study's mean, standard deviation, and probabilities of exactly and of at most 4 responders or 3 refusers. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Section 3.2 applies the binomial model to a lung cancer trial of 20 patients, each responding with probability 0.20, and to Milgram's obedience experiment, with 8 people, each refusing with probability 0.35. Replace the code in that chunk so that it calculates each study's mean, standard deviation, and probabilities of exactly and of at most 4 responders or 3 refusers. For the trial, add the probability of 12 or more responders. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
