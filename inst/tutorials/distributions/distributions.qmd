@@ -99,7 +99,7 @@ library(scales)
 
 Base R computes probabilities, quantiles, and random draws for every distribution in Chapter 3. **openintro** supplies the clinical datasets, `nhanes.samp.adult.500` and `thermometry`, used here to test whether real measurements follow a normal model.
 
-## Discrete Distributions and Correlated Random Variables
+## Discrete distributions and correlated random variables
 
 The expected value of a discrete random variable weights each value by its probability. This section computes means, variances, and probabilities for discrete models of health insurance costs, clinical trials, and hospital admissions.
 
@@ -618,7 +618,7 @@ a4c91e2 Complete discrete and correlated random variable analysis
 
 Every distribution in this section is discrete: it gives probabilities to whole-number counts. A continuous distribution, such as the normal, gives probabilities to ranges of values instead.
 
-## Normal Models, Binomial Approximation, and Normality Checks
+## Normal models, binomial approximation, and normality checks
 
 A normal distribution is symmetric and unimodal, with about 68%, 95%, and 99.7% of observations within 1, 2, and 3 standard deviations of the mean. This section computes normal probabilities and checks whether clinical measurements in `nhanes.samp.adult.500` and `thermometry` follow a normal model.
 

@@ -99,7 +99,7 @@ library(broom)
 
 **openintro** supplies every dataset in this chapter, including `prevend.samp` on cognitive aging in the Netherlands, `census.2010` on US states, and `wdi_2022` on countries around the world.
 
-## Least Squares Estimation and Model Diagnostics
+## Least squares estimation and model diagnostics
 
 A linear model gives valid summaries and inference only when four conditions hold: linearity, constant variability around the line, independent observations, and roughly normal residuals. This section fits least squares lines and checks those conditions.
 
@@ -595,7 +595,7 @@ a3f8d12 Add least squares estimation and diagnostic plot for census.2010
 
 Least squares squares the residuals, so a point far from the line carries great weight. That is why a single outlier can move the line so much.
 
-## Inference, Binary Predictors, and Interval Estimates
+## Inference, binary predictors, and interval estimates
 
 Under the population model $Y = \beta_0 + \beta_1 X + \varepsilon$, the sample slope $b_1$ has a sampling distribution centered at $\beta_1$, which supports $t$-tests and confidence intervals. This section also links regression to two-group $t$-tests and compares confidence and prediction intervals.
 

@@ -135,7 +135,7 @@ Format:
 
 `nhanes.samp.adult.500` holds 500 adults, age 21 or older, drawn at random from a sample built to represent the US population. So its proportions estimate population probabilities.
 
-## Defining Probability, Inheritance, and Independence
+## Defining probability, inheritance, and independence
 
 Probability problems rely on a few tools: probability distributions, the General Addition Rule, complements, and multiplication under independence. This section applies them to genetic inheritance, adult health records, and workplace drug testing.
 
@@ -639,7 +639,7 @@ a3d8f12 Complete probability rules and false-positive screening analysis
 
 The Multiplication Rule applies only to independent events. Before multiplying probabilities, check that knowing one event tells you nothing about the other.
 
-## Conditional Probability and Diagnostic Screening
+## Conditional probability and diagnostic screening
 
 Knowing a patient's age, exposure, or test result updates the probability of disease. This section moves from joint and conditional probabilities to Bayes' theorem in medical screening.
 

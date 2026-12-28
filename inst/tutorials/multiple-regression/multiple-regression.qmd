@@ -101,7 +101,7 @@ library(scales)
 
 **openintro** provides the chapter's four datasets, from statin use and cognition in 500 Dutch adults (`prevend.samp`) to bird abundance in fragmented forest patches in Victoria, Australia (`forest.birds`).
 
-## Confounding Adjustment and Categorical Predictors
+## Confounding adjustment and categorical predictors
 
 Statins are prescribed far more often to older adults, who also show natural age-related cognitive decline. This section uses `prevend.samp`, where `RFFT` scores measure cognitive ability from 0 to 175, to show how adjusting for confounders changes a conclusion.
 
@@ -654,7 +654,7 @@ learnr2::question(
 
 Every model so far assumes that each predictor's slope is the same at all values of the other predictors. Such models are called *additive*, and with one categorical predictor they draw parallel lines.
 
-## Interactions and Explanatory Model Selection
+## Interactions and explanatory model selection
 
 A statistical *interaction* occurs when the association between an explanatory variable and the response depends on the value of another predictor. This section tests one for cholesterol in `nhanes.samp.adult.500`, then builds an explanatory model for bird abundance in `forest.birds`.
 

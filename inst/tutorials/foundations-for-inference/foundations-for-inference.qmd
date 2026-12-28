@@ -99,7 +99,7 @@ library(scales)
 
 **openintro** provides the national health surveys of Chapter 4: `cdc`, with 20,000 respondents to the Behavioral Risk Factor Surveillance System, and `cdc.samp`, a random sample of 60 of them. It also has `nhanes.samp.adult` and the Youth Risk Behavior Surveillance System data, `yrbss`.
 
-## Sampling Variability and Confidence Intervals
+## Sampling variability and confidence intervals
 
 With at least 30 independent observations and no extreme skew, a sample mean has a nearly normal sampling distribution, centered at the population mean. This section measures that variability and builds confidence intervals from `cdc`, `cdc.samp`, and `nhanes.samp.adult`.
 
@@ -635,7 +635,7 @@ learnr2::question(
 
 A confidence interval gives a plausible range for a parameter. A hypothesis test asks whether a sample is too far from a benchmark value to blame on chance alone.
 
-## Hypothesis Testing and Decision Errors
+## Hypothesis testing and decision errors
 
 A hypothesis test asks how surprising a sample would be if the null hypothesis were true. This section runs tests on weight, tuna mercury, and sleep data, and simulates Type I and Type II error rates.
 

@@ -101,7 +101,7 @@ library(scales)
 
 **openintro** includes the datasets for Chapter 8's studies, among them `nhanes.samp.adult`, `healthcare_law_survey`, `mammogram`, `LEAP`, and `famuss`. **broom** turns test results into tidy tables.
 
-## Proportions, Exact Binomial Tests, and Sample Size
+## Proportions, exact binomial tests, and sample size
 
 When observations are independent and at least 10 successes and 10 failures are expected, a sample proportion is nearly normal. When expected counts fall below 10, exact binomial probabilities replace the normal approximation.
 
@@ -626,7 +626,7 @@ a4c91e2 Add one- and two-proportion inference and sample-size curve
 
 A proportion is the mean of 0-and-1 outcomes, so the tools of Chapter 4 carry over. The new step is checking the success-failure condition before trusting the normal approximation.
 
-## Contingency Tables, Exact Tests, and Case-Control Odds Ratios
+## Contingency tables, exact tests, and case-control odds ratios
 
 A chi-square test compares a table's observed counts with the counts expected under independence. When counts are small, Fisher's exact test replaces it, and a case-control study measures association with the odds ratio.
 
